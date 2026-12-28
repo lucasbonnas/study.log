@@ -77,6 +77,42 @@ it('exclui o livro com o PDF, mas só se o PDF sair', async () => {
   expect(saved.size).toBe(0)
 })
 
+it('importa um resumo em Markdown, mostra formatado e permite editar', async () => {
+  const { repository } = setup('/biblioteca', [{}])
+  fireEvent.click(await screen.findByRole('link', { name: 'Resumo de Livro' }))
+  await click('Criar resumo')
+  fireEvent.change(screen.getByLabelText(/arquivo Markdown/), {
+    target: { files: [new File(['# Ideia central\n\nTexto **forte**.'], 'livro.md')] },
+  })
+  await waitFor(() =>
+    expect(screen.getByLabelText('Resumo em Markdown')).toHaveValue(
+      '# Ideia central\n\nTexto **forte**.',
+    ),
+  )
+  await click('Pronto')
+  expect(await screen.findByRole('heading', { name: 'Ideia central' })).toBeInTheDocument()
+  expect(repository.data.notes).toMatchObject([
+    { kind: 'summary', bookId: 'b', page: null, title: 'Resumo: Livro', reviewDue: null },
+  ])
+
+  await click('Editar resumo')
+  fireEvent.change(screen.getByLabelText('Resumo em Markdown'), { target: { value: 'Outro' } })
+  await click('Pronto')
+  await waitFor(() => expect(repository.data.notes).toMatchObject([{ body: 'Outro' }]))
+})
+
+it('exclui o resumo sem recriar', async () => {
+  const { repository } = setup('/biblioteca/b/resumo', [{}])
+  await click('Criar resumo')
+  fireEvent.change(screen.getByLabelText('Resumo em Markdown'), { target: { value: 'Texto' } })
+  await click('Pronto')
+  await click('Editar resumo')
+  await click('Excluir')
+  await click('Confirmar exclusão')
+  expect(await screen.findByText('Este livro ainda não tem resumo')).toBeInTheDocument()
+  await waitFor(() => expect(repository.data.notes).toEqual([]))
+})
+
 it('mostra no painel o livro começado', async () => {
   setup('/', [{ fileId: 'f', currentPage: 30, totalPages: 120, lastOpenedAt: '2026-12-20' }])
   expect(await screen.findByText('Página 30 de 120')).toBeInTheDocument()

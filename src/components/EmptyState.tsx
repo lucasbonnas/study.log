@@ -13,7 +13,7 @@ export function EmptyState({ icon, title, children }: Props) {
     <div className="empty">
       <Icon name={icon} />
       <h2>{title}</h2>
-      <p className="muted">{children}</p>
+      <div className="muted">{children}</div>
     </div>
   )
 }

@@ -20,7 +20,17 @@ function BookCard({ book, onEdit }: { book: Book; onEdit: () => void }) {
     <article className="card book" style={themed(subject?.color)}>
       <BookCover book={book} />
       <div className="book-info">
-        <h2>{book.title}</h2>
+        <header>
+          <h2>{book.title}</h2>
+          <button
+            className="icon-button"
+            aria-label={`Editar ${book.title}`}
+            title="Editar"
+            onClick={onEdit}
+          >
+            <Icon name="edit" />
+          </button>
+        </header>
         <p className="muted">
           {[book.author, subject?.title].filter(Boolean).join(', ') || 'Sem tema'}
         </p>
@@ -41,9 +51,9 @@ function BookCard({ book, onEdit }: { book: Book; onEdit: () => void }) {
               </a>
             )
           )}
-          <button className="quiet" aria-label={`Editar ${book.title}`} onClick={onEdit}>
-            Editar
-          </button>
+          <Link className="button" to={`${book.id}/resumo`} aria-label={`Resumo de ${book.title}`}>
+            Resumo
+          </Link>
         </div>
       </div>
     </article>

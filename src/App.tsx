@@ -6,6 +6,7 @@ import { TimerButton } from './components/TimerButton'
 import { FileStoreContext, type FileStore } from './data/fileStore'
 import type { StudyRepository } from './data/repository'
 import { StudyProvider } from './data/StudyProvider'
+import { BookSummaryPage } from './pages/BookSummaryPage'
 import { DashboardPage } from './pages/dashboard/DashboardPage'
 import { EmptyPage } from './pages/EmptyPage'
 import { LessonPage } from './pages/LessonPage'
@@ -47,6 +48,7 @@ export function App({ userName, repository, files, onSignOut }: Props) {
                   </Suspense>
                 }
               />
+              <Route path="biblioteca/:bookId/resumo" element={<BookSummaryPage />} />
               <Route path="notas" element={<NotesPage />} />
               <Route
                 path="*"

@@ -41,6 +41,12 @@ export const noteOrigin = (data: StudyData, note: Note): string =>
 export const newestFirst = (notes: Note[]) =>
   notes.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
+/** O resumo do livro inteiro: ligado ao livro, mas a nenhuma página. */
+export const bookSummary = (notes: Note[], bookId: string): Note | undefined =>
+  newestFirst(notes).find(
+    (note) => note.kind === 'summary' && note.bookId === bookId && note.page === null,
+  )
+
 export const openQuestions = (notes: Note[]) =>
   newestFirst(notes.filter((note) => note.kind === 'question' && !note.resolved))
 
