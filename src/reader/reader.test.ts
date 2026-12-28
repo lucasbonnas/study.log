@@ -61,3 +61,10 @@ it('busca sem acentos e mostra o texto original', () => {
     after: ' é central',
   })
 })
+
+it('a busca não corta palavras nas pontas do trecho', () => {
+  const words = 'palavra '.repeat(12)
+  const match = matchIn(1, `${words}alvo ${words}fim`, 'alvo')!
+  expect(match.before).toMatch(/^…(palavra )+$/)
+  expect(match.after).toMatch(/^( palavra)+…$/)
+})

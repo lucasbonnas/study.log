@@ -17,6 +17,9 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
     return (
       <Dialog title="Revisão concluída" onClose={onClose}>
         <p>Nenhuma nota para revisar agora.</p>
+        <button className="primary" onClick={onClose}>
+          Concluir
+        </button>
       </Dialog>
     )
   }

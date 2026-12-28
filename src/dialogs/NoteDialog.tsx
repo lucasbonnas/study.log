@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Dialog } from '../components/Dialog'
 import { ConfirmButton } from '../components/ConfirmButton'
+import { Icon } from '../components/Icon'
 import { Markdown } from '../components/Markdown'
 import { NoteFields } from '../components/NoteFields'
 import { useStudy } from '../data/StudyContext'
@@ -67,9 +68,14 @@ export function NoteDialog({ note, start, onClose }: Props) {
               </select>
             </label>
           )}
-          <p className="muted" role="status">
-            {dirty ? 'Salvando…' : isStored ? 'Salvo' : 'A nota se salva sozinha.'}
-          </p>
+          <div className="row form-actions">
+            <p className="muted" role="status">
+              {dirty ? 'Salvando…' : isStored ? 'Salvo' : 'A nota se salva sozinha.'}
+            </p>
+            <button className="primary" onClick={() => void close()}>
+              Pronto
+            </button>
+          </div>
         </div>
       ) : (
         <>
@@ -112,13 +118,21 @@ export function NoteDialog({ note, start, onClose }: Props) {
             </button>
             {draft.kind === 'question' && (
               <button onClick={() => change({ resolved: !draft.resolved })}>
-                {draft.resolved ? 'Reabrir dúvida' : 'Marcar como resolvida'}
+                {draft.resolved ? 'Reabrir' : 'Resolvida'}
               </button>
             )}
-            <button onClick={() => change({ pinned: !draft.pinned })}>
-              {draft.pinned ? 'Desafixar' : 'Fixar'}
-            </button>
-            <ConfirmButton onConfirm={() => void deleteNote()} />
+            <span className="note-actions">
+              <button
+                className="icon-button"
+                aria-label="Fixar"
+                title={draft.pinned ? 'Desafixar' : 'Fixar'}
+                aria-pressed={draft.pinned}
+                onClick={() => change({ pinned: !draft.pinned })}
+              >
+                <Icon name="pin" />
+              </button>
+              <ConfirmButton onConfirm={() => void deleteNote()} />
+            </span>
           </div>
         </>
       )}

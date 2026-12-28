@@ -140,6 +140,6 @@ export function LessonPage() {
   const { lessonId } = useParams()
   const { data } = useStudy()
   const lesson = data.lessons.find(({ id }) => id === lessonId)
-  if (!lesson) return <EmptyPage title="Aula não encontrada" text="Volte para Trilhas." />
+  if (!lesson) return <EmptyPage title="Aula não encontrada" to="/trilhas" section="Trilhas" />
   return <Study key={lesson.id} lesson={lesson} />
 }

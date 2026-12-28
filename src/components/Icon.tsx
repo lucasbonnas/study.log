@@ -18,6 +18,7 @@ const PATHS = {
   pin: 'M9 4h6l-.5 6 3 3.5h-11l3-3.5zM12 13.5V20',
   'sign-out': 'M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15.5 8l4 4-4 4M19 12H9.5',
   outline: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  trash: 'M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5',
 } as const
 

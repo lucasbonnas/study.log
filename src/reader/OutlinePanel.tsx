@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { readOutline, type OutlineItem, type PdfDocument } from './pdf'
 
 interface Props {
   document: PdfDocument
+  /** A página que está sendo lida. */
+  page: number
   onGo: (page: number) => void
 }
 
-export function OutlinePanel({ document, onGo }: Props) {
+export function OutlinePanel({ document, page: reading, onGo }: Props) {
   const [items, setItems] = useState<OutlineItem[] | null>(null)
 
   useEffect(() => {
@@ -21,6 +23,11 @@ export function OutlinePanel({ document, onGo }: Props) {
     }
   }, [document])
 
+  const current = items?.findLastIndex(({ page }) => page !== null && page <= reading)
+
+  const currentItem = useRef<HTMLButtonElement>(null)
+  useEffect(() => currentItem.current?.scrollIntoView({ block: 'center' }), [items])
+
   if (!items) return <p className="muted">Lendo o sumário…</p>
   if (!items.length)
     return <p className="muted">Este PDF não traz sumário. Use a busca ou o número da página.</p>
@@ -30,6 +37,8 @@ export function OutlinePanel({ document, onGo }: Props) {
         <li key={index}>
           <button
             className="list-button"
+            ref={index === current ? currentItem : undefined}
+            aria-current={index === current || undefined}
             disabled={page === null}
             style={{ paddingLeft: level * 16 }}
             onClick={() => page && onGo(page)}

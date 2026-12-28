@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, type ReactNode } from 'react'
 import { Icon } from './Icon'
+import { useDragToClose } from './useDragToClose'
 
 interface Props {
   title: string
@@ -8,14 +9,14 @@ interface Props {
 }
 
 export function Dialog({ title, onClose, children }: Props) {
-  const ref = useRef<HTMLDialogElement>(null)
+  const { dialog: ref, handlers } = useDragToClose(onClose)
   const titleId = useId()
 
   useEffect(() => {
     const dialog = ref.current!
     if (!dialog.open) dialog.showModal()
     return () => dialog.close()
-  }, [])
+  }, [ref])
 
   return (
     <dialog
@@ -28,7 +29,7 @@ export function Dialog({ title, onClose, children }: Props) {
       onClick={(event) => event.target === ref.current && onClose()}
     >
       <div className="dialog-body">
-        <header className="row">
+        <header className="row" {...handlers}>
           <h2 id={titleId}>{title}</h2>
           <button
             type="button"

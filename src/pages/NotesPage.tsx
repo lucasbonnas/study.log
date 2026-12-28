@@ -136,12 +136,9 @@ export function NotesPage() {
             </div>
             <button className="quiet" disabled={!notes.length} onClick={() => void copy()}>
               <Icon name="copy" />
-              Copiar em Markdown
+              <span aria-live="polite">{copied || 'Copiar em Markdown'}</span>
             </button>
           </div>
-          <p className="muted" role="status">
-            {copied}
-          </p>
         </>
       )}
       {groupBySubject(data, notes).map(({ subject, notes }) => (
@@ -164,7 +161,12 @@ export function NotesPage() {
       ))}
       {!notes.length &&
         (data.notes.length ? (
-          <p className="muted">Nenhuma nota com esse filtro.</p>
+          <EmptyState icon="search" title="Nenhuma nota encontrada">
+            Tente outra palavra, outro tema ou outro tipo.
+            <button onClick={() => change({ search: '', subjectId: '', kind: '' })}>
+              Limpar filtro
+            </button>
+          </EmptyState>
         ) : (
           <EmptyState icon="notes" title="Nenhuma nota ainda">
             Escreva resumos, notas e dúvidas. Os resumos voltam para revisão no painel.

@@ -52,7 +52,7 @@ export function App({ userName, repository, files, onSignOut }: Props) {
               <Route path="notas" element={<NotesPage />} />
               <Route
                 path="*"
-                element={<EmptyPage title="Página não encontrada" text="Confira o endereço." />}
+                element={<EmptyPage title="Página não encontrada" to="/" section="o Painel" />}
               />
             </Routes>
           </main>

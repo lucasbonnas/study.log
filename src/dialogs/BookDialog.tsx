@@ -90,7 +90,7 @@ export function BookDialog({ book, onClose }: { book?: Book; onClose: () => void
 
   return (
     // Fechar no meio do envio deixaria a pessoa sem saber se deu certo.
-    <Dialog title={book ? 'Editar livro' : 'Adicionar'} onClose={() => !status && onClose()}>
+    <Dialog title={book ? 'Editar livro' : 'Adicionar livro'} onClose={() => !status && onClose()}>
       <RecordForm onSubmit={save} onDelete={book && (() => void deleteBook())}>
         {!book?.fileId && (
           <label className="file">

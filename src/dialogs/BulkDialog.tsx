@@ -4,7 +4,14 @@ import { useStudy } from '../data/StudyContext'
 import { parseLessons } from '../domain/bulk'
 import { lessonsOf, nextPosition, stagesOf } from '../domain/trails'
 
-export function BulkDialog({ subjectId, onClose }: { subjectId: string; onClose: () => void }) {
+interface Props {
+  subjectId: string
+  /** A etapa sugerida: a que está em estudo. */
+  stageId: string | undefined
+  onClose: () => void
+}
+
+export function BulkDialog({ subjectId, stageId, onClose }: Props) {
   const { data, insert } = useStudy()
 
   return (
@@ -44,7 +51,7 @@ export function BulkDialog({ subjectId, onClose }: { subjectId: string; onClose:
       >
         <label>
           Etapa
-          <select name="stageId">
+          <select name="stageId" defaultValue={stageId}>
             {stagesOf(data, subjectId).map(({ id, title }) => (
               <option key={id} value={id}>
                 {title}
@@ -54,7 +61,12 @@ export function BulkDialog({ subjectId, onClose }: { subjectId: string; onClose:
         </label>
         <label>
           Uma aula por linha: título | link
-          <textarea name="lines" rows={9} placeholder="Aula 1: Introdução | https://…" required />
+          <textarea
+            className="writing"
+            name="lines"
+            placeholder="Aula 1: Introdução | https://…"
+            required
+          />
         </label>
       </RecordForm>
     </Dialog>

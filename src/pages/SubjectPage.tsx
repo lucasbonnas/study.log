@@ -144,7 +144,7 @@ export function SubjectPage() {
 
   const subject = data.subjects.find(({ id }) => id === subjectId)
   usePageTitle(subject?.title ?? 'Tema não encontrado')
-  if (!subject) return <EmptyPage title="Tema não encontrado" text="Volte para Trilhas." />
+  if (!subject) return <EmptyPage title="Tema não encontrado" to="/trilhas" section="Trilhas" />
 
   const stages = stagesOf(data, subjectId)
   const all = lessonsOfSubject(data, subjectId)
@@ -153,6 +153,10 @@ export function SubjectPage() {
   const weeks = Math.ceil(remaining / data.settings.weeklyGoalMinutes)
   const next = queueOf(data, subjectId)[0]
   const filtering = Boolean(search.trim() || status)
+  const clearFilter = () => {
+    setSearch('')
+    setStatus('')
+  }
   const toggle = (id: string) =>
     void navigate(location, {
       replace: true,
@@ -235,25 +239,32 @@ export function SubjectPage() {
       ))}
       {!visible.length &&
         (filtering ? (
-          <p className="muted">Nenhuma aula com esse filtro.</p>
+          <EmptyState icon="search" title="Nenhuma aula encontrada">
+            Tente outra palavra ou outra situação.
+            <button onClick={clearFilter}>Limpar filtro</button>
+          </EmptyState>
         ) : (
           <EmptyState icon="trails" title="Este tema ainda está vazio">
             Crie a primeira etapa e depois adicione as aulas dela.
           </EmptyState>
         ))}
-      <div className="row start subject-actions">
-        <button onClick={() => setOpened({ dialog: 'new-stage' })}>
-          <Icon name="plus" />
-          Nova etapa
-        </button>
-        {stages.length > 0 && (
-          <button onClick={() => setOpened({ dialog: 'bulk' })}>Adicionar várias aulas</button>
-        )}
-      </div>
+      {!filtering && (
+        <div className="row start subject-actions">
+          <button onClick={() => setOpened({ dialog: 'new-stage' })}>
+            <Icon name="plus" />
+            Nova etapa
+          </button>
+          {stages.length > 0 && (
+            <button onClick={() => setOpened({ dialog: 'bulk' })}>Adicionar várias aulas</button>
+          )}
+        </div>
+      )}
 
       {opened?.dialog === 'subject' && <SubjectDialog subject={subject} onClose={close} />}
       {opened?.dialog === 'new-stage' && <StageDialog subjectId={subjectId} onClose={close} />}
-      {opened?.dialog === 'bulk' && <BulkDialog subjectId={subjectId} onClose={close} />}
+      {opened?.dialog === 'bulk' && (
+        <BulkDialog subjectId={subjectId} stageId={stageToOpen(data, subjectId)} onClose={close} />
+      )}
       {opened?.dialog === 'stage' && (
         <StageDialog
           stage={data.stages.find(({ id }) => id === opened.stage.id)}
