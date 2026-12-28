@@ -1,50 +1,75 @@
 # Studylog
 
-Plataforma pessoal de estudos: trilhas por tema, leitor de PDF com destaques, notas e revisão espaçada.
+[![CI](https://github.com/lucasbonnas/studylog/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasbonnas/studylog/actions/workflows/ci.yml)
 
-> Em desenvolvimento. Já dá para entrar, criar a trilha de AI Engineering e marcar aulas. PDFs, notas e cronômetro entram nas próximas fases.
+Aplicação web para organizar estudos em trilhas e acompanhar o progresso de cada aula.
 
-## Rodar
+## Funcionalidades
 
-Requer Node 22 ou mais novo.
+- Trilhas organizadas por tema, etapa e aula
+- Progresso por etapa e por tema, com aulas essenciais e opcionais
+- Painel com a próxima aula de cada tema
+- Trilha de AI Engineering pronta para usar, com 9 etapas e 56 aulas
+- Contas individuais, com dados isolados por usuário no banco
+
+## Tecnologias
+
+- **Interface:** React, TypeScript e Vite
+- **Banco de dados e autenticação:** Neon (PostgreSQL, Data API e Better Auth)
+- **Testes:** Vitest, Testing Library e PGlite
+- **Integração contínua:** GitHub Actions
+
+## Como executar
+
+### Pré-requisitos
+
+- Node.js 22 ou superior
+- Um projeto no [Neon](https://neon.com) com Better Auth e Data API ativados
+
+### Instalação
 
 ```bash
+git clone https://github.com/lucasbonnas/studylog.git
+cd studylog
 npm install
-cp .env.example .env   # preencha com os endereços do Neon
+cp .env.example .env
+```
+
+Preencha o arquivo `.env`:
+
+| Variável                 | Descrição                              |
+| ------------------------ | -------------------------------------- |
+| `VITE_NEON_AUTH_URL`     | URL do Better Auth, no console do Neon |
+| `VITE_NEON_DATA_API_URL` | URL da Data API, no console do Neon    |
+
+Execute os arquivos de `db/migrations` em ordem no SQL Editor do Neon e atualize o cache de esquema da Data API. Em seguida, inicie a aplicação:
+
+```bash
 npm run dev
 ```
 
-No Neon, ative o Better Auth e a Data API e rode os arquivos de `db/migrations` em ordem. Depois, atualize o cache de esquema da Data API.
+A aplicação fica disponível em `http://localhost:5173`.
 
-`npm run check` executa formatação, lint, testes e build, os mesmos passos da integração contínua.
+## Comandos
 
-## Como está organizado
+| Comando           | Descrição                                |
+| ----------------- | ---------------------------------------- |
+| `npm run dev`     | Inicia o ambiente de desenvolvimento     |
+| `npm run build`   | Gera a versão de produção                |
+| `npm run preview` | Serve localmente a versão de produção    |
+| `npm test`        | Executa os testes                        |
+| `npm run check`   | Executa formatação, lint, testes e build |
 
-| Pasta           | O que tem                                                        |
-| --------------- | ---------------------------------------------------------------- |
-| `src/domain`    | Regras de progresso, sequência e revisão, sem depender da tela   |
-| `src/content`   | Modelos de trilha, como AI Engineering                           |
-| `src/data`      | Leitura e gravação no Neon, atrás de uma interface testável      |
-| `src/pages`     | Telas                                                            |
-| `db/migrations` | Esquema do Postgres e regras de acesso                           |
-| `db/tests`      | Testes do esquema em um Postgres local (PGlite), sem usar o Neon |
+## Estrutura do projeto
 
-## Decisões
-
-- **React, TypeScript e Vite**, publicado na Vercel.
-- **Neon** para Postgres, login e arquivos. O navegador acessa os dados pela Data API.
-- **Segurança por linha no banco:** cada pessoa só lê e altera o que é dela. Os testes verificam isso.
-- **Apagar uma aula não apaga as notas** escritas nela.
-- **Só tema escuro** por enquanto.
-- **PDFs e senhas nunca entram no repositório.**
-
-## Roteiro
-
-- [x] Base do projeto, regras testadas e esquema do banco
-- [x] Login e dados no Neon
-- [ ] Publicação na Vercel e recuperação de senha
-- [ ] Painel, trilhas editáveis e cronômetro
-- [ ] Leitor de PDF com destaques
-- [ ] Notas e revisão espaçada
-- [ ] Uso offline e exportação dos dados
-- [ ] Perguntas aos PDFs e às notas com IA
+```text
+db/
+  migrations/   Esquema do banco e políticas de acesso
+  tests/        Testes do esquema
+src/
+  components/   Componentes reutilizáveis
+  content/      Modelos de trilha
+  data/         Acesso aos dados
+  domain/       Regras de negócio
+  pages/        Páginas da aplicação
+```
