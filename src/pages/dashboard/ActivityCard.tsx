@@ -3,7 +3,7 @@ import { formatDay, formatMinutes, type Day } from '../../domain/dates'
 import { plural } from '../../domain/labels'
 import { currentStreak } from '../../domain/streak'
 
-const WEEKS = 16
+const WEEKS = 12
 
 interface Props {
   activity: Map<Day, DayActivity>
