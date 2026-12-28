@@ -33,3 +33,12 @@ export const titleFromFile = (name: string) =>
     .replace(/\.pdf$/i, '')
     .replace(/[_\s]+/g, ' ')
     .trim()
+
+/** Nome do PDF baixado, sem os sinais que os sistemas não aceitam em arquivos. */
+export const fileNameOf = ({ title }: Pick<Book, 'title'>) =>
+  `${
+    title
+      .replace(/[\\/:*?"<>|]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim() || 'livro'
+  }.pdf`
