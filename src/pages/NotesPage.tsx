@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
 import { themed } from '../components/theme'
@@ -7,9 +8,11 @@ import { useStudy } from '../data/StudyContext'
 import { NoteDialog } from '../dialogs/NoteDialog'
 import { toDay } from '../domain/dates'
 import {
+  bookSummary,
   changeKind,
   dueNotes,
   filterNotes,
+  groupBySubject,
   NOTE_LABEL,
   noteOrigin,
   noteTitle,
@@ -50,6 +53,7 @@ function NoteCard({ note, due, onOpen }: { note: Note; due: boolean; onOpen: () 
 export function NotesPage() {
   usePageTitle('Notas')
   const { data } = useStudy()
+  const navigate = useNavigate()
   const [filter, setFilter] = useState<NoteFilter>({ search: '', kind: '', subjectId: '' })
   const [opened, setOpened] = useState<string | 'new' | null>(null)
   const [copied, setCopied] = useState('')
@@ -61,6 +65,13 @@ export function NotesPage() {
   const change = (changes: Partial<NoteFilter>) => {
     setCopied('')
     setFilter({ ...filter, ...changes })
+  }
+
+  /** O resumo de um livro é longo demais para uma janela, então abre na página dele. */
+  function open({ id, bookId }: Note) {
+    if (bookId && bookSummary(data.notes, bookId)?.id === id)
+      void navigate(`/biblioteca/${bookId}/resumo`)
+    else setOpened(id)
   }
 
   async function copy() {
@@ -133,16 +144,24 @@ export function NotesPage() {
           </p>
         </>
       )}
-      <div className="notes">
-        {notes.map((note) => (
-          <NoteCard
-            key={note.id}
-            note={note}
-            due={due.has(note.id)}
-            onOpen={() => setOpened(note.id)}
-          />
-        ))}
-      </div>
+      {groupBySubject(data, notes).map(({ subject, notes }) => (
+        <section key={subject?.id ?? ''} className="note-group" style={themed(subject?.color)}>
+          <h2>
+            {subject?.title ?? 'Sem tema'}
+            <small>{notes.length === 1 ? '1 nota' : `${notes.length} notas`}</small>
+          </h2>
+          <div className="notes">
+            {notes.map((note) => (
+              <NoteCard
+                key={note.id}
+                note={note}
+                due={due.has(note.id)}
+                onOpen={() => open(note)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
       {!notes.length &&
         (data.notes.length ? (
           <p className="muted">Nenhuma nota com esse filtro.</p>

@@ -23,7 +23,7 @@ Aplicação web para organizar estudos em trilhas, assistir às aulas, fazer ano
 - **Painel:** aula atual, meta semanal, revisões do dia, leitura em andamento e calendário de atividade.
 - **Trilhas:** temas divididos em etapas e aulas, com edição, ordenação, filtros e adição em lote.
 - **Aulas:** vídeo e anotações na mesma tela, com situação da aula e cronômetro de estudo.
-- **Notas:** resumos, dúvidas e anotações em Markdown, com salvamento automático e busca.
+- **Notas:** resumos, dúvidas e anotações em Markdown, agrupados por tema, com salvamento automático e busca.
 - **Revisão espaçada:** os resumos voltam em intervalos de 1 a 60 dias.
 - **Biblioteca:** leitor de PDF com sumário, busca, zoom, destaques e notas por página.
 - **Resumos de livros:** o essencial de cada livro em Markdown, escrito no app ou importado de um arquivo `.md`.

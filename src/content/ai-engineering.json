@@ -78,7 +78,7 @@
         {
           "title": "Capítulo 2: Understanding Foundation Models",
           "kind": "reading",
-          "minutes": 0,
+          "minutes": 98,
           "optional": false,
           "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
           "source": "AI Engineering, Chip Huyen",
@@ -182,109 +182,13 @@
       ]
     },
     {
-      "title": "Treino e fine-tuning",
-      "goal": "Adaptar um modelo aberto aos seus dados e saber quando isso vale a pena.",
-      "lessons": [
-        {
-          "title": "Aula 3: LLM training",
-          "kind": "video",
-          "minutes": 105,
-          "optional": false,
-          "url": "https://www.youtube.com/watch?v=S3bCDcJhz4s&list=PLakGfbKCei80&index=3",
-          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture3.pdf",
-          "source": "Stanford CME 295",
-          "topics": "Pré-treino, fine-tuning supervisionado, LoRA, RLHF, DPO",
-          "why": "O mapa de todas as formas de treinar e ajustar."
-        },
-        {
-          "title": "Capítulo 2: Using Transformers",
-          "kind": "course",
-          "minutes": 0,
-          "optional": false,
-          "url": "https://huggingface.co/learn/llm-course/chapter2/1",
-          "source": "LLM Course, Hugging Face",
-          "topics": "Modelos, tokenizers, lotes",
-          "why": "A biblioteca padrão para modelos abertos."
-        },
-        {
-          "title": "Capítulo 3: Fine-tuning a pretrained model",
-          "kind": "course",
-          "minutes": 0,
-          "optional": false,
-          "url": "https://huggingface.co/learn/llm-course/chapter3/1",
-          "source": "LLM Course, Hugging Face",
-          "topics": "Trainer, ciclo de treino, métricas",
-          "why": "Seu primeiro ajuste de modelo, do começo ao fim."
-        },
-        {
-          "title": "Capítulo 11: Fine-tune Large Language Models",
-          "kind": "course",
-          "minutes": 0,
-          "optional": false,
-          "url": "https://huggingface.co/learn/llm-course/chapter11/1",
-          "source": "LLM Course, Hugging Face",
-          "topics": "Chat templates, SFT, LoRA, avaliação",
-          "why": "O método que se usa hoje para ajustar LLMs."
-        },
-        {
-          "title": "Capítulo 7: Finetuning",
-          "kind": "reading",
-          "minutes": 0,
-          "optional": false,
-          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
-          "source": "AI Engineering, Chip Huyen",
-          "topics": "Quando ajustar, memória, LoRA",
-          "why": "Ensina a decidir entre fine-tuning, RAG e um prompt melhor."
-        },
-        {
-          "title": "Projeto: modelo ajustado e publicado no Hub",
-          "kind": "project",
-          "minutes": 0,
-          "optional": false,
-          "topics": "LoRA, dataset próprio, model card",
-          "why": "Ajuste um modelo pequeno com LoRA e compare com o original."
-        },
-        {
-          "title": "Capítulo 8: Dataset Engineering",
-          "kind": "reading",
-          "minutes": 0,
-          "optional": true,
-          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
-          "source": "AI Engineering, Chip Huyen",
-          "topics": "Qualidade de dados, dados sintéticos",
-          "why": "Para quando você montar seu próprio conjunto de dados."
-        },
-        {
-          "title": "Aula 4: Reinforcement learning with LLMs",
-          "kind": "video",
-          "minutes": 103,
-          "optional": true,
-          "url": "https://www.youtube.com/watch?v=3Vaj0Oka_t4&list=PLakGfbKCei80&index=4",
-          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture4.pdf",
-          "source": "Stanford CME 295",
-          "topics": "Policy gradients, PPO, GRPO",
-          "why": "Como se treinam modelos de raciocínio. Densa em matemática."
-        },
-        {
-          "title": "Capítulo 12: Build Reasoning Models",
-          "kind": "course",
-          "minutes": 0,
-          "optional": true,
-          "url": "https://huggingface.co/learn/llm-course/chapter12/1",
-          "source": "LLM Course, Hugging Face",
-          "topics": "Open R1, GRPO",
-          "why": "A parte prática da aula de aprendizado por reforço."
-        }
-      ]
-    },
-    {
       "title": "Aplicações: prompts e RAG",
       "goal": "Fazer um modelo responder com base nos seus documentos.",
       "lessons": [
         {
           "title": "Capítulo 1: Introduction to Building AI Applications",
           "kind": "reading",
-          "minutes": 0,
+          "minutes": 78,
           "optional": false,
           "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
           "source": "AI Engineering, Chip Huyen",
@@ -294,7 +198,7 @@
         {
           "title": "Capítulo 5: Prompt Engineering",
           "kind": "reading",
-          "minutes": 0,
+          "minutes": 63,
           "optional": false,
           "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
           "source": "AI Engineering, Chip Huyen",
@@ -304,7 +208,7 @@
         {
           "title": "Capítulo 6: RAG and Agents",
           "kind": "reading",
-          "minutes": 0,
+          "minutes": 89,
           "optional": false,
           "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
           "source": "AI Engineering, Chip Huyen",
@@ -359,7 +263,7 @@
         {
           "title": "Capítulos 3 e 4: avaliação",
           "kind": "reading",
-          "minutes": 0,
+          "minutes": 169,
           "optional": false,
           "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
           "source": "AI Engineering, Chip Huyen",
@@ -424,7 +328,7 @@
         {
           "title": "Capítulos 9 e 10: inferência e arquitetura",
           "kind": "reading",
-          "minutes": 0,
+          "minutes": 132,
           "optional": false,
           "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
           "source": "AI Engineering, Chip Huyen",
@@ -565,6 +469,102 @@
           "source": "Agents Course, Hugging Face",
           "topics": "Agente com busca",
           "why": "Junta esta etapa com o seu projeto de RAG."
+        }
+      ]
+    },
+    {
+      "title": "Treino e fine-tuning",
+      "goal": "Adaptar um modelo aberto aos seus dados e saber quando isso vale a pena.",
+      "lessons": [
+        {
+          "title": "Aula 3: LLM training",
+          "kind": "video",
+          "minutes": 105,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=S3bCDcJhz4s&list=PLakGfbKCei80&index=3",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture3.pdf",
+          "source": "Stanford CME 295",
+          "topics": "Pré-treino, fine-tuning supervisionado, LoRA, RLHF, DPO",
+          "why": "O mapa de todas as formas de treinar e ajustar."
+        },
+        {
+          "title": "Capítulo 2: Using Transformers",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://huggingface.co/learn/llm-course/chapter2/1",
+          "source": "LLM Course, Hugging Face",
+          "topics": "Modelos, tokenizers, lotes",
+          "why": "A biblioteca padrão para modelos abertos."
+        },
+        {
+          "title": "Capítulo 3: Fine-tuning a pretrained model",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://huggingface.co/learn/llm-course/chapter3/1",
+          "source": "LLM Course, Hugging Face",
+          "topics": "Trainer, ciclo de treino, métricas",
+          "why": "Seu primeiro ajuste de modelo, do começo ao fim."
+        },
+        {
+          "title": "Capítulo 11: Fine-tune Large Language Models",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://huggingface.co/learn/llm-course/chapter11/1",
+          "source": "LLM Course, Hugging Face",
+          "topics": "Chat templates, SFT, LoRA, avaliação",
+          "why": "O método que se usa hoje para ajustar LLMs."
+        },
+        {
+          "title": "Capítulo 7: Finetuning",
+          "kind": "reading",
+          "minutes": 90,
+          "optional": false,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Quando ajustar, memória, LoRA",
+          "why": "Ensina a decidir entre fine-tuning, RAG e um prompt melhor."
+        },
+        {
+          "title": "Projeto: modelo ajustado e publicado no Hub",
+          "kind": "project",
+          "minutes": 0,
+          "optional": false,
+          "topics": "LoRA, dataset próprio, model card",
+          "why": "Ajuste um modelo pequeno com LoRA e compare com o original."
+        },
+        {
+          "title": "Capítulo 8: Dataset Engineering",
+          "kind": "reading",
+          "minutes": 72,
+          "optional": true,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Qualidade de dados, dados sintéticos",
+          "why": "Para quando você montar seu próprio conjunto de dados."
+        },
+        {
+          "title": "Aula 4: Reinforcement learning with LLMs",
+          "kind": "video",
+          "minutes": 103,
+          "optional": true,
+          "url": "https://www.youtube.com/watch?v=3Vaj0Oka_t4&list=PLakGfbKCei80&index=4",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture4.pdf",
+          "source": "Stanford CME 295",
+          "topics": "Policy gradients, PPO, GRPO",
+          "why": "Como se treinam modelos de raciocínio. Densa em matemática."
+        },
+        {
+          "title": "Capítulo 12: Build Reasoning Models",
+          "kind": "course",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://huggingface.co/learn/llm-course/chapter12/1",
+          "source": "LLM Course, Hugging Face",
+          "topics": "Open R1, GRPO",
+          "why": "A parte prática da aula de aprendizado por reforço."
         }
       ]
     },

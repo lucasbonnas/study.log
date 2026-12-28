@@ -1,7 +1,15 @@
 import { expect, it } from 'vitest'
 import { withRemoved } from '../data/changes'
 import { emptyData, makeLesson, makeNote } from '../test/fixtures'
-import { changeKind, dueNotes, filterNotes, noteTitle, plainText, toMarkdown } from './notes'
+import {
+  changeKind,
+  dueNotes,
+  filterNotes,
+  groupBySubject,
+  noteTitle,
+  plainText,
+  toMarkdown,
+} from './notes'
 
 const today = '2026-12-27'
 
@@ -29,6 +37,32 @@ it('busca sem acentos, em qualquer ordem, e põe as fixadas na frente', () => {
   expect(find({ search: 'MÚLTIPLA atenção' })).toEqual(['2', '1'])
   expect(find({ search: 'transformers' })).toEqual(['3'])
   expect(find({ kind: 'question' })).toEqual(['3'])
+})
+
+it('agrupa por tema, na ordem dos temas, e deixa as sem tema por último', () => {
+  const subject = { title: '', goal: '', color: '#000000' }
+  const data = {
+    ...emptyData(),
+    subjects: [
+      { ...subject, id: 'b', position: 2 },
+      { ...subject, id: 'a', position: 1 },
+      { ...subject, id: 'vazio', position: 3 },
+    ],
+  }
+  const notes = [
+    makeNote({ id: '1' }),
+    makeNote({ id: '2', subjectId: 'b' }),
+    makeNote({ id: '3', subjectId: 'a' }),
+    makeNote({ id: '4', subjectId: 'b' }),
+    makeNote({ id: '5', subjectId: 'apagado' }),
+  ]
+  expect(
+    groupBySubject(data, notes).map((group) => [group.subject?.id, group.notes.map((n) => n.id)]),
+  ).toEqual([
+    ['a', ['3']],
+    ['b', ['2', '4']],
+    [undefined, ['1', '5']],
+  ])
 })
 
 it('só resumos entram na revisão sozinhos', () => {

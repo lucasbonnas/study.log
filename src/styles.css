@@ -1242,6 +1242,27 @@ main {
 }
 
 /* Notas */
+.note-group + .note-group {
+  margin-top: 22px;
+}
+.note-group h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.note-group h2::before {
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--accent);
+  content: '';
+}
+.note-group h2 small {
+  color: var(--muted);
+  font-weight: 400;
+}
 .notes {
   columns: 300px;
   column-gap: 14px;

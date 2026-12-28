@@ -1,6 +1,7 @@
 import type { Day } from './dates'
 import { fold } from './text'
 import { isDue, startReview } from './review'
+import { sortedSubjects } from './trails'
 import type { Note, NoteKind, StudyData, Subject } from './types'
 
 export const NOTE_LABEL: Record<NoteKind, string> = {
@@ -94,6 +95,20 @@ export function filterNotes(data: StudyData, { search, kind, subjectId }: NoteFi
   })
   return newestFirst(found).toSorted((a, b) => Number(b.pinned) - Number(a.pinned))
 }
+
+export interface NoteGroup {
+  subject: Subject | null
+  notes: Note[]
+}
+
+/** Um grupo por tema, na ordem dos temas. As notas sem tema ficam por último. */
+export const groupBySubject = (data: StudyData, notes: Note[]): NoteGroup[] =>
+  [...sortedSubjects(data), null]
+    .map((subject) => ({
+      subject,
+      notes: notes.filter((note) => (subjectOfNote(data, note) ?? null) === subject),
+    }))
+    .filter((group) => group.notes.length > 0)
 
 export const toMarkdown = (data: StudyData, notes: Note[]): string =>
   notes
