@@ -1,10 +1,25 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { ProgressBar } from '../components/ProgressBar'
+import { templates, type Template } from '../content/templates'
 import { nextLesson, subjectProgress } from '../domain/progress'
 import type { Subject } from '../domain/types'
 
-export function SubjectsPage({ subjects }: { subjects: Subject[] }) {
+interface Props {
+  subjects: Subject[]
+  onImport: (template: Template) => Promise<void>
+}
+
+export function SubjectsPage({ subjects, onImport }: Props) {
+  const [importing, setImporting] = useState(false)
+  const available = templates.filter((t) => !subjects.some((s) => s.title === t.title))
+
+  async function start(template: Template) {
+    setImporting(true)
+    await onImport(template)
+    setImporting(false)
+  }
+
   return (
     <>
       <h1>Trilhas</h1>
@@ -33,6 +48,17 @@ export function SubjectsPage({ subjects }: { subjects: Subject[] }) {
             </Link>
           )
         })}
+        {available.map((template) => (
+          <section key={template.title} className="card template">
+            <h2>{template.title}</h2>
+            <p className="muted">
+              {template.goal} {template.stages.length} etapas prontas.
+            </p>
+            <button className="primary" disabled={importing} onClick={() => void start(template)}>
+              Começar esta trilha
+            </button>
+          </section>
+        ))}
       </div>
     </>
   )

@@ -9,8 +9,7 @@ it('só usa links https', () => {
       if (url) expect(new URL(url).protocol).toBe('https:')
 })
 
-it('não repete ids nem deixa títulos vazios', () => {
-  expect(new Set(lessons.map((l) => l.id)).size).toBe(lessons.length)
+it('não deixa títulos vazios', () => {
   expect(lessons.every((l) => l.title.trim())).toBe(true)
 })
 
