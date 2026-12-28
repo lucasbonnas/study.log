@@ -5,6 +5,7 @@ import type { StudyRepository } from './data/repository'
 import { StudyProvider } from './data/StudyProvider'
 import { DashboardPage } from './pages/dashboard/DashboardPage'
 import { EmptyPage } from './pages/EmptyPage'
+import { NotesPage } from './pages/NotesPage'
 import { SubjectPage } from './pages/SubjectPage'
 import { SubjectsPage } from './pages/SubjectsPage'
 
@@ -44,10 +45,7 @@ export function App({ userName, repository, onSignOut }: Props) {
               path="biblioteca"
               element={<EmptyPage title="Biblioteca" text="O leitor de PDF entra em breve." />}
             />
-            <Route
-              path="notas"
-              element={<EmptyPage title="Notas" text="Resumos e dúvidas entram em breve." />}
-            />
+            <Route path="notas" element={<NotesPage />} />
             <Route
               path="*"
               element={<EmptyPage title="Página não encontrada" text="Confira o endereço." />}

@@ -20,6 +20,8 @@ import {
 } from '../../domain/trails'
 import { ActivityCard } from './ActivityCard'
 import { CurrentLessonCard } from './CurrentLessonCard'
+import { NotesCard } from './NotesCard'
+import { ReviewCard } from './ReviewCard'
 import { GoalCard } from './GoalCard'
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
@@ -129,6 +131,8 @@ export function DashboardPage({ userName, onSignOut }: Props) {
             ))}
           </ul>
         </section>
+        <ReviewCard today={today} />
+        <NotesCard subjectId={subject?.id} />
       </div>
 
       {dialog === 'goal' && <GoalDialog onClose={() => setDialog(null)} />}

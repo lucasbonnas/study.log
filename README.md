@@ -9,6 +9,8 @@ Aplicação web para organizar estudos em trilhas e acompanhar o progresso de ca
 - Painel com a aula atual, meta semanal, sequência de dias e calendário de atividade
 - Trilhas por tema, etapa e aula, com edição, ordenação, filtros e adição em lote
 - Cronômetro e histórico de sessões de estudo
+- Resumos, notas e dúvidas em Markdown, ligados às aulas, com busca e filtros
+- Revisão espaçada das notas, em intervalos de 1 a 60 dias
 - Trilha de AI Engineering pronta para usar, com 9 etapas e 56 aulas
 - Contas individuais, com recuperação de senha e dados isolados por usuário no banco
 

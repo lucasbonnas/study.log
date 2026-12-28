@@ -1,10 +1,35 @@
 import { useState } from 'react'
 import { Dialog } from '../components/Dialog'
 import { StatusPicker } from '../components/StatusPicker'
+import { newestFirst } from '../domain/notes'
+import { subjectOfLesson } from '../domain/trails'
 import { useStudy } from '../data/StudyContext'
 import { useTimer } from '../data/useTimer'
 import { lessonDetails, openLabel } from '../domain/labels'
+import { NoteList } from '../components/NoteList'
+import type { Lesson } from '../domain/types'
 import { LessonFormDialog } from './LessonFormDialog'
+import { NoteDialog } from './NoteDialog'
+
+function LessonNotes({ lesson }: { lesson: Lesson }) {
+  const { data } = useStudy()
+  const [writing, setWriting] = useState(false)
+  return (
+    <section>
+      <header className="row">
+        <h3>Notas da aula</h3>
+        <button onClick={() => setWriting(true)}>Escrever nota</button>
+      </header>
+      <NoteList notes={newestFirst(data.notes.filter((note) => note.lessonId === lesson.id))} />
+      {writing && (
+        <NoteDialog
+          start={{ lessonId: lesson.id, subjectId: subjectOfLesson(data, lesson)?.id }}
+          onClose={() => setWriting(false)}
+        />
+      )}
+    </section>
+  )
+}
 
 export function LessonDialog({ lessonId, onClose }: { lessonId: string; onClose: () => void }) {
   const { data } = useStudy()
@@ -41,6 +66,7 @@ export function LessonDialog({ lessonId, onClose }: { lessonId: string; onClose:
         )}
       </div>
       <StatusPicker lesson={lesson} />
+      <LessonNotes lesson={lesson} />
       <div className="row start">
         <button className="quiet" onClick={() => setEditing(true)}>
           Editar aula

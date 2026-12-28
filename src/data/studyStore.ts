@@ -97,6 +97,14 @@ export function createStudyStore(repository: StudyRepository) {
           stages: missing(before.stages, current.stages),
           lessons: missing(before.lessons, current.lessons),
           sessions: missing(before.sessions, current.sessions),
+          notes: missing(before.notes, current.notes).map((note) => {
+            const old = before.notes.find(({ id }) => id === note.id)
+            return {
+              ...note,
+              subjectId: note.subjectId ?? old?.subjectId ?? null,
+              lessonId: note.lessonId ?? old?.lessonId ?? null,
+            }
+          }),
         }
       }
       return commit(

@@ -10,6 +10,7 @@ const TABLES: Record<Collection, string> = {
   stages: 'stages',
   lessons: 'lessons',
   sessions: 'study_sessions',
+  notes: 'notes',
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -48,11 +49,12 @@ export function neonRepository(client: NeonClient): StudyRepository {
 
   return {
     async load() {
-      const [subjects, stages, lessons, sessions, settings] = await Promise.all([
+      const [subjects, stages, lessons, sessions, notes, settings] = await Promise.all([
         readAll('subjects'),
         readAll('stages'),
         readAll('lessons'),
         readAll('sessions'),
+        readAll('notes'),
         client.from('settings').select('*').then(unwrap),
       ])
       return {
@@ -60,6 +62,7 @@ export function neonRepository(client: NeonClient): StudyRepository {
         stages,
         lessons,
         sessions,
+        notes,
         settings: settings[0] ? fromRow<Settings>(settings[0]) : DEFAULT_SETTINGS,
       }
     },

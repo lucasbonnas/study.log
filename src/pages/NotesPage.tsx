@@ -1,0 +1,145 @@
+import { useState } from 'react'
+import { themed } from '../components/theme'
+import { useStudy } from '../data/StudyContext'
+import { NoteDialog } from '../dialogs/NoteDialog'
+import { toDay } from '../domain/dates'
+import {
+  changeKind,
+  dueNotes,
+  filterNotes,
+  NOTE_LABEL,
+  noteOrigin,
+  noteTitle,
+  plainText,
+  subjectOfNote,
+  toMarkdown,
+  type NoteFilter,
+} from '../domain/notes'
+import { sortedSubjects } from '../domain/trails'
+import type { Note, NoteKind } from '../domain/types'
+
+function NoteCard({ note, due, onOpen }: { note: Note; due: boolean; onOpen: () => void }) {
+  const { data } = useStudy()
+  const text = plainText(note.body)
+  const tags = [
+    NOTE_LABEL[note.kind],
+    note.pinned && 'Fixada',
+    note.kind === 'question' && (note.resolved ? 'Resolvida' : 'Em aberto'),
+    due && 'Revisar hoje',
+  ].filter(Boolean)
+
+  return (
+    <button className="card note" style={themed(subjectOfNote(data, note)?.color)} onClick={onOpen}>
+      <small className="tags">{tags.join(' · ')}</small>
+      {(note.title || !text) && <strong>{noteTitle(note)}</strong>}
+      {text && <span>{text}</span>}
+      <small>{noteOrigin(data, note)}</small>
+    </button>
+  )
+}
+
+export function NotesPage() {
+  const { data } = useStudy()
+  const [filter, setFilter] = useState<NoteFilter>({ search: '', kind: '', subjectId: '' })
+  const [opened, setOpened] = useState<string | 'new' | null>(null)
+  const [copied, setCopied] = useState('')
+  const today = toDay(new Date())
+  const notes = filterNotes(data, filter)
+  const due = new Set(dueNotes(data.notes, today).map(({ id }) => id))
+  const openedNote = data.notes.find(({ id }) => id === opened)
+
+  const change = (changes: Partial<NoteFilter>) => {
+    setCopied('')
+    setFilter({ ...filter, ...changes })
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(toMarkdown(data, notes))
+      setCopied(notes.length === 1 ? '1 nota copiada.' : `${notes.length} notas copiadas.`)
+    } catch {
+      setCopied('O navegador não deixou copiar.')
+    }
+  }
+
+  const start: Partial<Note> = {
+    subjectId: filter.subjectId || null,
+    ...(filter.kind === 'summary' || filter.kind === 'question'
+      ? changeKind({ kind: 'note', reviewStep: null, reviewDue: null } as Note, filter.kind, today)
+      : {}),
+  }
+
+  return (
+    <>
+      <header className="page-header">
+        <h1>Notas</h1>
+        <button className="primary" onClick={() => setOpened('new')}>
+          Nova nota
+        </button>
+      </header>
+      {data.notes.length > 0 && (
+        <>
+          <div className="filters">
+            <input
+              type="search"
+              aria-label="Buscar nas notas"
+              placeholder="Buscar nas notas"
+              value={filter.search}
+              onChange={(event) => change({ search: event.target.value })}
+            />
+            <select
+              aria-label="Tema"
+              value={filter.subjectId}
+              onChange={(event) => change({ subjectId: event.target.value })}
+            >
+              <option value="">Todos os temas</option>
+              {sortedSubjects(data).map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {subject.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="row note-tools">
+            <div className="chips" role="group" aria-label="Tipo de nota">
+              {[['', 'Todas'] as const, ...Object.entries(NOTE_LABEL)].map(([kind, label]) => (
+                <button
+                  key={kind}
+                  aria-pressed={filter.kind === kind}
+                  onClick={() => change({ kind: kind as NoteKind | '' })}
+                >
+                  {kind ? `${label}s` : label}
+                </button>
+              ))}
+            </div>
+            <button className="quiet" disabled={!notes.length} onClick={() => void copy()}>
+              Copiar em Markdown
+            </button>
+          </div>
+          <p className="muted" role="status">
+            {copied}
+          </p>
+        </>
+      )}
+      <div className="notes">
+        {notes.map((note) => (
+          <NoteCard
+            key={note.id}
+            note={note}
+            due={due.has(note.id)}
+            onOpen={() => setOpened(note.id)}
+          />
+        ))}
+      </div>
+      {!notes.length && (
+        <p className="muted">
+          {data.notes.length
+            ? 'Nenhuma nota com esse filtro.'
+            : 'Escreva resumos, notas e dúvidas. Os resumos voltam para revisão no painel.'}
+        </p>
+      )}
+      {opened === 'new' && <NoteDialog start={start} onClose={() => setOpened(null)} />}
+      {openedNote && <NoteDialog note={openedNote} onClose={() => setOpened(null)} />}
+    </>
+  )
+}
