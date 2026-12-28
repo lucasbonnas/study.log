@@ -41,7 +41,7 @@ function SubjectCard({ subject }: { subject: Subject }) {
           {stages.length} {stages.length === 1 ? 'etapa' : 'etapas'}, {progress.done} de{' '}
           {progress.total} essenciais
         </p>
-        <p>
+        <p className="subject-next">
           {next
             ? `A seguir: ${next.title}`
             : progress.total
@@ -70,6 +70,10 @@ export function SubjectsPage() {
     <>
       <header className="page-header">
         <h1>Trilhas</h1>
+        <button className="primary" onClick={() => setCreating(true)}>
+          <Icon name="plus" />
+          Novo tema
+        </button>
       </header>
       <div className="subjects">
         {sortedSubjects(data).map((subject) => (
@@ -86,10 +90,6 @@ export function SubjectsPage() {
             </button>
           </section>
         ))}
-        <button className="new-subject" onClick={() => setCreating(true)}>
-          <Icon name="plus" />
-          Novo tema
-        </button>
       </div>
       {creating && <SubjectDialog onClose={() => setCreating(false)} />}
     </>

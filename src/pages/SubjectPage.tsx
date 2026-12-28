@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { EmptyState } from '../components/EmptyState'
+import { Icon } from '../components/Icon'
 import { ProgressBar } from '../components/ProgressBar'
 import { statusChange } from '../components/StatusPicker'
 import { themed } from '../components/theme'
@@ -77,18 +79,23 @@ function StageCard({ stage, number, lessons, open, onToggle, onOpen }: StageProp
   return (
     <section className="card stage">
       <button className="stage-header" aria-expanded={open} onClick={onToggle}>
-        <span className={`stage-number ${finished ? 'finished' : ''}`}>{number}</span>
+        <span className={`stage-number ${finished ? 'finished' : ''}`}>
+          {finished ? <Icon name="check" /> : number}
+        </span>
         <span>
           <h2>{stage.title}</h2>
           <small>
             {stage.goal} {video > 0 && `${formatMinutes(video)} de conteúdo.`}
           </small>
         </span>
-        <small>
-          {progress.done} de {progress.total}
-        </small>
+        <span className="stage-progress">
+          <small>
+            {progress.done} de {progress.total}
+          </small>
+          <ProgressBar percent={progress.percent} label={`Progresso em ${stage.title}`} />
+        </span>
+        <Icon name="down" />
       </button>
-      <ProgressBar percent={progress.percent} label={`Progresso em ${stage.title}`} />
       {open && (
         <>
           {groups.map(
@@ -162,7 +169,8 @@ export function SubjectPage() {
   return (
     <div style={themed(subject.color)}>
       <Link className="back" to="/trilhas">
-        Todos os temas
+        <Icon name="back" />
+        Trilhas
       </Link>
       <header className="page-header">
         <div>
@@ -222,13 +230,19 @@ export function SubjectPage() {
           onOpen={setOpened}
         />
       ))}
-      {!visible.length && (
-        <p className="muted">
-          {filtering ? 'Nenhuma aula com esse filtro.' : 'Crie a primeira etapa deste tema.'}
-        </p>
-      )}
-      <div className="row start">
-        <button onClick={() => setOpened({ dialog: 'new-stage' })}>Nova etapa</button>
+      {!visible.length &&
+        (filtering ? (
+          <p className="muted">Nenhuma aula com esse filtro.</p>
+        ) : (
+          <EmptyState icon="trails" title="Este tema ainda está vazio">
+            Crie a primeira etapa e depois adicione as aulas dela.
+          </EmptyState>
+        ))}
+      <div className="row start subject-actions">
+        <button onClick={() => setOpened({ dialog: 'new-stage' })}>
+          <Icon name="plus" />
+          Nova etapa
+        </button>
         {stages.length > 0 && (
           <button onClick={() => setOpened({ dialog: 'bulk' })}>Adicionar várias aulas</button>
         )}

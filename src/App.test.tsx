@@ -39,7 +39,9 @@ describe('trilhas', () => {
   it('cria a trilha pelo modelo e mostra o cartão', async () => {
     open('/trilhas', memoryRepository())
     await click('Começar esta trilha')
-    expect(await screen.findByRole('link', { name: /AI Engineering/ })).toHaveTextContent('0 de 42')
+    expect(
+      await within(await screen.findByRole('main')).findByRole('link', { name: /AI Engineering/ }),
+    ).toHaveTextContent('0 de 42')
     expect(screen.queryByRole('button', { name: 'Começar esta trilha' })).toBeNull()
   })
 
@@ -221,7 +223,9 @@ describe('falhas', () => {
     await click('Editar tema')
     await click('Excluir')
     await click('Confirmar exclusão')
-    expect(await screen.findByRole('link', { name: /AI Engineering/ })).toHaveTextContent('0 de 42')
+    expect(
+      await within(await screen.findByRole('main')).findByRole('link', { name: /AI Engineering/ }),
+    ).toHaveTextContent('0 de 42')
   })
 
   it('permite tentar de novo quando o carregamento falha', async () => {
@@ -230,7 +234,9 @@ describe('falhas', () => {
     repository.load = vi.fn().mockRejectedValueOnce(new Error('x')).mockImplementation(load)
     open('/trilhas', repository)
     await click('Tentar de novo')
-    expect(await screen.findByRole('link', { name: /AI Engineering/ })).toBeInTheDocument()
+    expect(
+      await within(await screen.findByRole('main')).findByRole('link', { name: /AI Engineering/ }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })

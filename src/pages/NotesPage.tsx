@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { EmptyState } from '../components/EmptyState'
+import { Icon } from '../components/Icon'
 import { themed } from '../components/theme'
 import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
@@ -22,18 +24,24 @@ import type { Note, NoteKind } from '../domain/types'
 function NoteCard({ note, due, onOpen }: { note: Note; due: boolean; onOpen: () => void }) {
   const { data } = useStudy()
   const text = plainText(note.body || (note.quote ?? ''))
-  const tags = [
-    NOTE_LABEL[note.kind],
-    note.pinned && 'Fixada',
-    note.kind === 'question' && (note.resolved ? 'Resolvida' : 'Em aberto'),
-    due && 'Revisar hoje',
-  ].filter(Boolean)
+  const badge = due
+    ? 'Revisar hoje'
+    : note.kind === 'question' && (note.resolved ? 'Resolvida' : 'Em aberto')
 
   return (
     <button className="card note" style={themed(subjectOfNote(data, note)?.color)} onClick={onOpen}>
-      <small className="tags">{tags.join(' · ')}</small>
+      <span className="tags">
+        {NOTE_LABEL[note.kind]}
+        {badge && <em>{badge}</em>}
+        {note.pinned && (
+          <>
+            <Icon name="pin" />
+            <span className="sr-only">Fixada</span>
+          </>
+        )}
+      </span>
       {(note.title || !text) && <strong>{noteTitle(note)}</strong>}
-      {text && <span>{text}</span>}
+      {text && <span className="note-text">{text}</span>}
       <small>{noteOrigin(data, note)}</small>
     </button>
   )
@@ -76,6 +84,7 @@ export function NotesPage() {
       <header className="page-header">
         <h1>Notas</h1>
         <button className="primary" onClick={() => setOpened('new')}>
+          <Icon name="plus" />
           Nova nota
         </button>
       </header>
@@ -115,6 +124,7 @@ export function NotesPage() {
               ))}
             </div>
             <button className="quiet" disabled={!notes.length} onClick={() => void copy()}>
+              <Icon name="copy" />
               Copiar em Markdown
             </button>
           </div>
@@ -133,13 +143,14 @@ export function NotesPage() {
           />
         ))}
       </div>
-      {!notes.length && (
-        <p className="muted">
-          {data.notes.length
-            ? 'Nenhuma nota com esse filtro.'
-            : 'Escreva resumos, notas e dúvidas. Os resumos voltam para revisão no painel.'}
-        </p>
-      )}
+      {!notes.length &&
+        (data.notes.length ? (
+          <p className="muted">Nenhuma nota com esse filtro.</p>
+        ) : (
+          <EmptyState icon="notes" title="Nenhuma nota ainda">
+            Escreva resumos, notas e dúvidas. Os resumos voltam para revisão no painel.
+          </EmptyState>
+        ))}
       {opened === 'new' && <NoteDialog start={start} onClose={() => setOpened(null)} />}
       {openedNote && <NoteDialog note={openedNote} onClose={() => setOpened(null)} />}
     </>

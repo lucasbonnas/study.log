@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { Icon } from '../components/Icon'
 import { StatusPicker } from '../components/StatusPicker'
 import { themed } from '../components/theme'
 import { usePageTitle } from '../components/usePageTitle'
@@ -31,6 +32,7 @@ function Study({ lesson }: { lesson: Lesson }) {
   return (
     <div style={themed(subject?.color)}>
       <Link className="back" {...trail}>
+        <Icon name="back" />
         {subject?.title}
       </Link>
       <header className="page-header">
@@ -69,6 +71,7 @@ function Study({ lesson }: { lesson: Lesson }) {
                 target="_blank"
                 rel="noopener"
               >
+                <Icon name="external" />
                 {video ? 'Abrir no YouTube' : openLabel(lesson)}
               </a>
             )}
@@ -78,7 +81,10 @@ function Study({ lesson }: { lesson: Lesson }) {
               </a>
             )}
             {!timer.startedAt && (
-              <button onClick={() => void timer.start({ lessonId: lesson.id })}>Cronometrar</button>
+              <button onClick={() => void timer.start({ lessonId: lesson.id })}>
+                <Icon name="timer" />
+                Cronometrar
+              </button>
             )}
           </div>
           <StatusPicker lesson={lesson} />

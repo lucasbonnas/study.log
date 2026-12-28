@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Splash } from '../components/Splash'
 import type { StudyRepository } from './repository'
 import { StudyContext } from './StudyContext'
 import { createStudyStore } from './studyStore'
@@ -45,7 +46,7 @@ export function StudyProvider({ repository, children }: Props) {
       {study ? (
         <StudyContext value={study}>{children}</StudyContext>
       ) : (
-        !error && <p role="status">Carregando seus estudos…</p>
+        !error && <Splash text="Carregando seus estudos…" />
       )}
     </>
   )

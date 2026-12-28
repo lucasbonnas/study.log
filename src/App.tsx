@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
-import { NavLink, Route, Routes } from 'react-router'
-import { Icon } from './components/Icon'
+import { Route, Routes } from 'react-router'
 import { ScrollToTop } from './components/ScrollToTop'
+import { Sidebar } from './components/Sidebar'
 import { TimerButton } from './components/TimerButton'
 import { FileStoreContext, type FileStore } from './data/fileStore'
 import type { StudyRepository } from './data/repository'
@@ -17,13 +17,6 @@ import { SubjectsPage } from './pages/SubjectsPage'
 /** O leitor é pesado e só é baixado quando um PDF é aberto. */
 const ReaderPage = lazy(() => import('./reader/ReaderPage'))
 
-const sections = [
-  { to: '/', label: 'Painel', icon: 'dashboard' },
-  { to: '/trilhas', label: 'Trilhas', icon: 'trails' },
-  { to: '/biblioteca', label: 'Biblioteca', icon: 'library' },
-  { to: '/notas', label: 'Notas', icon: 'notes' },
-] as const
-
 interface Props {
   userName: string
   repository: StudyRepository
@@ -33,21 +26,13 @@ interface Props {
 
 export function App({ userName, repository, files, onSignOut }: Props) {
   return (
-    <div className="shell">
-      <nav className="sections" aria-label="Seções">
-        <strong>Studylog</strong>
-        {sections.map(({ to, label, icon }) => (
-          <NavLink key={to} to={to} end={to === '/'}>
-            <Icon name={icon} />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-      <main>
-        <StudyProvider repository={repository}>
-          <FileStoreContext value={files}>
-            <ScrollToTop />
-            <TimerButton />
+    <StudyProvider repository={repository}>
+      <FileStoreContext value={files}>
+        <div className="shell">
+          <Sidebar userName={userName} onSignOut={onSignOut} />
+          <TimerButton />
+          <ScrollToTop />
+          <main>
             <Routes>
               <Route index element={<DashboardPage userName={userName} onSignOut={onSignOut} />} />
               <Route path="trilhas" element={<SubjectsPage />} />
@@ -68,9 +53,9 @@ export function App({ userName, repository, files, onSignOut }: Props) {
                 element={<EmptyPage title="Página não encontrada" text="Confira o endereço." />}
               />
             </Routes>
-          </FileStoreContext>
-        </StudyProvider>
-      </main>
-    </div>
+          </main>
+        </div>
+      </FileStoreContext>
+    </StudyProvider>
   )
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Icon } from '../../components/Icon'
 import { usePageTitle } from '../../components/usePageTitle'
 import { themed } from '../../components/theme'
 import { useStudy } from '../../data/StudyContext'
@@ -47,8 +48,13 @@ export function DashboardPage({ userName, onSignOut }: Props) {
             {now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
-        <button className="quiet" onClick={onSignOut}>
-          Sair
+        <button
+          className="icon-button only-mobile"
+          aria-label="Sair da conta"
+          title="Sair"
+          onClick={onSignOut}
+        >
+          <Icon name="sign-out" />
         </button>
       </header>
 

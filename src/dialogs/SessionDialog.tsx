@@ -21,6 +21,20 @@ export function SessionDialog({ fromTimer, onClose }: Props) {
   return (
     <Dialog title={fromTimer ? 'Salvar sessão' : 'Registrar tempo'} onClose={onClose}>
       <RecordForm
+        extraAction={
+          fromTimer && (
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                void timer.clear()
+                onClose()
+              }}
+            >
+              Descartar
+            </button>
+          )
+        }
         onSubmit={async ({ minutes, day, done }) => {
           const saved = await insert('sessions', {
             id: crypto.randomUUID(),
@@ -58,16 +72,6 @@ export function SessionDialog({ fromTimer, onClose }: Props) {
           </label>
         )}
       </RecordForm>
-      {fromTimer && (
-        <button
-          onClick={() => {
-            void timer.clear()
-            onClose()
-          }}
-        >
-          Descartar
-        </button>
-      )}
     </Dialog>
   )
 }

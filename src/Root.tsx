@@ -1,4 +1,5 @@
 import { App } from './App'
+import { Splash } from './components/Splash'
 import type { FileStore } from './data/fileStore'
 import type { NeonClient } from './data/neon'
 import type { StudyRepository } from './data/repository'
@@ -13,12 +14,7 @@ interface Props {
 export function Root({ client, repository, files }: Props) {
   const session = client.auth.useSession()
 
-  if (session.isPending)
-    return (
-      <main>
-        <p role="status">Carregando…</p>
-      </main>
-    )
+  if (session.isPending) return <Splash text="Carregando seus estudos…" />
   if (!session.data?.user) return <LoginPage auth={client.auth} />
 
   const { id, name } = session.data.user
