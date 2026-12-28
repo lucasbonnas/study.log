@@ -1,11 +1,11 @@
-# Studylog
+# study.log
 
 [![CI](https://github.com/lucasbonnas/studylog/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasbonnas/studylog/actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
 Aplicação web para organizar estudos em trilhas, assistir às aulas, fazer anotações e acompanhar o progresso em um só lugar.
 
-![Painel do Studylog com a aula atual, a meta da semana, as revisões do dia, a leitura e a atividade](docs/painel.png)
+![Painel do study.log com a aula atual, a meta da semana, as revisões do dia, a leitura e a atividade](docs/painel.png)
 
 ## Sumário
 

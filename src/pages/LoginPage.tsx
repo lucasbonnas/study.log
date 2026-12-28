@@ -77,7 +77,7 @@ export function LoginPage({ auth }: { auth: AuthActions }) {
   return (
     <main className="login">
       <Logo />
-      <h1>Studylog</h1>
+      <h1>study.log</h1>
       {step === 'sign-in' && (
         <>
           <p className="muted">

@@ -26,7 +26,7 @@ export function Sidebar({ userName, onSignOut }: Props) {
     <aside className="sidebar">
       <div className="brand">
         <Logo />
-        Studylog
+        study.log
       </div>
       <nav className="sections" aria-label="Seções">
         {SECTIONS.map(({ to, label, icon }) => (

@@ -23,7 +23,7 @@ interface Props {
 }
 
 export function DashboardPage({ userName, onSignOut }: Props) {
-  usePageTitle('Studylog')
+  usePageTitle('study.log')
   const { data } = useStudy()
   const [dialog, setDialog] = useState<'goal' | 'history' | null>(null)
 

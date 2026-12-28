@@ -20,7 +20,8 @@ export const plural = (count: number, one: string, many: string) =>
 export const openLabel = ({ kind }: Lesson) =>
   kind === 'video' ? 'Assistir' : kind === 'project' ? 'Abrir' : 'Ler'
 
+export const lessonFormat = ({ kind, minutes }: Lesson) =>
+  minutes ? `${KIND_LABEL[kind]}, ${formatMinutes(minutes)}` : KIND_LABEL[kind]
+
 export const lessonDetails = (lesson: Lesson) =>
-  [lesson.source, KIND_LABEL[lesson.kind], lesson.minutes ? formatMinutes(lesson.minutes) : '']
-    .filter(Boolean)
-    .join(', ')
+  [lesson.source, lessonFormat(lesson)].filter(Boolean).join(', ')

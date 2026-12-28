@@ -63,6 +63,7 @@ export const makeBook = (changes: Partial<Book> = {}): Book => ({
   url: null,
   currentPage: 0,
   totalPages: 0,
+  cover: null,
   lastOpenedAt: null,
   createdAt: '2026-12-01T12:00:00.000Z',
   ...changes,

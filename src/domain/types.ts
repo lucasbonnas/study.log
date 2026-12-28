@@ -46,6 +46,8 @@ export interface Book {
   url: string | null
   currentPage: number
   totalPages: number
+  /** Miniatura da primeira página, criada ao abrir o PDF pela primeira vez. */
+  cover: string | null
   lastOpenedAt: string | null
   createdAt: string
 }

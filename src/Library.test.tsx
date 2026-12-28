@@ -137,3 +137,15 @@ it('excluir um livro solta notas, sessões e cronômetro, e desfazer religa tudo
   expect(after.settings.timerBookId).toBeNull()
   expect(withRestored(before, after)).toEqual(before)
 })
+
+it('mostra a capa do PDF quando ela existe e a desenhada quando não', async () => {
+  const cover = 'data:image/jpeg;base64,AA=='
+  setup('/biblioteca', [
+    { id: 'a', title: 'Com capa', cover },
+    { id: 'b', title: 'Sem capa', author: 'Autora' },
+  ])
+  await screen.findByRole('heading', { name: 'Com capa' })
+  expect(document.querySelector('img')).toHaveAttribute('src', cover)
+  expect(document.querySelectorAll('.book-cover')).toHaveLength(2)
+  expect(document.querySelector('div.book-cover')).toHaveTextContent('Sem capaAutora')
+})

@@ -1,4 +1,4 @@
-import type { Book } from './types'
+import type { Book, Lesson } from './types'
 
 export const bookPercent = ({ currentPage, totalPages }: Book) =>
   totalPages ? Math.min(100, Math.round((currentPage / totalPages) * 100)) : 0
@@ -21,6 +21,12 @@ export const sortedBooks = (books: Book[]) =>
 /** O livro começado e ainda não terminado que foi aberto por último. */
 export const currentBook = (books: Book[]) =>
   sortedBooks(books).find((book) => book.lastOpenedAt && bookPercent(book) < 100)
+
+/** O livro da biblioteca que a aula manda ler: a fonte dela começa pelo título do livro. */
+export const bookOfLesson = (books: Book[], { kind, source }: Lesson) =>
+  kind === 'reading'
+    ? books.find(({ title }) => source === title || source.startsWith(`${title},`))
+    : undefined
 
 export const titleFromFile = (name: string) =>
   name

@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { lessonDetails } from '../../domain/labels'
+import { lessonFormat } from '../../domain/labels'
 import type { Lesson } from '../../domain/types'
 
 export function UpNextCard({ lessons }: { lessons: Lesson[] }) {
@@ -12,7 +12,7 @@ export function UpNextCard({ lessons }: { lessons: Lesson[] }) {
           <li key={lesson.id}>
             <Link className="list-button" to={`/trilhas/aula/${lesson.id}`}>
               {lesson.title}
-              <small>{lessonDetails(lesson)}</small>
+              <small>{lessonFormat(lesson)}</small>
             </Link>
           </li>
         ))}

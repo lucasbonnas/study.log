@@ -35,7 +35,7 @@ export function ReviewCard({ today }: { today: Day }) {
       {questions.length > 0 && (
         <div className="questions">
           <h3>{plural(questions.length, 'dúvida em aberto', 'dúvidas em aberto')}</h3>
-          <NoteList notes={questions.slice(0, 1)} />
+          <NoteList notes={questions.slice(0, 2)} showOrigin={false} />
         </div>
       )}
       {reviewing && <ReviewDialog onClose={() => setReviewing(false)} />}

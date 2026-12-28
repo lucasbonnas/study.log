@@ -12,8 +12,13 @@ export function CurrentLessonCard({ lesson, subject }: { lesson: Lesson; subject
   const progress = progressOf(lessons)
 
   return (
-    <section className="card current">
-      <p>{subject.title}</p>
+    <section className="card tinted current">
+      <header className="row">
+        <p>{subject.title}</p>
+        <p>
+          Etapa {index + 1} de {stages.length}
+        </p>
+      </header>
       <h2>{lesson.title}</h2>
       <p className="why">{lesson.why}</p>
       <div className="row start">
@@ -28,7 +33,7 @@ export function CurrentLessonCard({ lesson, subject }: { lesson: Lesson; subject
         ))}
       </div>
       <small>
-        Etapa {index + 1}, {stages[index]?.title}: {progress.done} de {progress.total}
+        {stages[index]?.title}: {progress.done} de {progress.total}
       </small>
     </section>
   )
