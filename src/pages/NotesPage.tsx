@@ -20,7 +20,7 @@ import type { Note, NoteKind } from '../domain/types'
 
 function NoteCard({ note, due, onOpen }: { note: Note; due: boolean; onOpen: () => void }) {
   const { data } = useStudy()
-  const text = plainText(note.body)
+  const text = plainText(note.body || (note.quote ?? ''))
   const tags = [
     NOTE_LABEL[note.kind],
     note.pinned && 'Fixada',

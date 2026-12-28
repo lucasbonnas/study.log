@@ -1,0 +1,211 @@
+.reader {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.reader-bar {
+  flex: none;
+}
+.reader-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.reader-bar h1 {
+  flex: 1;
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reader-bar .button {
+  width: 44px;
+  padding: 0;
+}
+.reader-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.reader-tools input {
+  width: 58px;
+  padding-inline: 6px;
+  text-align: center;
+}
+.reader-tools button {
+  width: 44px;
+  flex: none;
+  padding: 0;
+}
+.reader-tools [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.reader-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.reader-message {
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+}
+.scroller {
+  flex: 1;
+  overflow: auto;
+  overflow-anchor: none;
+  outline: 0;
+}
+.pages {
+  position: relative;
+}
+.pdf-page {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #fff;
+}
+.pdf-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.page-error {
+  position: absolute;
+  inset: 45% 0 auto;
+  color: #444;
+  text-align: center;
+}
+.highlight {
+  position: absolute;
+  background: #ffe066;
+  mix-blend-mode: multiply;
+}
+.reader-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 350px;
+  padding: 12px 18px 90px;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+.reader-panel mark {
+  border-radius: 3px;
+  background: #ffe066;
+  color: #191a1b;
+}
+.reader-panel .page-link {
+  flex: none;
+}
+.selection-bar {
+  position: absolute;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 8px 30px #000b;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.selection-bar button {
+  user-select: none;
+}
+@media (max-width: 900px) {
+  .reader-tools {
+    width: 100%;
+  }
+  .reader-panel {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    border: 0;
+  }
+}
+
+/*
+ * Texto invisível sobre a página, para selecionar e copiar.
+ * Adaptado de pdf_viewer.css, do PDF.js (Mozilla, licença Apache 2.0).
+ */
+.textLayer {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  transform-origin: 0 0;
+}
+.textLayer * {
+  min-width: auto;
+}
+.textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  cursor: text;
+  transform-origin: 0% 0%;
+  white-space: pre;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  z-index: 1;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent {
+  display: contents;
+}
+.textLayer[data-main-rotation='90'] {
+  transform: rotate(90deg) translateY(-100%);
+}
+.textLayer[data-main-rotation='180'] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+.textLayer[data-main-rotation='270'] {
+  transform: rotate(270deg) translateX(-100%);
+}
+.textLayer ::selection {
+  background: #3b82f655;
+}
+.textLayer br::selection {
+  background: transparent;
+}
+.textLayer .hit {
+  background: #ff9f1c66;
+}
+.textLayer .endOfContent {
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  display: block;
+  transform: none;
+  user-select: none;
+}
+.selecting .endOfContent {
+  top: 0;
+}

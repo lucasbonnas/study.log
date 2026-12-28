@@ -6,6 +6,7 @@ import { templates } from './content/templates'
 import { addDays, toDay } from './domain/dates'
 import type { Note } from './domain/types'
 import { makeNote } from './test/fixtures'
+import { memoryFiles } from './test/memoryFiles'
 import { memoryRepository } from './test/memoryRepository'
 
 const today = toDay(new Date())
@@ -16,7 +17,7 @@ async function setup(path: string, notes: Partial<Note>[] = []) {
   repository.data.notes = notes.map(makeNote)
   const view = render(
     <MemoryRouter initialEntries={[path]}>
-      <App userName="Lucas" repository={repository} onSignOut={() => {}} />
+      <App userName="Lucas" repository={repository} files={memoryFiles()} onSignOut={() => {}} />
     </MemoryRouter>,
   )
   return { repository, ...view }

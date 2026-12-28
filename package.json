@@ -7,7 +7,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "predev": "node scripts/copy-pdf-assets.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-pdf-assets.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -20,6 +22,8 @@
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.1",
     "@neon/neon-js": "^0.10.4",
+    "aws4fetch": "^1.0.20",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",

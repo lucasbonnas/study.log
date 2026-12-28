@@ -20,6 +20,7 @@ import {
 } from '../../domain/trails'
 import { ActivityCard } from './ActivityCard'
 import { CurrentLessonCard } from './CurrentLessonCard'
+import { ReadingCard } from './ReadingCard'
 import { NotesCard } from './NotesCard'
 import { ReviewCard } from './ReviewCard'
 import { GoalCard } from './GoalCard'
@@ -131,6 +132,7 @@ export function DashboardPage({ userName, onSignOut }: Props) {
             ))}
           </ul>
         </section>
+        <ReadingCard />
         <ReviewCard today={today} />
         <NotesCard subjectId={subject?.id} />
       </div>

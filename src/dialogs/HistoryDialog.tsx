@@ -22,7 +22,9 @@ export function HistoryDialog({ onClose }: { onClose: () => void }) {
               {formatMinutes(session.minutes)}
               <small>
                 {formatDay(session.studiedOn)},{' '}
-                {data.lessons.find(({ id }) => id === session.lessonId)?.title ?? 'estudo livre'}
+                {data.lessons.find(({ id }) => id === session.lessonId)?.title ??
+                  data.books.find(({ id }) => id === session.bookId)?.title ??
+                  'estudo livre'}
               </small>
             </span>
             <button className="danger" onClick={() => void remove('sessions', session.id)}>

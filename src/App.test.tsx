@@ -5,6 +5,7 @@ import { App } from './App'
 import { templates } from './content/templates'
 import type { StudyRepository } from './data/repository'
 import { addDays, toDay } from './domain/dates'
+import { memoryFiles } from './test/memoryFiles'
 import { memoryRepository } from './test/memoryRepository'
 
 const today = toDay(new Date())
@@ -13,7 +14,12 @@ const FIRST_LESSON = 'Transformers, a tecnologia por trás dos LLMs'
 const open = (path: string, repository: StudyRepository) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <App userName="Lucas Bonnas" repository={repository} onSignOut={() => {}} />
+      <App
+        userName="Lucas Bonnas"
+        repository={repository}
+        files={memoryFiles()}
+        onSignOut={() => {}}
+      />
     </MemoryRouter>,
   )
 

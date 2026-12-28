@@ -1,5 +1,5 @@
 import type { StudyData } from '../domain/types'
-import { withInserted, withRemoved, withUpdated } from './changes'
+import { withInserted, withRemoved, withRestored, withUpdated } from './changes'
 import type { StudyRepository } from './repository'
 import type { Study } from './StudyContext'
 
@@ -86,31 +86,10 @@ export function createStudyStore(repository: StudyRepository) {
     },
     remove(collection, id) {
       const before = state.data!
-      const restore = (current: StudyData): StudyData => {
-        const missing = <T extends { id: string }>(old: T[], now: T[]) => [
-          ...now,
-          ...old.filter((record) => !now.some(({ id }) => id === record.id)),
-        ]
-        return {
-          ...current,
-          subjects: missing(before.subjects, current.subjects),
-          stages: missing(before.stages, current.stages),
-          lessons: missing(before.lessons, current.lessons),
-          sessions: missing(before.sessions, current.sessions),
-          notes: missing(before.notes, current.notes).map((note) => {
-            const old = before.notes.find(({ id }) => id === note.id)
-            return {
-              ...note,
-              subjectId: note.subjectId ?? old?.subjectId ?? null,
-              lessonId: note.lessonId ?? old?.lessonId ?? null,
-            }
-          }),
-        }
-      }
       return commit(
         (current) => withRemoved(current, collection, id),
         () => repository.remove(collection, id),
-        restore,
+        (current) => withRestored(before, current),
       )
     },
     saveSettings(changes) {
