@@ -37,6 +37,28 @@ export interface Lesson {
   lastStudiedAt: string | null
 }
 
+export type NoteKind = 'note' | 'summary' | 'question' | 'highlight'
+
+export interface Note {
+  id: string
+  subjectId: string | null
+  lessonId: string | null
+  bookId: string | null
+  kind: NoteKind
+  title: string
+  body: string
+  quote: string | null
+  page: number | null
+  /** [x, y, largura, altura], relativos ao tamanho da página. */
+  highlightRects: [number, number, number, number][] | null
+  pinned: boolean
+  resolved: boolean
+  reviewStep: number | null
+  reviewDue: Day | null
+  createdAt: string
+  updatedAt: string
+}
+
 export interface StudySession {
   id: string
   lessonId: string | null
@@ -57,6 +79,7 @@ export interface StudyData {
   stages: Stage[]
   lessons: Lesson[]
   sessions: StudySession[]
+  notes: Note[]
   settings: Settings
 }
 

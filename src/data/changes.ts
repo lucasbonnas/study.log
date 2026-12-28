@@ -18,10 +18,20 @@ export const withUpdated = <C extends Collection>(
   ),
 })
 
-/** Repete na tela o que o banco faz: apagar um tema leva junto etapas e aulas. */
+/**
+ * Repete na tela o que o banco faz: apagar um tema leva junto etapas e aulas,
+ * mas as notas ficam, só sem o vínculo.
+ */
 export function withRemoved(data: StudyData, collection: Collection, id: string): StudyData {
   const next = { ...data, [collection]: data[collection].filter((record) => record.id !== id) }
   const stages = next.stages.filter((stage) => next.subjects.some((s) => s.id === stage.subjectId))
   const lessons = next.lessons.filter((lesson) => stages.some((s) => s.id === lesson.stageId))
-  return { ...next, stages, lessons }
+  const linked = (records: { id: string }[], id: string | null) =>
+    records.some((record) => record.id === id) ? id : null
+  const notes = next.notes.map((note) => ({
+    ...note,
+    subjectId: linked(next.subjects, note.subjectId),
+    lessonId: linked(lessons, note.lessonId),
+  }))
+  return { ...next, stages, lessons, notes }
 }
