@@ -356,8 +356,8 @@ main {
 .timer {
   position: fixed;
   right: 16px;
-  bottom: calc(76px + env(safe-area-inset-bottom));
-  z-index: 2;
+  bottom: calc(90px + env(safe-area-inset-bottom));
+  z-index: 3;
   border: 0;
   background: var(--ink);
   color: var(--bg);
@@ -545,8 +545,12 @@ main {
   .recent-notes {
     grid-column: span 2;
   }
-  .numbers {
+  .numbers,
+  .reading {
     grid-column: 1 / -1;
+  }
+  .reading {
+    grid-template-columns: 1fr 1fr auto;
   }
 }
 
@@ -861,6 +865,42 @@ blockquote {
   padding: 6px 12px;
   border: 1px solid var(--line);
   text-align: left;
+}
+
+/* Biblioteca */
+.books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 14px;
+}
+.book {
+  display: flex;
+  overflow: hidden;
+}
+.book-cover {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 92px;
+  background: var(--subject, #3c4048);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 600;
+}
+.book-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+}
+.book-info .row {
+  margin-top: auto;
+}
+.reading {
+  display: grid;
+  align-items: center;
+  gap: 14px;
 }
 
 /* Login */

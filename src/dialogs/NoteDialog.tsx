@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Dialog } from '../components/Dialog'
 import { Markdown } from '../components/Markdown'
 import { useStudy } from '../data/StudyContext'
@@ -105,6 +106,17 @@ export function NoteDialog({ note, start, onClose }: Props) {
         <>
           <p className="muted">
             {NOTE_LABEL[draft.kind]}, {noteOrigin(data, draft)}
+            {draft.page && draft.bookId && (
+              <>
+                {', '}
+                <Link
+                  to={`/biblioteca/${draft.bookId}?p=${draft.page}`}
+                  onClick={() => void close()}
+                >
+                  página {draft.page}
+                </Link>
+              </>
+            )}
           </p>
           <Markdown text={draft.body} />
           <label className="check">

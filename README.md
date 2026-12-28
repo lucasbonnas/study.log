@@ -11,6 +11,7 @@ Aplicação web para organizar estudos em trilhas e acompanhar o progresso de ca
 - Cronômetro e histórico de sessões de estudo
 - Resumos, notas e dúvidas em Markdown, ligados às aulas, com busca e filtros
 - Revisão espaçada das notas, em intervalos de 1 a 60 dias
+- Biblioteca com leitor de PDF: sumário, busca, zoom, destaques e notas por página
 - Trilha de AI Engineering pronta para usar, com 9 etapas e 56 aulas
 - Contas individuais, com recuperação de senha e dados isolados por usuário no banco
 
@@ -18,6 +19,8 @@ Aplicação web para organizar estudos em trilhas e acompanhar o progresso de ca
 
 - **Interface:** React, TypeScript e Vite
 - **Banco de dados e autenticação:** Neon (PostgreSQL, Data API e Better Auth)
+- **Arquivos:** Neon Object Storage, com endereços temporários gerados em uma função da Vercel
+- **Leitor:** PDF.js
 - **Testes:** Vitest, Testing Library e PGlite
 - **Integração contínua:** GitHub Actions
 
@@ -26,7 +29,7 @@ Aplicação web para organizar estudos em trilhas e acompanhar o progresso de ca
 ### Pré-requisitos
 
 - Node.js 22 ou superior
-- Um projeto no [Neon](https://neon.com) com Better Auth e Data API ativados
+- Um projeto no [Neon](https://neon.com) com Better Auth e Data API ativados e um bucket privado chamado `pdfs`
 
 ### Instalação
 
@@ -39,10 +42,16 @@ cp .env.example .env
 
 Preencha o arquivo `.env`:
 
-| Variável                 | Descrição                              |
-| ------------------------ | -------------------------------------- |
-| `VITE_NEON_AUTH_URL`     | URL do Better Auth, no console do Neon |
-| `VITE_NEON_DATA_API_URL` | URL da Data API, no console do Neon    |
+| Variável                    | Onde é lida          | Descrição                           |
+| --------------------------- | -------------------- | ----------------------------------- |
+| `VITE_NEON_AUTH_URL`        | Navegador            | URL do Better Auth                  |
+| `VITE_NEON_DATA_API_URL`    | Navegador e servidor | URL da Data API                     |
+| `STORAGE_ENDPOINT`          | Servidor             | Endereço do Object Storage          |
+| `STORAGE_REGION`            | Servidor             | Região do projeto, como `us-east-1` |
+| `STORAGE_ACCESS_KEY_ID`     | Servidor             | Identificador da credencial         |
+| `STORAGE_SECRET_ACCESS_KEY` | Servidor             | Segredo da credencial               |
+
+A credencial é criada no console do Neon, em **Settings → Credentials**, com os escopos `storage:read` e `storage:write`. As variáveis do servidor são secretas e não devem receber o prefixo `VITE_`. Sem elas, tudo funciona, exceto o envio e a leitura de PDFs.
 
 Execute os arquivos de `db/migrations` em ordem no SQL Editor do Neon e atualize o cache de esquema da Data API. Em seguida, inicie a aplicação:
 
@@ -65,9 +74,11 @@ A aplicação fica disponível em `http://localhost:5173`.
 ## Estrutura do projeto
 
 ```text
+api/            Funções da Vercel
 db/
   migrations/   Esquema do banco e políticas de acesso
   tests/        Testes do esquema
+server/         Acesso ao armazenamento de arquivos
 src/
   components/   Componentes reutilizáveis
   content/      Modelos de trilha
@@ -75,4 +86,5 @@ src/
   dialogs/      Janelas de edição
   domain/       Regras de negócio
   pages/        Páginas da aplicação
+  reader/       Leitor de PDF
 ```

@@ -1,13 +1,19 @@
+import { lazy, Suspense } from 'react'
 import { NavLink, Route, Routes } from 'react-router'
 import { Icon } from './components/Icon'
 import { TimerButton } from './components/TimerButton'
+import { FileStoreContext, type FileStore } from './data/fileStore'
 import type { StudyRepository } from './data/repository'
 import { StudyProvider } from './data/StudyProvider'
 import { DashboardPage } from './pages/dashboard/DashboardPage'
 import { EmptyPage } from './pages/EmptyPage'
+import { LibraryPage } from './pages/LibraryPage'
 import { NotesPage } from './pages/NotesPage'
 import { SubjectPage } from './pages/SubjectPage'
 import { SubjectsPage } from './pages/SubjectsPage'
+
+/** O leitor é pesado e só é baixado quando um PDF é aberto. */
+const ReaderPage = lazy(() => import('./reader/ReaderPage'))
 
 const sections = [
   { to: '/', label: 'Painel', icon: 'dashboard' },
@@ -19,10 +25,11 @@ const sections = [
 interface Props {
   userName: string
   repository: StudyRepository
+  files: FileStore
   onSignOut: () => void
 }
 
-export function App({ userName, repository, onSignOut }: Props) {
+export function App({ userName, repository, files, onSignOut }: Props) {
   return (
     <div className="shell">
       <nav aria-label="Seções">
@@ -36,21 +43,28 @@ export function App({ userName, repository, onSignOut }: Props) {
       </nav>
       <main>
         <StudyProvider repository={repository}>
-          <TimerButton />
-          <Routes>
-            <Route index element={<DashboardPage userName={userName} onSignOut={onSignOut} />} />
-            <Route path="trilhas" element={<SubjectsPage />} />
-            <Route path="trilhas/:subjectId" element={<SubjectPage />} />
-            <Route
-              path="biblioteca"
-              element={<EmptyPage title="Biblioteca" text="O leitor de PDF entra em breve." />}
-            />
-            <Route path="notas" element={<NotesPage />} />
-            <Route
-              path="*"
-              element={<EmptyPage title="Página não encontrada" text="Confira o endereço." />}
-            />
-          </Routes>
+          <FileStoreContext value={files}>
+            <TimerButton />
+            <Routes>
+              <Route index element={<DashboardPage userName={userName} onSignOut={onSignOut} />} />
+              <Route path="trilhas" element={<SubjectsPage />} />
+              <Route path="trilhas/:subjectId" element={<SubjectPage />} />
+              <Route path="biblioteca" element={<LibraryPage />} />
+              <Route
+                path="biblioteca/:bookId"
+                element={
+                  <Suspense fallback={<p role="status">Abrindo o leitor…</p>}>
+                    <ReaderPage />
+                  </Suspense>
+                }
+              />
+              <Route path="notas" element={<NotesPage />} />
+              <Route
+                path="*"
+                element={<EmptyPage title="Página não encontrada" text="Confira o endereço." />}
+              />
+            </Routes>
+          </FileStoreContext>
         </StudyProvider>
       </main>
     </div>

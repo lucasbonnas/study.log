@@ -37,6 +37,19 @@ export interface Lesson {
   lastStudiedAt: string | null
 }
 
+export interface Book {
+  id: string
+  subjectId: string | null
+  fileId: string | null
+  title: string
+  author: string
+  url: string | null
+  currentPage: number
+  totalPages: number
+  lastOpenedAt: string | null
+  createdAt: string
+}
+
 export type NoteKind = 'note' | 'summary' | 'question' | 'highlight'
 
 export interface Note {
@@ -80,6 +93,7 @@ export interface StudyData {
   lessons: Lesson[]
   sessions: StudySession[]
   notes: Note[]
+  books: Book[]
   settings: Settings
 }
 

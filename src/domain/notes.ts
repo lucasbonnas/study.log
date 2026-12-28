@@ -1,4 +1,5 @@
 import type { Day } from './dates'
+import { fold } from './text'
 import { isDue, startReview } from './review'
 import type { Note, NoteKind, StudyData, Subject } from './types'
 
@@ -33,6 +34,7 @@ export const subjectOfNote = (data: StudyData, note: Note): Subject | undefined 
 
 export const noteOrigin = (data: StudyData, note: Note): string =>
   data.lessons.find(({ id }) => id === note.lessonId)?.title ??
+  data.books.find(({ id }) => id === note.bookId)?.title ??
   subjectOfNote(data, note)?.title ??
   'Nota livre'
 
@@ -69,12 +71,6 @@ export function changeKind(note: Note, kind: NoteKind, today: Day): Partial<Note
   return note.kind === 'summary' ? { ...changes, ...NO_REVIEW } : changes
 }
 
-const searchable = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-
 export interface NoteFilter {
   search: string
   kind: NoteKind | ''
@@ -83,13 +79,11 @@ export interface NoteFilter {
 
 /** Fixadas primeiro, depois as mais recentes. A busca ignora acentos. */
 export function filterNotes(data: StudyData, { search, kind, subjectId }: NoteFilter): Note[] {
-  const words = searchable(search).split(/\s+/).filter(Boolean)
+  const words = fold(search).split(/\s+/).filter(Boolean)
   const found = data.notes.filter((note) => {
     if (kind && note.kind !== kind) return false
     if (subjectId && note.subjectId !== subjectId) return false
-    const text = searchable(
-      [note.title, note.body, note.quote ?? '', noteOrigin(data, note)].join(' '),
-    )
+    const text = fold([note.title, note.body, note.quote ?? '', noteOrigin(data, note)].join(' '))
     return words.every((word) => text.includes(word))
   })
   return newestFirst(found).toSorted((a, b) => Number(b.pinned) - Number(a.pinned))
@@ -100,7 +94,7 @@ export const toMarkdown = (data: StudyData, notes: Note[]): string =>
     .map((note) =>
       [
         `# ${noteTitle(note)}`,
-        `${NOTE_LABEL[note.kind]}, ${noteOrigin(data, note)}`,
+        `${NOTE_LABEL[note.kind]}, ${noteOrigin(data, note)}${note.page ? `, p. ${note.page}` : ''}`,
         note.quote?.replace(/^/gm, '> '),
         note.body,
       ]

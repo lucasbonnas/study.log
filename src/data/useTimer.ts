@@ -19,6 +19,7 @@ export function useTimer() {
           ...(lesson?.status === 'todo' ? { status: 'doing' as const } : {}),
         })
       }
+      if ('bookId' in target) void update('books', target.bookId, { lastOpenedAt: now })
       return saveSettings({
         timerStartedAt: now,
         timerLessonId: 'lessonId' in target ? target.lessonId : null,

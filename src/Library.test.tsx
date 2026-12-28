@@ -1,0 +1,103 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { expect, it, vi } from 'vitest'
+import { App } from './App'
+import { withRemoved, withRestored } from './data/changes'
+import { FileError } from './data/fileStore'
+import type { Book } from './domain/types'
+import { emptyData, makeBook, makeNote } from './test/fixtures'
+import { memoryFiles } from './test/memoryFiles'
+import { memoryRepository } from './test/memoryRepository'
+
+// O leitor desenha em canvas, que o jsdom não tem.
+vi.mock('./reader/ReaderPage', () => ({ default: () => <p>Leitor aberto</p> }))
+
+function setup(path: string, books: Partial<Book>[] = []) {
+  const repository = memoryRepository({ ...emptyData(), books: books.map(makeBook) })
+  const saved = new Map([['arquivo', new ArrayBuffer(4)]])
+  const files = memoryFiles(saved)
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App userName="Lucas" repository={repository} files={files} onSignOut={() => {}} />
+    </MemoryRouter>,
+  )
+  return { repository, files, saved }
+}
+
+const click = async (name: string | RegExp) =>
+  fireEvent.click(await screen.findByRole('button', { name }))
+const choose = (content: string, name: string) =>
+  fireEvent.change(screen.getByLabelText(/^PDF/), {
+    target: { files: [new File([content], name, { type: 'application/pdf' })] },
+  })
+
+it('envia um PDF, sugere o título e abre o leitor', async () => {
+  const { repository, saved } = setup('/biblioteca')
+  await click('Adicionar')
+  choose('%PDF-1.7 conteúdo', 'Meu_livro de_IA.pdf')
+  await waitFor(() => expect(screen.getByLabelText('Título')).toHaveValue('Meu livro de IA'))
+  await click('Salvar')
+  expect(await screen.findByText('Leitor aberto')).toBeInTheDocument()
+  expect(repository.data.books).toMatchObject([{ title: 'Meu livro de IA', fileId: 'arquivo-2' }])
+  expect(saved.has('arquivo-2')).toBe(true)
+})
+
+it('recusa um arquivo que não é PDF', async () => {
+  const { repository } = setup('/biblioteca')
+  await click('Adicionar')
+  choose('<html>', 'falso.pdf')
+  expect(await screen.findByText('Este arquivo não é um PDF.')).toBeInTheDocument()
+  fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'X' } })
+  await click('Salvar')
+  expect(repository.data.books).toEqual([])
+})
+
+it('explica quando o envio falha e não cria o livro', async () => {
+  const { repository, files } = setup('/biblioteca')
+  files.upload = vi.fn().mockRejectedValue(new FileError('Sem armazenamento.'))
+  await click('Adicionar')
+  choose('%PDF-1.7', 'a.pdf')
+  await waitFor(() => expect(screen.getByLabelText('Título')).toHaveValue('a'))
+  await click('Salvar')
+  expect(await screen.findByText('Sem armazenamento.')).toBeInTheDocument()
+  expect(repository.data.books).toEqual([])
+})
+
+it('exclui o livro com o PDF, mas só se o PDF sair', async () => {
+  const { repository, files, saved } = setup('/biblioteca', [{ fileId: 'arquivo' }])
+  const { remove } = files
+  files.remove = vi.fn().mockRejectedValueOnce(new Error('x')).mockImplementation(remove)
+  await click('Editar Livro')
+  await click('Excluir')
+  await click('Confirmar exclusão')
+  expect(await screen.findByText(/Não consegui excluir o PDF/)).toBeInTheDocument()
+  expect(repository.data.books).toHaveLength(1)
+  await click('Confirmar exclusão')
+  await waitFor(() => expect(repository.data.books).toEqual([]))
+  expect(saved.size).toBe(0)
+})
+
+it('mostra no painel o livro começado', async () => {
+  setup('/', [{ fileId: 'f', currentPage: 30, totalPages: 120, lastOpenedAt: '2026-12-20' }])
+  expect(await screen.findByText('Página 30 de 120')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Continuar lendo' })).toHaveAttribute(
+    'href',
+    '/biblioteca/b',
+  )
+})
+
+it('excluir um livro solta notas, sessões e cronômetro, e desfazer religa tudo', () => {
+  const base = emptyData()
+  const before = {
+    ...base,
+    books: [makeBook()],
+    notes: [makeNote({ bookId: 'b' })],
+    sessions: [{ id: 's', lessonId: null, bookId: 'b', studiedOn: '2026-12-27', minutes: 5 }],
+    settings: { ...base.settings, timerBookId: 'b' },
+  }
+  const after = withRemoved(before, 'books', 'b')
+  expect(after.notes[0]!.bookId).toBeNull()
+  expect(after.sessions[0]!.bookId).toBeNull()
+  expect(after.settings.timerBookId).toBeNull()
+  expect(withRestored(before, after)).toEqual(before)
+})

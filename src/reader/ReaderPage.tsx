@@ -1,0 +1,251 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { Icon } from '../components/Icon'
+import { useStudy } from '../data/StudyContext'
+import { useTimer } from '../data/useTimer'
+import { NoteDialog } from '../dialogs/NoteDialog'
+import type { Book, Note } from '../domain/types'
+import { EmptyPage } from '../pages/EmptyPage'
+import { clampPage } from './layout'
+import { NotesPanel } from './NotesPanel'
+import { OutlinePanel } from './OutlinePanel'
+import { PageScroller } from './PageScroller'
+import { SearchPanel } from './SearchPanel'
+import { readSelection, type SelectedText } from './selection'
+import { usePdf } from './usePdf'
+import { useReadingProgress } from './useReadingProgress'
+import './reader.css'
+
+type Panel = 'outline' | 'search' | 'notes'
+
+const PANELS: Record<Panel, string> = { outline: 'Sumário', search: 'Buscar', notes: 'Notas' }
+const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]
+const isNarrow = () => window.matchMedia('(max-width: 900px)').matches
+
+/** Espera um pouco antes de sumir, para dar tempo de tocar no botão. */
+function useSelectedText() {
+  const [selected, setSelected] = useState<SelectedText | null>(null)
+  useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout>
+    const read = () => {
+      clearTimeout(timeout)
+      timeout = setTimeout(() => setSelected(readSelection()), 250)
+    }
+    document.addEventListener('selectionchange', read)
+    return () => {
+      clearTimeout(timeout)
+      document.removeEventListener('selectionchange', read)
+    }
+  }, [])
+  const clear = () => {
+    document.getSelection()?.removeAllRanges()
+    setSelected(null)
+  }
+  return { selected, clear }
+}
+
+function PageInput({ page, onGo }: { page: number; onGo: (page: number) => void }) {
+  const [typed, setTyped] = useState<string | null>(null)
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (typed) onGo(Number(typed))
+        setTyped(null)
+      }}
+    >
+      <input
+        inputMode="numeric"
+        aria-label="Página"
+        value={typed ?? page}
+        onFocus={(event) => event.target.select()}
+        onChange={(event) => setTyped(event.target.value)}
+        onBlur={() => setTyped(null)}
+      />
+    </form>
+  )
+}
+
+function Reader({ book, fileId, startPage }: { book: Book; fileId: string; startPage: number }) {
+  const { data, insert } = useStudy()
+  const timer = useTimer()
+  const { opened, error } = usePdf(fileId)
+  const [page, setPage] = useState(startPage)
+  const [target, setTarget] = useState<{ page: number } | null>(null)
+  const [zoom, setZoom] = useState(1)
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const [query, setQuery] = useState('')
+  const [openedNoteId, setOpenedNoteId] = useState<string | null>(null)
+  const [writing, setWriting] = useState(false)
+  const { selected, clear } = useSelectedText()
+
+  const total = opened?.document.numPages
+  useReadingProgress(book, page, total)
+
+  const notes = data.notes.filter((note) => note.bookId === book.id)
+  const openedNote = notes.find(({ id }) => id === openedNoteId)
+  const openNote = useCallback((note: Note) => setOpenedNoteId(note.id), [])
+
+  function go(wanted: number) {
+    if (!total) return
+    setTarget({ page: clampPage(wanted, total) })
+    if (isNarrow()) setPanel(null)
+  }
+
+  const step = (offset: -1 | 1) => setZoom(ZOOMS[ZOOMS.indexOf(zoom) + offset] ?? zoom)
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'f') {
+        event.preventDefault()
+        setPanel('search')
+        return
+      }
+      const busy =
+        event.target instanceof Element && event.target.closest('input, textarea, dialog')
+      if (busy || !total) return
+      const offset = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+      if (offset) setTarget({ page: clampPage(page + offset, total) })
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [page, total])
+
+  function highlight({ openAfter }: { openAfter: boolean }) {
+    if (!selected) return
+    const id = crypto.randomUUID()
+    const now = new Date().toISOString()
+    void insert('notes', {
+      id,
+      subjectId: book.subjectId,
+      lessonId: null,
+      bookId: book.id,
+      kind: 'highlight',
+      title: '',
+      body: '',
+      quote: selected.quote,
+      page: selected.page,
+      highlightRects: selected.rects,
+      pinned: false,
+      resolved: false,
+      reviewStep: null,
+      reviewDue: null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    if (openAfter) setOpenedNoteId(id)
+    clear()
+  }
+
+  return (
+    <div className="reader">
+      <header className="reader-bar">
+        <Link className="button quiet" to="/biblioteca" aria-label="Voltar para a Biblioteca">
+          <Icon name="back" />
+        </Link>
+        <h1>{book.title}</h1>
+        {!timer.startedAt && (
+          <button onClick={() => void timer.start({ bookId: book.id })}>Cronometrar</button>
+        )}
+        <div className="reader-tools">
+          <PageInput page={page} onGo={go} />
+          <span className="muted">de {total ?? '…'}</span>
+          <button aria-label="Diminuir" disabled={zoom === ZOOMS[0]} onClick={() => step(-1)}>
+            <Icon name="minus" />
+          </button>
+          <button aria-label="Aumentar" disabled={zoom === ZOOMS.at(-1)} onClick={() => step(1)}>
+            <Icon name="plus" />
+          </button>
+          {(Object.keys(PANELS) as Panel[]).map((name) => (
+            <button
+              key={name}
+              aria-label={PANELS[name]}
+              title={PANELS[name]}
+              aria-pressed={panel === name}
+              onClick={() => setPanel(panel === name ? null : name)}
+            >
+              <Icon name={name} />
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <div className="reader-body">
+        {opened ? (
+          <PageScroller
+            opened={opened}
+            zoom={zoom}
+            initialPage={clampPage(startPage, opened.document.numPages)}
+            target={target}
+            highlights={notes}
+            query={panel === 'search' ? query : ''}
+            onPageChange={setPage}
+            onOpenHighlight={openNote}
+          />
+        ) : (
+          <p className="reader-message" role={error ? 'alert' : 'status'}>
+            {error ?? 'Abrindo o PDF…'}
+          </p>
+        )}
+        {panel && opened && (
+          <aside className="reader-panel" aria-label={PANELS[panel]}>
+            <header className="row">
+              <h2>{PANELS[panel]}</h2>
+              <button className="quiet" onClick={() => setPanel(null)}>
+                Fechar
+              </button>
+            </header>
+            {panel === 'outline' && <OutlinePanel document={opened.document} onGo={go} />}
+            {panel === 'search' && (
+              <SearchPanel document={opened.document} query={query} onQuery={setQuery} onGo={go} />
+            )}
+            {panel === 'notes' && (
+              <NotesPanel
+                notes={notes}
+                page={page}
+                onWrite={() => setWriting(true)}
+                onOpen={openNote}
+                onGo={go}
+              />
+            )}
+          </aside>
+        )}
+        {selected && (
+          // Não deixa o toque nos botões desfazer a seleção.
+          <div className="selection-bar" onPointerDown={(event) => event.preventDefault()}>
+            <button className="primary" onClick={() => highlight({ openAfter: false })}>
+              Destacar
+            </button>
+            <button onClick={() => highlight({ openAfter: true })}>Destacar e anotar</button>
+          </div>
+        )}
+      </div>
+
+      {openedNote && (
+        <NoteDialog key={openedNote.id} note={openedNote} onClose={() => setOpenedNoteId(null)} />
+      )}
+      {writing && (
+        <NoteDialog
+          start={{ bookId: book.id, subjectId: book.subjectId, page }}
+          onClose={() => setWriting(false)}
+        />
+      )}
+    </div>
+  )
+}
+
+export default function ReaderPage() {
+  const { bookId } = useParams()
+  const [params] = useSearchParams()
+  const { data } = useStudy()
+  const book = data.books.find(({ id }) => id === bookId)
+  if (!book?.fileId) return <EmptyPage title="PDF não encontrado" text="Volte para a Biblioteca." />
+  return (
+    <Reader
+      key={`${book.id}-${params}`}
+      book={book}
+      fileId={book.fileId}
+      startPage={Number(params.get('p')) || Math.max(1, book.currentPage)}
+    />
+  )
+}

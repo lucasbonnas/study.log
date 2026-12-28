@@ -1,9 +1,16 @@
 import { App } from './App'
+import type { FileStore } from './data/fileStore'
 import type { NeonClient } from './data/neon'
 import type { StudyRepository } from './data/repository'
 import { LoginPage } from './pages/LoginPage'
 
-export function Root({ client, repository }: { client: NeonClient; repository: StudyRepository }) {
+interface Props {
+  client: NeonClient
+  repository: StudyRepository
+  files: FileStore
+}
+
+export function Root({ client, repository, files }: Props) {
   const session = client.auth.useSession()
 
   if (session.isPending)
@@ -17,6 +24,15 @@ export function Root({ client, repository }: { client: NeonClient; repository: S
   const { id, name } = session.data.user
   // A chave recria o app ao trocar de conta: nada da pessoa anterior fica na memória.
   return (
-    <App key={id} userName={name} repository={repository} onSignOut={() => client.auth.signOut()} />
+    <App
+      key={id}
+      userName={name}
+      repository={repository}
+      files={files}
+      onSignOut={async () => {
+        await files.clearCache()
+        await client.auth.signOut()
+      }}
+    />
   )
 }

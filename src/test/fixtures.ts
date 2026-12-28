@@ -1,4 +1,4 @@
-import type { Lesson, Note, StudyData } from '../domain/types'
+import type { Book, Lesson, Note, StudyData } from '../domain/types'
 
 export const emptyData = (): StudyData => ({
   subjects: [],
@@ -6,6 +6,7 @@ export const emptyData = (): StudyData => ({
   lessons: [],
   sessions: [],
   notes: [],
+  books: [],
   settings: {
     weeklyGoalMinutes: 300,
     timerStartedAt: null,
@@ -50,5 +51,19 @@ export const makeNote = (changes: Partial<Note> = {}): Note => ({
   reviewDue: null,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
+  ...changes,
+})
+
+export const makeBook = (changes: Partial<Book> = {}): Book => ({
+  id: 'b',
+  subjectId: null,
+  fileId: null,
+  title: 'Livro',
+  author: '',
+  url: null,
+  currentPage: 0,
+  totalPages: 0,
+  lastOpenedAt: null,
+  createdAt: '2026-12-01T12:00:00.000Z',
   ...changes,
 })
