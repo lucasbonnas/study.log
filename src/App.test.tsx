@@ -1,10 +1,14 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { templates } from './content/templates'
 import type { StudyRepository } from './data/repository'
+import { addDays, toDay } from './domain/dates'
 import { memoryRepository } from './test/memoryRepository'
+
+const today = toDay(new Date())
+const FIRST_LESSON = 'Transformers, a tecnologia por trás dos LLMs'
 
 const open = (path: string, repository: StudyRepository) =>
   render(
@@ -19,55 +23,159 @@ async function withTemplate() {
   return repository
 }
 
-it('cria a trilha pelo modelo e mostra o cartão', async () => {
-  open('/trilhas', memoryRepository())
-  fireEvent.click(await screen.findByRole('button', { name: 'Começar esta trilha' }))
-  expect(await screen.findByRole('link', { name: /AI Engineering/ })).toHaveTextContent('0 de 42')
-  expect(screen.queryByRole('button', { name: 'Começar esta trilha' })).toBeNull()
-})
+const click = async (name: string | RegExp) =>
+  fireEvent.click(await screen.findByRole('button', { name }))
+const fill = (label: string | RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+const dialog = (name: string) => within(screen.getByRole('dialog', { name }))
 
-it('cumprimenta pelo primeiro nome e sugere a próxima aula', async () => {
-  open('/', await withTemplate())
-  expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/, Lucas$/)
-  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-    'Transformers, a tecnologia por trás dos LLMs',
-  )
-})
-
-it('salva a situação da aula', async () => {
-  const repository = await withTemplate()
-  open('/trilhas/tema-1', repository)
-  fireEvent.change(await screen.findByLabelText(/^Situação de Transformers, a tecnologia/), {
-    target: { value: 'done' },
+describe('trilhas', () => {
+  it('cria a trilha pelo modelo e mostra o cartão', async () => {
+    open('/trilhas', memoryRepository())
+    await click('Começar esta trilha')
+    expect(await screen.findByRole('link', { name: /AI Engineering/ })).toHaveTextContent('0 de 42')
+    expect(screen.queryByRole('button', { name: 'Começar esta trilha' })).toBeNull()
   })
-  expect(screen.getByText(/1 de 3/)).toBeInTheDocument()
-  await waitFor(async () => {
-    const [subject] = await repository.loadSubjects()
-    expect(subject!.stages[0]!.lessons[0]!.status).toBe('done')
+
+  it('monta um tema do zero: tema, etapa e aulas em lote', async () => {
+    const repository = memoryRepository()
+    open('/trilhas', repository)
+    await click('Novo tema')
+    fill('Nome', 'Banco de Dados')
+    await click('Salvar')
+    expect(await screen.findByRole('heading', { name: 'Banco de Dados' })).toBeInTheDocument()
+    await click('Nova etapa')
+    fill('Nome', 'Modelagem')
+    await click('Salvar')
+    await click('Adicionar várias aulas')
+    fill(/Uma aula por linha/, 'Aula A | https://youtu.be/x\nLer B')
+    await click('Adicionar')
+    await waitFor(() => expect(repository.data.lessons).toHaveLength(2))
+    expect(repository.data.lessons.map((l) => [l.title, l.kind, l.position])).toEqual([
+      ['Aula A', 'video', 1],
+      ['Ler B', 'reading', 2],
+    ])
+  })
+
+  it('muda a situação e guarda o dia da conclusão', async () => {
+    const repository = await withTemplate()
+    open('/trilhas/tema-1', repository)
+    await click(`A fazer. Mudar situação de ${FIRST_LESSON}`)
+    await click(`Em andamento. Mudar situação de ${FIRST_LESSON}`)
+    await waitFor(() =>
+      expect(repository.data.lessons[0]).toMatchObject({ status: 'done', completedOn: today }),
+    )
+  })
+
+  it('edita e reordena uma aula', async () => {
+    const repository = await withTemplate()
+    open('/trilhas/tema-1', repository)
+    await click(new RegExp(`^${FIRST_LESSON}`))
+    await click('Editar aula')
+    const form = dialog('Editar aula')
+    fireEvent.click(form.getByRole('button', { name: 'Descer' }))
+    fireEvent.change(form.getByLabelText('Título'), { target: { value: 'Novo título' } })
+    fireEvent.click(form.getByRole('button', { name: 'Salvar' }))
+    await waitFor(() =>
+      expect(repository.data.lessons[0]).toMatchObject({ title: 'Novo título', position: 2 }),
+    )
+    expect(repository.data.lessons[1]!.position).toBe(1)
+  })
+
+  it('só exclui depois de confirmar, e leva junto etapas e aulas', async () => {
+    const repository = await withTemplate()
+    open('/trilhas/tema-1', repository)
+    await click('Editar tema')
+    await click('Excluir')
+    expect(repository.data.subjects).toHaveLength(1)
+    await click('Confirmar exclusão')
+    await waitFor(() => expect(repository.data.lessons).toHaveLength(0))
+    expect(await screen.findByRole('button', { name: 'Começar esta trilha' })).toBeInTheDocument()
+  })
+
+  it('filtra as aulas em todas as etapas', async () => {
+    open('/trilhas/tema-1', await withTemplate())
+    fireEvent.change(await screen.findByLabelText('Filtrar aulas'), { target: { value: 'lora' } })
+    expect(screen.getByRole('button', { name: /^Aula 3: LLM training/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: new RegExp(`^${FIRST_LESSON}`) })).toBeNull()
+  })
+
+  it('avisa quando o tema não existe', async () => {
+    open('/trilhas/nada', memoryRepository())
+    expect(await screen.findByRole('heading', { name: 'Tema não encontrado' })).toBeInTheDocument()
   })
 })
 
-it('desfaz a mudança e avisa quando o banco recusa', async () => {
-  const repository = await withTemplate()
-  repository.setLessonStatus = vi.fn().mockRejectedValue(new Error('sem rede'))
-  open('/trilhas/tema-1', repository)
-  const select = await screen.findByLabelText(/^Situação de Transformers, a tecnologia/)
-  fireEvent.change(select, { target: { value: 'done' } })
-  expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui salvar')
-  expect(select).toHaveValue('todo')
+describe('painel', () => {
+  it('cumprimenta pelo primeiro nome e mostra a aula atual e a fila', async () => {
+    open('/', await withTemplate())
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/, Lucas$/)
+    expect(screen.getByRole('heading', { name: FIRST_LESSON })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Atenção em Transformers/ })).toBeInTheDocument()
+  })
+
+  it('soma a semana, a sequência e respeita a meta', async () => {
+    const repository = await withTemplate()
+    repository.data.sessions = [today, addDays(today, -1)].map((studiedOn, i) => ({
+      id: String(i),
+      lessonId: null,
+      bookId: null,
+      studiedOn,
+      minutes: 60,
+    }))
+    open('/', repository)
+    expect(await screen.findByText('2 dias')).toBeInTheDocument()
+    await click('Mudar')
+    fill('Horas por semana', '10')
+    await click('Salvar')
+    await waitFor(() => expect(repository.data.settings.weeklyGoalMinutes).toBe(600))
+  })
+
+  it('cronometra uma aula e salva a sessão', async () => {
+    const repository = await withTemplate()
+    open('/', repository)
+    await click('Cronometrar')
+    await waitFor(() => expect(repository.data.lessons[0]!.status).toBe('doing'))
+    await click(/^Parar/)
+    fill('Minutos estudados', '25')
+    await click('Salvar')
+    await waitFor(() => expect(repository.data.settings.timerStartedAt).toBeNull())
+    expect(repository.data.sessions).toMatchObject([
+      { minutes: 25, studiedOn: today, lessonId: 'tema-1-0-0' },
+    ])
+    expect(screen.queryByRole('button', { name: /^Parar/ })).toBeNull()
+  })
 })
 
-it('permite tentar de novo quando o carregamento falha', async () => {
-  const repository = await withTemplate()
-  const load = repository.loadSubjects
-  repository.loadSubjects = vi.fn().mockRejectedValueOnce(new Error('x')).mockImplementation(load)
-  open('/trilhas', repository)
-  fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
-  expect(await screen.findByRole('link', { name: /AI Engineering/ })).toBeInTheDocument()
-  expect(screen.queryByRole('alert')).toBeNull()
-})
+describe('falhas', () => {
+  it('desfaz a mudança e avisa quando o banco recusa', async () => {
+    const repository = await withTemplate()
+    repository.update = vi.fn().mockRejectedValue(new Error('sem rede'))
+    open('/trilhas/tema-1', repository)
+    await click(`A fazer. Mudar situação de ${FIRST_LESSON}`)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui salvar')
+    expect(
+      screen.getByRole('button', { name: `A fazer. Mudar situação de ${FIRST_LESSON}` }),
+    ).toBeInTheDocument()
+  })
 
-it('avisa quando o tema não existe', async () => {
-  open('/trilhas/nada', memoryRepository())
-  expect(await screen.findByRole('heading', { name: 'Tema não encontrado' })).toBeInTheDocument()
+  it('traz tudo de volta quando a exclusão falha', async () => {
+    const repository = await withTemplate()
+    repository.remove = vi.fn().mockRejectedValue(new Error('sem rede'))
+    open('/trilhas/tema-1', repository)
+    await click('Editar tema')
+    await click('Excluir')
+    await click('Confirmar exclusão')
+    expect(await screen.findByRole('link', { name: /AI Engineering/ })).toHaveTextContent('0 de 42')
+  })
+
+  it('permite tentar de novo quando o carregamento falha', async () => {
+    const repository = await withTemplate()
+    const { load } = repository
+    repository.load = vi.fn().mockRejectedValueOnce(new Error('x')).mockImplementation(load)
+    open('/trilhas', repository)
+    await click('Tentar de novo')
+    expect(await screen.findByRole('link', { name: /AI Engineering/ })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
 })

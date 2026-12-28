@@ -17,3 +17,5 @@ export function formatMinutes(total: number): string {
   const rest = minutes % 60
   return `${Math.floor(minutes / 60)}h${rest ? String(rest).padStart(2, '0') : ''}`
 }
+
+export const formatDay = (day: Day) => day.split('-').reverse().slice(0, 2).join('/')

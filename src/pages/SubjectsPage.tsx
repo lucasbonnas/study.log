@@ -1,53 +1,78 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { ProgressBar } from '../components/ProgressBar'
+import { Icon } from '../components/Icon'
+import { themed } from '../components/theme'
 import { templates, type Template } from '../content/templates'
-import { nextLesson, subjectProgress } from '../domain/progress'
+import { useStudy } from '../data/StudyContext'
+import { SubjectDialog } from '../dialogs/SubjectDialog'
+import {
+  lessonsOf,
+  lessonsOfSubject,
+  progressOf,
+  queueOf,
+  sortedSubjects,
+  stagesOf,
+} from '../domain/trails'
 import type { Subject } from '../domain/types'
 
-interface Props {
-  subjects: Subject[]
-  onImport: (template: Template) => Promise<void>
+function SubjectCard({ subject }: { subject: Subject }) {
+  const { data } = useStudy()
+  const stages = stagesOf(data, subject.id)
+  const progress = progressOf(lessonsOfSubject(data, subject.id))
+  const next = queueOf(data, subject.id)[0]
+
+  return (
+    <Link to={subject.id} className="card subject" style={themed(subject.color)}>
+      <div className="subject-cover">
+        <h2>{subject.title}</h2>
+        <p>{subject.goal}</p>
+        <strong>{progress.percent}%</strong>
+      </div>
+      <div className="subject-info">
+        <div className="steps" aria-hidden="true">
+          {stages.map((stage) => (
+            <i key={stage.id}>
+              <b style={{ width: `${progressOf(lessonsOf(data, stage.id)).percent}%` }} />
+            </i>
+          ))}
+        </div>
+        <p className="muted">
+          {stages.length} {stages.length === 1 ? 'etapa' : 'etapas'}, {progress.done} de{' '}
+          {progress.total} essenciais
+        </p>
+        <p>
+          {next
+            ? `A seguir: ${next.title}`
+            : progress.total
+              ? 'Essencial concluído'
+              : 'Sem aulas ainda'}
+        </p>
+      </div>
+    </Link>
+  )
 }
 
-export function SubjectsPage({ subjects, onImport }: Props) {
+export function SubjectsPage() {
+  const { data, importSubject } = useStudy()
+  const [creating, setCreating] = useState(false)
   const [importing, setImporting] = useState(false)
-  const available = templates.filter((t) => !subjects.some((s) => s.title === t.title))
+  const available = templates.filter((t) => !data.subjects.some((s) => s.title === t.title))
 
   async function start(template: Template) {
     setImporting(true)
-    await onImport(template)
+    await importSubject(template)
     setImporting(false)
   }
 
   return (
     <>
-      <h1>Trilhas</h1>
+      <header className="page-header">
+        <h1>Trilhas</h1>
+      </header>
       <div className="subjects">
-        {subjects.map((subject) => {
-          const progress = subjectProgress(subject)
-          return (
-            <Link
-              key={subject.id}
-              to={subject.id}
-              className="card subject"
-              style={{ '--subject': subject.color } as CSSProperties}
-            >
-              <div className="subject-cover">
-                <h2>{subject.title}</h2>
-                <p>{subject.goal}</p>
-                <strong>{progress.percent}%</strong>
-              </div>
-              <div className="subject-info">
-                <ProgressBar progress={progress} label={`Progresso em ${subject.title}`} />
-                <p className="muted">
-                  {subject.stages.length} etapas, {progress.done} de {progress.total} essenciais
-                </p>
-                <p>A seguir: {nextLesson(subject)?.title ?? 'essencial concluído'}</p>
-              </div>
-            </Link>
-          )
-        })}
+        {sortedSubjects(data).map((subject) => (
+          <SubjectCard key={subject.id} subject={subject} />
+        ))}
         {available.map((template) => (
           <section key={template.title} className="card template">
             <h2>{template.title}</h2>
@@ -59,7 +84,12 @@ export function SubjectsPage({ subjects, onImport }: Props) {
             </button>
           </section>
         ))}
+        <button className="new-subject" onClick={() => setCreating(true)}>
+          <Icon name="plus" />
+          Novo tema
+        </button>
       </div>
+      {creating && <SubjectDialog onClose={() => setCreating(false)} />}
     </>
   )
 }

@@ -1,16 +1,19 @@
-import type { Progress } from '../domain/progress'
+interface Props {
+  percent: number
+  label: string
+}
 
-export function ProgressBar({ progress, label }: { progress: Progress; label: string }) {
+export function ProgressBar({ percent, label }: Props) {
   return (
     <div
       className="progress"
       role="progressbar"
       aria-label={label}
-      aria-valuenow={progress.percent}
+      aria-valuenow={percent}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <span style={{ width: `${progress.percent}%` }} />
+      <span style={{ width: `${percent}%` }} />
     </div>
   )
 }

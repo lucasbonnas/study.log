@@ -1,17 +1,19 @@
 import { NavLink, Route, Routes } from 'react-router'
+import { Icon } from './components/Icon'
+import { TimerButton } from './components/TimerButton'
 import type { StudyRepository } from './data/repository'
-import { useSubjects } from './data/useSubjects'
-import { DashboardPage } from './pages/DashboardPage'
+import { StudyProvider } from './data/StudyProvider'
+import { DashboardPage } from './pages/dashboard/DashboardPage'
 import { EmptyPage } from './pages/EmptyPage'
 import { SubjectPage } from './pages/SubjectPage'
 import { SubjectsPage } from './pages/SubjectsPage'
 
 const sections = [
-  { to: '/', label: 'Painel' },
-  { to: '/trilhas', label: 'Trilhas' },
-  { to: '/biblioteca', label: 'Biblioteca' },
-  { to: '/notas', label: 'Notas' },
-]
+  { to: '/', label: 'Painel', icon: 'dashboard' },
+  { to: '/trilhas', label: 'Trilhas', icon: 'trails' },
+  { to: '/biblioteca', label: 'Biblioteca', icon: 'library' },
+  { to: '/notas', label: 'Notas', icon: 'notes' },
+] as const
 
 interface Props {
   userName: string
@@ -20,43 +22,24 @@ interface Props {
 }
 
 export function App({ userName, repository, onSignOut }: Props) {
-  const { subjects, error, reload, importSubject, setStatus } = useSubjects(repository)
-
   return (
     <div className="shell">
       <nav aria-label="Seções">
         <strong>Studylog</strong>
-        {sections.map(({ to, label }) => (
+        {sections.map(({ to, label, icon }) => (
           <NavLink key={to} to={to} end={to === '/'}>
+            <Icon name={icon} />
             {label}
           </NavLink>
         ))}
       </nav>
       <main>
-        {error && (
-          <div role="alert" className="card notice">
-            <p>{error}</p>
-            <button onClick={() => void reload()}>Tentar de novo</button>
-          </div>
-        )}
-        {!subjects ? (
-          !error && <p role="status">Carregando seus estudos…</p>
-        ) : (
+        <StudyProvider repository={repository}>
+          <TimerButton />
           <Routes>
-            <Route
-              index
-              element={
-                <DashboardPage subjects={subjects} userName={userName} onSignOut={onSignOut} />
-              }
-            />
-            <Route
-              path="trilhas"
-              element={<SubjectsPage subjects={subjects} onImport={importSubject} />}
-            />
-            <Route
-              path="trilhas/:subjectId"
-              element={<SubjectPage subjects={subjects} onStatusChange={setStatus} />}
-            />
+            <Route index element={<DashboardPage userName={userName} onSignOut={onSignOut} />} />
+            <Route path="trilhas" element={<SubjectsPage />} />
+            <Route path="trilhas/:subjectId" element={<SubjectPage />} />
             <Route
               path="biblioteca"
               element={<EmptyPage title="Biblioteca" text="O leitor de PDF entra em breve." />}
@@ -70,7 +53,7 @@ export function App({ userName, repository, onSignOut }: Props) {
               element={<EmptyPage title="Página não encontrada" text="Confira o endereço." />}
             />
           </Routes>
-        )}
+        </StudyProvider>
       </main>
     </div>
   )

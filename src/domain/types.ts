@@ -1,32 +1,65 @@
+import type { Day } from './dates'
+
 export type LessonStatus = 'todo' | 'doing' | 'done'
 export type LessonKind = 'video' | 'reading' | 'course' | 'project'
-export type NoteKind = 'note' | 'summary' | 'question' | 'highlight'
-
-export interface Lesson {
-  id: string
-  title: string
-  kind: LessonKind
-  status: LessonStatus
-  optional: boolean
-  minutes: number
-  url?: string
-  slidesUrl?: string
-  source?: string
-  topics?: string
-  why?: string
-}
-
-export interface Stage {
-  id: string
-  title: string
-  goal: string
-  lessons: Lesson[]
-}
 
 export interface Subject {
   id: string
   title: string
   goal: string
   color: string
-  stages: Stage[]
+  position: number
 }
+
+export interface Stage {
+  id: string
+  subjectId: string
+  title: string
+  goal: string
+  position: number
+}
+
+export interface Lesson {
+  id: string
+  stageId: string
+  title: string
+  kind: LessonKind
+  status: LessonStatus
+  optional: boolean
+  minutes: number
+  url: string | null
+  slidesUrl: string | null
+  source: string
+  topics: string
+  why: string
+  position: number
+  completedOn: Day | null
+  lastStudiedAt: string | null
+}
+
+export interface StudySession {
+  id: string
+  lessonId: string | null
+  bookId: string | null
+  studiedOn: Day
+  minutes: number
+}
+
+export interface Settings {
+  weeklyGoalMinutes: number
+  timerStartedAt: string | null
+  timerLessonId: string | null
+  timerBookId: string | null
+}
+
+export interface StudyData {
+  subjects: Subject[]
+  stages: Stage[]
+  lessons: Lesson[]
+  sessions: StudySession[]
+  settings: Settings
+}
+
+/** Coleções editáveis, que o repositório sabe gravar. */
+export type Collection = Exclude<keyof StudyData, 'settings'>
+export type RecordOf<C extends Collection> = StudyData[C][number]
