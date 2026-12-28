@@ -73,3 +73,7 @@ src/
   domain/       Regras de negócio
   pages/        Páginas da aplicação
 ```
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE).
