@@ -29,6 +29,9 @@
   justify-content: space-between;
   gap: 6px;
 }
+.reader-tools {
+  white-space: nowrap;
+}
 .reader-tools input {
   width: 58px;
   padding-inline: 6px;

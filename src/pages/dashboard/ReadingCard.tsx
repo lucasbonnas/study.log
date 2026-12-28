@@ -23,7 +23,7 @@ export function ReadingCard() {
         </div>
       </div>
       <Link className="button" to={book.fileId ? `/biblioteca/${book.id}` : '/biblioteca'}>
-        Continuar lendo
+        Continuar <span className="only-wide">lendo</span>
       </Link>
     </section>
   )

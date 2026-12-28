@@ -20,6 +20,9 @@
   --control: 44px;
   --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141618' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --sidebar: 236px;
+  /* Barra do celular: distância da borda e espaço total que ela ocupa. */
+  --tabs-gap: max(14px, calc(env(safe-area-inset-bottom) - 8px));
+  --tabs: calc(64px + var(--tabs-gap));
 }
 @media (min-width: 900px) and (pointer: fine) {
   :root {
@@ -48,6 +51,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 html {
+  -webkit-tap-highlight-color: transparent;
   scrollbar-color: var(--line) transparent;
 }
 ::selection {
@@ -150,10 +154,16 @@ button,
   width: 17px;
   height: 17px;
 }
-button:hover,
-.button:hover {
-  border-color: #4c5155;
-  background: #33373b;
+/* No toque, o realce do mouse ficaria preso no último botão usado. */
+@media (hover: hover) {
+  button:hover,
+  .button:hover {
+    border-color: #4c5155;
+    background: #33373b;
+  }
+}
+:is(button, .button):active:not(:disabled) {
+  opacity: 0.7;
 }
 button:disabled {
   opacity: 0.45;
@@ -539,7 +549,19 @@ dialog .form-actions .primary {
   dialog {
     margin: auto 0 0;
     border-width: 1px 0 0;
-    border-radius: 18px 18px 0 0;
+    border-radius: 26px 26px 0 0;
+    overscroll-behavior: contain;
+  }
+  .dialog-body {
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+  dialog .form-actions {
+    margin-bottom: calc(-22px - env(safe-area-inset-bottom));
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  /* A página não rola por trás da janela aberta. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 }
 
@@ -555,27 +577,66 @@ dialog .form-actions .primary {
 .logo path {
   fill: #fff;
 }
-.sections {
+/*
+ * O Safari borra o conteúdo que encosta no topo da janela. Uma faixa fixa de cor sólida evita
+ * isso e, no iPhone, cobre a área do relógio.
+ */
+.shell::before {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: max(env(safe-area-inset-top), 4px);
+  background: var(--bg);
+  content: '';
+  pointer-events: none;
+}
+/* No celular, uma barra flutuante. O conteúdo some aos poucos por baixo dela. */
+.sidebar::before {
   position: fixed;
   inset: auto 0 0;
   z-index: 1;
+  height: calc(var(--tabs) + 28px);
+  background: linear-gradient(transparent, var(--bg) 72%);
+  content: '';
+  pointer-events: none;
+}
+.sections {
+  position: fixed;
+  inset: auto 16px var(--tabs-gap);
+  z-index: 1;
   display: flex;
-  border-top: 1px solid var(--line);
-  background: var(--card);
-  padding-bottom: env(safe-area-inset-bottom);
+  max-width: 420px;
+  margin: auto;
+  padding: 5px;
+  border-radius: 34px;
+  background: color-mix(in oklab, var(--soft) 82%, transparent);
+  box-shadow:
+    inset 0 0 0 1px #ffffff14,
+    0 10px 30px #0009;
+  backdrop-filter: blur(20px) saturate(1.6);
 }
 .sections a {
   display: grid;
   flex: 1;
+  align-content: center;
   justify-items: center;
-  gap: 3px;
-  padding: 9px 2px;
+  gap: 2px;
+  height: 54px;
+  border-radius: 29px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
   text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.sections svg {
+  width: 23px;
+  height: 23px;
 }
 .sections a.active {
+  background: #ffffff1c;
   color: var(--ink);
 }
 .brand,
@@ -586,7 +647,7 @@ dialog .form-actions .primary {
 main {
   max-width: 1240px;
   margin: auto;
-  padding: 20px max(16px, 3vw) 110px;
+  padding: calc(20px + env(safe-area-inset-top)) max(16px, 3vw) calc(var(--tabs) + 28px);
 }
 .page-header {
   display: flex;
@@ -617,12 +678,14 @@ main {
 .timer,
 .timer:hover {
   position: fixed;
-  inset: auto 12px calc(72px + env(safe-area-inset-bottom));
+  inset: auto 16px calc(var(--tabs) + 8px);
   z-index: 3;
+  max-width: 420px;
+  margin: auto;
   justify-content: start;
   gap: 10px;
   border-color: var(--line);
-  border-radius: 12px;
+  border-radius: 22px;
   background: var(--soft);
   box-shadow: 0 8px 24px #0008;
 }
@@ -635,6 +698,7 @@ main {
   content: '';
 }
 .timer span {
+  flex: none;
   white-space: nowrap;
 }
 .timer strong {
@@ -647,7 +711,7 @@ main {
   white-space: nowrap;
 }
 .shell:has(.timer) main {
-  padding-bottom: 150px;
+  padding-bottom: calc(var(--tabs) + 78px);
 }
 .splash {
   display: grid;
@@ -659,6 +723,25 @@ main {
 .splash .logo {
   width: 44px;
   height: 44px;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+button.avatar {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 15px;
 }
 
 /*
@@ -811,8 +894,30 @@ main {
   font-size: 12px;
 }
 @media (max-width: 899px) {
+  /* Ocupa a tela até a barra; o que sobra de altura vai para a aula. */
   .shell main:has(.dashboard-page) {
-    padding-block: 14px 70px;
+    display: flex;
+    min-height: 100dvh;
+    padding-bottom: calc(var(--tabs) + 14px);
+  }
+  .shell:has(.timer) main:has(.dashboard-page) {
+    padding-bottom: calc(var(--tabs) + 62px);
+  }
+  .dashboard-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .dashboard {
+    flex: 1;
+    grid-template-rows: 1fr auto auto;
+  }
+  .current h2 {
+    margin-top: auto;
+    padding-top: 6px;
+  }
+  .dots {
+    margin-top: 0;
   }
   .dashboard-page .page-header {
     align-items: center;
@@ -851,19 +956,53 @@ main {
   .shell:has(.timer) .dashboard .activity,
   .up-next,
   .questions,
-  .reading .book-cover,
-  .reading .progress,
   .activity .heatmap {
     display: none;
   }
 }
-@media (max-width: 899px) and (max-height: 739px) {
-  .dashboard-page .page-header p,
+@media (max-width: 899px) {
+  .reading-book {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+  }
+  .reading .book-cover {
+    width: 38px;
+    padding: 0;
+    border-radius: 2px 4px 4px 2px;
+    box-shadow: none;
+  }
+  .reading .book-cover > * {
+    display: none;
+  }
+  .reading .progress {
+    display: none;
+  }
+}
+/* Com altura de sobra, a semana aparece dia a dia. */
+@media (max-width: 899px) and (min-height: 780px) {
+  .goal .weekdays {
+    display: grid;
+    grid-area: 3 / 1 / 4 / 4;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 899px) and (max-height: 900px) {
   .current .why {
     display: none;
   }
 }
-@media (max-width: 899px) and (max-height: 650px) {
+@media (max-width: 899px) and (max-height: 739px) {
+  .dashboard-page .page-header p {
+    display: none;
+  }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  .dashboard,
+  .today {
+    gap: 8px;
+  }
   .dots,
   .current > small {
     display: none;
@@ -874,7 +1013,7 @@ main {
     display: flex;
     flex-direction: column;
     /* A altura da janela menos o respiro de main. */
-    min-height: min(calc(100dvh - 48px), 720px);
+    min-height: min(calc(100dvh - 56px), 720px);
   }
   .dashboard-page .page-header {
     margin-bottom: 18px;
@@ -1287,14 +1426,41 @@ main {
 .neighbors .primary small {
   color: inherit;
 }
-.study-main .about .row {
-  margin-top: 12px;
+.about + .row {
+  margin-top: 16px;
 }
 .lesson-book {
-  display: flex;
-  align-items: center;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1fr;
+  column-gap: 24px;
   padding: 22px;
+}
+.lesson-book .book-cover {
+  grid-row: 1 / 4;
+}
+.lesson-book .about {
+  align-self: end;
+}
+.lesson-book .row {
+  grid-column: 2;
+  align-self: start;
+}
+@media (max-width: 700px) {
+  .lesson-book {
+    grid-template-rows: auto;
+    column-gap: 16px;
+    padding: 18px;
+  }
+  .lesson-book .book-cover {
+    grid-row: 1;
+  }
+  .lesson-book .about {
+    align-self: start;
+  }
+  .lesson-book .row {
+    grid-column: 1 / -1;
+  }
 }
 .lesson-book .book-cover {
   width: clamp(92px, 12vw, 150px);
@@ -1705,16 +1871,24 @@ img.book-cover {
     font-weight: 600;
     letter-spacing: -0.01em;
   }
+  .sidebar::before {
+    display: none;
+  }
   .sections {
     position: static;
     flex-direction: column;
     gap: 2px;
-    border: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
     background: none;
+    box-shadow: none;
+    backdrop-filter: none;
   }
   .sections a,
   .shortcuts a {
     display: flex;
+    height: auto;
     flex: none;
     align-items: center;
     gap: 11px;
@@ -1786,17 +1960,6 @@ img.book-cover {
     padding: 10px 0 0 10px;
     border-top: 1px solid var(--line);
   }
-  .avatar {
-    display: grid;
-    flex: none;
-    place-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--soft);
-    font-size: 13px;
-    font-weight: 600;
-  }
   .account-name {
     flex: 1;
     overflow: hidden;
@@ -1806,10 +1969,10 @@ img.book-cover {
   }
   main,
   .shell:has(.timer) main {
-    padding: 32px clamp(24px, 3.5vw, 48px) 80px;
+    padding: 38px clamp(24px, 3.5vw, 48px) 80px;
   }
   .shell main:has(.dashboard-page) {
-    padding-block: 24px;
+    padding-block: 34px 22px;
   }
   /* Na barra lateral, logo acima da conta. */
   .timer,
@@ -1817,6 +1980,9 @@ img.book-cover {
     inset: auto auto 70px 12px;
     flex-wrap: wrap;
     gap: 0 9px;
+    max-width: none;
+    margin: 0;
+    border-radius: 12px;
     width: calc(var(--sidebar) - 25px);
     padding: 9px 12px;
     background: var(--card);
@@ -1830,6 +1996,48 @@ img.book-cover {
   }
   .shell:has(.timer) .shortcuts {
     margin-bottom: 76px;
+  }
+}
+@media (max-width: 899px) {
+  :is(button, .button):not(.list-button, .note, .stage-header, .check-button) {
+    border-radius: 22px;
+  }
+  .segments {
+    border-radius: 24px;
+  }
+  .neighbors .button:is(.button) {
+    border-radius: 16px;
+  }
+  .page-header .edit {
+    width: var(--control);
+    padding: 0;
+    background: var(--card);
+  }
+  .page-header .edit span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .back + .page-header h1 {
+    font-size: 26px;
+  }
+  .only-wide {
+    display: none;
+  }
+  .reading .muted {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .page-header h1 {
+    font-size: 30px;
+    letter-spacing: -0.03em;
+  }
+  .chips button {
+    min-height: 38px;
+    padding-inline: 15px;
+  }
+  .stage-header[aria-expanded='false'] .stage-goal {
+    display: none;
   }
 }
 /* No leitor não há barra lateral: o cronômetro vai para o canto. */

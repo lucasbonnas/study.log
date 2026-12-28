@@ -43,8 +43,9 @@ function Study({ lesson }: { lesson: Lesson }) {
           <h1>{lesson.title}</h1>
           <p className="muted">{lessonDetails(lesson)}</p>
         </div>
-        <button className="quiet" onClick={() => setEditing(true)}>
-          Editar aula
+        <button className="quiet edit" onClick={() => setEditing(true)}>
+          <Icon name="edit" />
+          <span>Editar aula</span>
         </button>
       </header>
 
@@ -65,36 +66,36 @@ function Study({ lesson }: { lesson: Lesson }) {
             <div className="about">
               {lesson.why && <p>{lesson.why}</p>}
               {lesson.topics && <p className="muted">Assuntos: {lesson.topics}</p>}
-              <div className="row start">
-                {book?.fileId && (
-                  <Link className="button primary" to={`/biblioteca/${book.id}`}>
-                    <Icon name="library" />
-                    Abrir livro
-                  </Link>
-                )}
-                {lesson.url && (
-                  <a
-                    className={video || book?.fileId ? 'button' : 'button primary'}
-                    href={lesson.url}
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    <Icon name="external" />
-                    {video ? 'Abrir no YouTube' : book?.fileId ? 'Abrir link' : openLabel(lesson)}
-                  </a>
-                )}
-                {lesson.slidesUrl && (
-                  <a className="button" href={lesson.slidesUrl} target="_blank" rel="noopener">
-                    Slides
-                  </a>
-                )}
-                {!timer.startedAt && (
-                  <button onClick={() => void timer.start({ lessonId: lesson.id })}>
-                    <Icon name="timer" />
-                    Cronometrar
-                  </button>
-                )}
-              </div>
+            </div>
+            <div className="row start">
+              {book?.fileId && (
+                <Link className="button primary" to={`/biblioteca/${book.id}`}>
+                  <Icon name="library" />
+                  Abrir livro
+                </Link>
+              )}
+              {lesson.url && (
+                <a
+                  className={video || book?.fileId ? 'button' : 'button primary'}
+                  href={lesson.url}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <Icon name="external" />
+                  {video ? 'Abrir no YouTube' : book?.fileId ? 'Abrir link' : openLabel(lesson)}
+                </a>
+              )}
+              {lesson.slidesUrl && (
+                <a className="button" href={lesson.slidesUrl} target="_blank" rel="noopener">
+                  Slides
+                </a>
+              )}
+              {!timer.startedAt && (
+                <button onClick={() => void timer.start({ lessonId: lesson.id })}>
+                  <Icon name="timer" />
+                  Cronometrar
+                </button>
+              )}
             </div>
           </div>
           <StatusPicker lesson={lesson} />

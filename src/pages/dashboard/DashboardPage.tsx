@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Icon } from '../../components/Icon'
 import { usePageTitle } from '../../components/usePageTitle'
 import { themed } from '../../components/theme'
 import { useStudy } from '../../data/StudyContext'
+import { AccountDialog } from '../../dialogs/AccountDialog'
 import { GoalDialog } from '../../dialogs/GoalDialog'
 import { HistoryDialog } from '../../dialogs/HistoryDialog'
 import { activityByDay, lastWeeks } from '../../domain/activity'
@@ -25,7 +25,7 @@ interface Props {
 export function DashboardPage({ userName, onSignOut }: Props) {
   usePageTitle('study.log')
   const { data } = useStudy()
-  const [dialog, setDialog] = useState<'goal' | 'history' | null>(null)
+  const [dialog, setDialog] = useState<'goal' | 'history' | 'account' | null>(null)
 
   const now = new Date()
   const today = toDay(now)
@@ -49,12 +49,12 @@ export function DashboardPage({ userName, onSignOut }: Props) {
           </p>
         </div>
         <button
-          className="icon-button only-mobile"
-          aria-label="Sair da conta"
-          title="Sair"
-          onClick={onSignOut}
+          className="avatar only-mobile"
+          aria-label="Sua conta"
+          title="Sua conta"
+          onClick={() => setDialog('account')}
         >
-          <Icon name="sign-out" />
+          {userName.slice(0, 1).toUpperCase()}
         </button>
       </header>
 
@@ -62,7 +62,7 @@ export function DashboardPage({ userName, onSignOut }: Props) {
         {lesson && subject ? (
           <CurrentLessonCard lesson={lesson} subject={subject} />
         ) : (
-          <section className="card current">
+          <section className="card tinted current">
             <h2>{data.lessons.length ? 'Tudo concluído' : 'Crie sua primeira trilha'}</h2>
             <p>
               {data.lessons.length
@@ -94,6 +94,9 @@ export function DashboardPage({ userName, onSignOut }: Props) {
         </div>
       </div>
 
+      {dialog === 'account' && (
+        <AccountDialog userName={userName} onSignOut={onSignOut} onClose={() => setDialog(null)} />
+      )}
       {dialog === 'goal' && <GoalDialog onClose={() => setDialog(null)} />}
       {dialog === 'history' && <HistoryDialog onClose={() => setDialog(null)} />}
     </div>

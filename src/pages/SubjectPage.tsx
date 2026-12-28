@@ -84,7 +84,7 @@ function StageCard({ stage, number, lessons, open, onToggle, onOpen }: StageProp
         </span>
         <span>
           <h2>{stage.title}</h2>
-          <small>
+          <small className="stage-goal">
             {stage.goal} {video > 0 && `${formatMinutes(video)} de conteúdo.`}
           </small>
         </span>
@@ -177,7 +177,10 @@ export function SubjectPage() {
           <h1>{subject.title}</h1>
           <p className="muted">{subject.goal}</p>
         </div>
-        <button onClick={() => setOpened({ dialog: 'subject' })}>Editar tema</button>
+        <button className="quiet edit" onClick={() => setOpened({ dialog: 'subject' })}>
+          <Icon name="edit" />
+          <span>Editar tema</span>
+        </button>
       </header>
       <div className="card tinted subject-progress">
         <div className="row">
