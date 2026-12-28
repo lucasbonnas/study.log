@@ -3,12 +3,13 @@
 [![CI](https://github.com/lucasbonnas/study.log/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasbonnas/study.log/actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-Aplicação web para organizar estudos em trilhas, assistir às aulas, fazer anotações e acompanhar o progresso em um só lugar.
+Meu aplicativo pessoal de estudos. Reúne em um só lugar as trilhas, as aulas, os livros, as anotações e o progresso de tudo o que estou estudando, começando por AI Engineering.
 
 ![Painel do study.log com a aula atual, a meta da semana, as revisões do dia, a leitura e a atividade](docs/painel.png)
 
 ## Sumário
 
+- [Sobre o projeto](#sobre-o-projeto)
 - [Funcionalidades](#funcionalidades)
 - [Tecnologias](#tecnologias)
 - [Arquitetura e segurança](#arquitetura-e-segurança)
@@ -17,6 +18,15 @@ Aplicação web para organizar estudos em trilhas, assistir às aulas, fazer ano
 - [Comandos](#comandos)
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Licença](#licença)
+
+## Sobre o projeto
+
+Criei o study.log para organizar os meus próprios estudos. A ideia é abrir um único aplicativo e saber o que estudar, onde parei e o que preciso revisar. Ele serve de base para tudo o que eu for aprender daqui para frente.
+
+- **Uso pessoal:** o projeto não é um produto nem um serviço. O site publicado é de uso próprio e não aceita cadastros.
+- **Feito para a minha rotina:** as funcionalidades surgem do que preciso no dia a dia, e a simplicidade vem antes da quantidade de recursos.
+- **Código aberto:** o repositório é público para quem quiser consultar o código ou [executar a própria cópia](#como-executar), com banco e conta separados.
+- **Conteúdo privado:** minhas anotações, meu progresso e meus livros não fazem parte do repositório.
 
 ## Funcionalidades
 
@@ -107,7 +117,7 @@ Acesse `http://localhost:5173`.
 1. Importe o repositório na [Vercel](https://vercel.com). As configurações de build estão em `vercel.json`.
 2. Cadastre as mesmas variáveis do arquivo `.env`.
 3. No Neon, adicione o endereço do site aos domínios confiáveis do Better Auth.
-4. Para uso pessoal, desative no Neon o cadastro de novos usuários e remova os provedores de login social que não usar. O Google vem ativado por padrão.
+4. Desative no Neon o cadastro de novos usuários e remova os provedores de login social que não usar. O Google vem ativado por padrão.
 
 ## Comandos
 
