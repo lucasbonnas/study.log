@@ -31,6 +31,7 @@ npm run dev
 - **Neon** para Postgres, login e arquivos. O navegador acessa os dados pela Data API.
 - **Segurança por linha no banco:** cada pessoa só lê e altera o que é dela. Os testes verificam isso.
 - **Apagar uma aula não apaga as notas** escritas nela.
+- **Só tema escuro** por enquanto.
 - **PDFs e senhas nunca entram no repositório.**
 
 ## Roteiro

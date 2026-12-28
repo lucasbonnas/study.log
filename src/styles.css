@@ -1,12 +1,12 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --subject: #0b6467;
-  --bg: light-dark(#f4f4f2, #101112);
-  --card: light-dark(#fff, #1a1b1d);
-  --ink: light-dark(#191a1b, #eeeeec);
-  --muted: light-dark(#686a6d, #a0a2a6);
-  --line: light-dark(#e5e5e2, #2c2e31);
-  --soft: light-dark(#f0f0ed, #242629);
+  --bg: #101112;
+  --card: #1a1b1d;
+  --ink: #eeeeec;
+  --muted: #a0a2a6;
+  --line: #2c2e31;
+  --soft: #242629;
 }
 * {
   box-sizing: border-box;
@@ -42,7 +42,7 @@ a {
   color: inherit;
 }
 :focus-visible {
-  outline: 2px solid var(--subject);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 .muted,
@@ -118,10 +118,11 @@ main {
   border-radius: 5px;
   background: var(--soft);
 }
+/* A cor do tema é clareada para aparecer sobre o fundo escuro. */
 .progress span {
   display: block;
   height: 100%;
-  background: var(--subject);
+  background: color-mix(in oklab, var(--subject) 48%, white);
 }
 .stage {
   margin-top: 12px;
