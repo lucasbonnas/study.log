@@ -27,7 +27,7 @@ Aplicação web para organizar estudos em trilhas, assistir às aulas, fazer ano
 - **Revisão espaçada:** os resumos voltam em intervalos de 1 a 60 dias.
 - **Biblioteca:** leitor de PDF com sumário, busca, zoom, destaques e notas por página.
 - **Resumos de livros:** o essencial de cada livro em Markdown, escrito no app ou importado de um arquivo `.md`.
-- **Modelo pronto:** trilha de AI Engineering com 9 etapas e 56 aulas.
+- **Modelo pronto:** trilha de AI Engineering com 9 etapas e 58 aulas.
 
 A interface se adapta a celulares e computadores e pode ser instalada na tela inicial.
 
