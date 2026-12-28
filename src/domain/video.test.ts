@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { youtubeId } from './video'
+import { videoPlayer, youtubeId } from './video'
 
 it.each([
   ['https://www.youtube.com/watch?v=wjZofJX0v4M&list=PL1&index=2', 'wjZofJX0v4M'],
@@ -11,4 +11,9 @@ it.each([
   [null, undefined],
 ])('reconhece vídeos do YouTube: %s', (link, id) => {
   expect(youtubeId(link)).toBe(id)
+})
+
+it('não tenta tocar no app um vídeo que só abre no YouTube', () => {
+  expect(videoPlayer('https://youtu.be/VMj-3S1tku0')).toMatch(/embed\/VMj-3S1tku0$/)
+  expect(videoPlayer('https://www.youtube.com/watch?v=114i2Kz-LZA&index=1')).toBeUndefined()
 })

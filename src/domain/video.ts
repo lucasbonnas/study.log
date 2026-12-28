@@ -11,3 +11,23 @@ export function youtubeId(link: string | null): string | undefined {
         : undefined
   return id && /^[\w-]{11}$/.test(id) ? id : undefined
 }
+
+/** Vídeos de Stanford usados no modelo pronto. O canal só deixa assistir no próprio YouTube. */
+const ONLY_ON_YOUTUBE = new Set([
+  '114i2Kz-LZA',
+  'GaIeu3npx04',
+  'S3bCDcJhz4s',
+  '3Vaj0Oka_t4',
+  '25KIyaeI_Fg',
+  'nU2a2lm6vDE',
+  'uoSynlTDyMs',
+  'rkByitBwAQo',
+  'gx4J9WvG1cY',
+  'JuoVZkPBiKk',
+])
+
+/** Endereço do player para mostrar dentro do app, quando o vídeo permite. */
+export function videoPlayer(link: string | null): string | undefined {
+  const id = youtubeId(link)
+  if (id && !ONLY_ON_YOUTUBE.has(id)) return `https://www.youtube-nocookie.com/embed/${id}`
+}

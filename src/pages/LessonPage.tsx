@@ -9,7 +9,7 @@ import { LessonFormDialog } from '../dialogs/LessonFormDialog'
 import { lessonDetails, openLabel } from '../domain/labels'
 import { lessonsOfSubject, subjectOfLesson } from '../domain/trails'
 import type { Lesson } from '../domain/types'
-import { youtubeId } from '../domain/video'
+import { videoPlayer } from '../domain/video'
 import { EmptyPage } from './EmptyPage'
 import { LessonNotes } from './LessonNotes'
 
@@ -25,7 +25,7 @@ function Study({ lesson }: { lesson: Lesson }) {
   const index = lessons.indexOf(lesson)
   const previous = lessons[index - 1]
   const next = lessons[index + 1]
-  const video = youtubeId(lesson.url)
+  const video = videoPlayer(lesson.url)
   const trail = { to: `/trilhas/${subject?.id}`, state: { open: [lesson.stageId] } }
 
   return (
@@ -48,7 +48,7 @@ function Study({ lesson }: { lesson: Lesson }) {
           {video && (
             <iframe
               className="video"
-              src={`https://www.youtube-nocookie.com/embed/${video}`}
+              src={video}
               title={lesson.title}
               allow="accelerometer; encrypted-media; fullscreen; picture-in-picture"
               referrerPolicy="strict-origin-when-cross-origin"
