@@ -8,17 +8,19 @@
 :root {
   color-scheme: dark;
   /* Do fundo para a frente, cada superfície é um degrau mais clara. */
-  --side: #0e1012;
-  --bg: #141618;
-  --card: #1f2224;
-  --soft: #2b2e30;
-  --line: #383b3d;
+  --side: #0a0b0c;
+  --bg: #131415;
+  --card: #1c1e20;
+  --soft: #2a2d2f;
+  --line: #ffffff17;
+  /* Campos e realces: clareiam a superfície em que estão, qualquer que seja. */
+  --field: #ffffff0f;
   --ink: #eceeef;
   --muted: #a3a7ab;
   --danger: #ff9f92;
   /* Altura dos controles: confortável para o dedo, mais discreta com mouse. */
   --control: 44px;
-  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141618' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131415' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --sidebar: 236px;
   /* Barra do celular: distância da borda e espaço total que ela ocupa. */
   --tabs-gap: max(14px, calc(env(safe-area-inset-bottom) - 8px));
@@ -52,7 +54,7 @@ body {
 }
 html {
   -webkit-tap-highlight-color: transparent;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-color: #4a4e51 transparent;
 }
 ::selection {
   background: color-mix(in oklab, var(--accent) 35%, transparent);
@@ -129,8 +131,8 @@ select,
 textarea {
   min-height: var(--control);
   padding: 7px 13px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   background: var(--soft);
   color: var(--ink);
   font: inherit;
@@ -145,10 +147,11 @@ button,
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  border-radius: 24px;
   transition:
-    background-color 0.12s,
-    border-color 0.12s,
-    color 0.12s;
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
 }
 :is(button, .button) svg {
   width: 17px;
@@ -158,11 +161,13 @@ button,
 @media (hover: hover) {
   button:hover,
   .button:hover {
-    border-color: #4c5155;
-    background: #33373b;
+    background: #363a3d;
   }
 }
-:is(button, .button, .list-button, .lesson-title, .back, .sections a):active:not(:disabled) {
+:is(button, .button):active:not(:disabled) {
+  transform: scale(0.97);
+}
+:is(.list-button, .lesson-title, .back, .sections a):active {
   opacity: 0.7;
 }
 button:disabled {
@@ -173,11 +178,11 @@ input,
 select,
 textarea {
   width: 100%;
-  background-color: var(--bg);
-  transition: border-color 0.12s;
+  background-color: var(--field);
+  transition: background-color 0.15s;
 }
 :is(input, select, textarea):hover {
-  border-color: #4c5155;
+  background-color: #ffffff17;
 }
 :is(input, select, textarea):focus-visible {
   border-color: var(--accent);
@@ -185,7 +190,7 @@ textarea {
   outline-offset: 0;
 }
 ::placeholder {
-  color: #85898d;
+  color: #979b9f;
   opacity: 1;
 }
 select {
@@ -203,6 +208,11 @@ input[type='number'] {
 input::-webkit-inner-spin-button,
 input[type='search']::-webkit-search-cancel-button {
   appearance: none;
+}
+[type='search'] {
+  padding-left: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a7ab' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5'/%3E%3C/svg%3E")
+    13px center / 18px no-repeat;
 }
 textarea {
   /* Cresce junto com o texto. */
@@ -247,7 +257,7 @@ textarea {
   min-height: var(--control);
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: 50%;
   background: none;
   color: var(--muted);
 }
@@ -336,23 +346,30 @@ label > :is(input, select, textarea) {
 
 /* Blocos comuns */
 .card {
-  border-radius: 16px;
+  border-radius: 22px;
   background: var(--card);
-  box-shadow: inset 0 0 0 1px #ffffff0a;
+  /* Luz na borda de cima, no lugar de um contorno. */
+  box-shadow: inset 0 1px #ffffff0d;
 }
 /* Superfície na cor do tema, para o que vem a seguir nos estudos. */
 .tinted {
   background:
     radial-gradient(
-      120% 150% at 100% 0,
-      oklch(from var(--subject, #0b6467) calc(l + 0.04) calc(c * 1.08) h),
-      transparent 58%
+      110% 140% at 100% 0,
+      oklch(from var(--subject, #0b6467) calc(l + 0.035) calc(c * 1.12) calc(h + 6)),
+      transparent 60%
     ),
-    linear-gradient(#0000 40%, #0003), var(--subject, #0b6467);
+    radial-gradient(
+      90% 130% at 0 100%,
+      oklch(from var(--subject, #0b6467) calc(l - 0.1) c calc(h - 8)),
+      transparent 70%
+    ),
+    var(--subject, #0b6467);
+  box-shadow: inset 0 1px #ffffff2e;
   color: #fff;
 }
 .tinted :is(p, small) {
-  color: #ffffffeb;
+  color: #fffffff2;
 }
 .tinted .progress {
   background: #ffffff3d;
@@ -399,12 +416,6 @@ label > :is(input, select, textarea) {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-.list li {
-  border-top: 1px solid var(--line);
-}
-.list li:first-child {
-  border: 0;
-}
 .list li.row {
   flex-wrap: nowrap;
   padding: 10px 0;
@@ -416,15 +427,19 @@ label > :is(input, select, textarea) {
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
-  width: 100%;
-  padding: 11px 0;
+  /* O realce passa um pouco do texto, que continua alinhado ao título. */
+  width: calc(100% + 20px);
+  margin-inline: -10px;
+  padding: 9px 10px;
   border: 0;
-  border-radius: 0;
+  border-radius: 14px;
   background: none;
   text-align: left;
 }
-.list-button:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  .list-button:hover {
+    background: var(--field);
+  }
 }
 /* Em listas, excluir só ganha cor quando é a intenção. */
 .list .danger:not(:hover, :focus) {
@@ -435,8 +450,8 @@ label > :is(input, select, textarea) {
   justify-items: center;
   gap: 6px;
   padding: 56px 24px;
-  border: 1px dashed var(--line);
-  border-radius: 16px;
+  border-radius: 22px;
+  background: var(--card);
   text-align: center;
 }
 .empty > div {
@@ -447,10 +462,14 @@ label > :is(input, select, textarea) {
   margin: 18px auto 0;
 }
 .empty > svg {
-  width: 28px;
-  height: 28px;
-  margin-bottom: 6px;
-  color: var(--muted);
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 10px;
+  padding: 16px;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--accent);
 }
 .progress {
   height: 4px;
@@ -470,8 +489,8 @@ label > :is(input, select, textarea) {
   grid-auto-flow: column;
   gap: 3px;
   padding: 3px;
-  border-radius: 12px;
-  background: var(--bg);
+  border-radius: 24px;
+  background: var(--field);
 }
 .segments button {
   min-height: calc(var(--control) - 6px);
@@ -486,7 +505,7 @@ label > :is(input, select, textarea) {
   color: var(--ink);
 }
 .segments [aria-pressed='true'] {
-  background: var(--soft);
+  background: #424548;
   color: var(--ink);
 }
 .notice {
@@ -511,10 +530,12 @@ dialog {
   max-height: 90dvh;
   padding: 0;
   overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  border: 0;
+  border-radius: 24px;
   background: var(--card);
-  box-shadow: 0 24px 70px #000a;
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 24px 80px #000c;
   color: var(--ink);
   scrollbar-width: thin;
 }
@@ -522,7 +543,8 @@ dialog:has(textarea, .markdown, .list) {
   width: min(600px, 100%);
 }
 dialog::backdrop {
-  background: #000a;
+  background: #0009;
+  backdrop-filter: blur(6px);
 }
 .dialog-body {
   display: grid;
@@ -546,9 +568,8 @@ dialog .form-actions {
   position: sticky;
   bottom: 0;
   margin: 0 -24px -22px;
-  padding: 14px 24px;
-  border-top: 1px solid var(--line);
-  background: var(--card);
+  padding: 14px 24px 20px;
+  background: linear-gradient(transparent, var(--card) 14px);
 }
 dialog .form-actions .primary {
   min-width: 104px;
@@ -556,6 +577,14 @@ dialog .form-actions .primary {
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     animation: dialog-in 0.16s ease-out;
+  }
+  main > * {
+    animation: page-in 0.25s ease-out;
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+    }
   }
   @keyframes dialog-in {
     from {
@@ -567,8 +596,7 @@ dialog .form-actions .primary {
 @media (max-width: 700px) {
   dialog {
     margin: auto 0 0;
-    border-width: 1px 0 0;
-    border-radius: 26px 26px 0 0;
+    border-radius: 28px 28px 0 0;
     overscroll-behavior: contain;
     width: 100%;
     transition: transform 0.2s;
@@ -886,13 +914,13 @@ button.avatar {
   gap: 4px;
 }
 .weekdays i {
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
   background: var(--soft);
 }
 .weekdays .active i {
-  background: var(--accent);
+  background: var(--accent) var(--check) center / 14px no-repeat;
 }
 .weekdays [aria-current] {
   color: var(--ink);
@@ -917,7 +945,7 @@ button.avatar {
 }
 .heatmap i {
   aspect-ratio: 1;
-  border-radius: 3px;
+  border-radius: 28%;
   background: var(--soft);
 }
 .heatmap .future {
@@ -939,7 +967,7 @@ button.avatar {
   width: 100%;
 }
 .reading .book-cover strong {
-  font-size: 12px;
+  font-size: 11px;
 }
 @media (max-width: 899px) {
   /* Ocupa a tela até a barra; o que sobra de altura vai para a aula. */
@@ -1061,14 +1089,14 @@ button.avatar {
     display: flex;
     flex-direction: column;
     /* A altura da janela menos o respiro de main. */
-    min-height: min(calc(100dvh - 56px), 720px);
+    min-height: min(calc(100dvh - 76px), 820px);
   }
   .dashboard-page .page-header {
     margin-bottom: 18px;
   }
   .dashboard-page h1 {
-    font-size: 32px;
-    letter-spacing: -0.03em;
+    font-size: 34px;
+    letter-spacing: -0.035em;
   }
   .dashboard {
     flex: 1;
@@ -1148,7 +1176,7 @@ button.avatar {
   }
   .reading-book {
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: 84px minmax(0, 1fr);
     align-items: center;
     gap: 14px;
   }
@@ -1296,8 +1324,8 @@ button.avatar {
   background-color: var(--card);
 }
 .stage {
-  margin-bottom: 8px;
-  padding: 0 18px;
+  margin-bottom: 10px;
+  padding: 0 20px;
 }
 .stage-header,
 .stage-header:hover {
@@ -1305,9 +1333,11 @@ button.avatar {
   grid-template-columns: 32px minmax(0, 1fr) auto 18px;
   gap: 14px;
   width: 100%;
-  padding: 14px 0;
+  padding: 16px 0;
   border: 0;
+  border-radius: 0;
   background: none;
+  transform: none !important;
   text-align: left;
 }
 .stage-header h2 {
@@ -1339,7 +1369,7 @@ button.avatar {
   place-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: 50%;
   background: color-mix(in oklab, var(--accent) 20%, var(--card));
   color: var(--accent);
   font-weight: 600;
@@ -1363,16 +1393,20 @@ button.avatar {
   grid-template-columns: 32px minmax(0, 1fr);
   align-items: start;
   column-gap: 14px;
-  border-top: 1px solid var(--line);
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: 14px;
+}
+@media (hover: hover) {
+  .lesson:hover {
+    background: var(--field);
+  }
 }
 .lesson-title {
   display: block;
   padding: 12px 0;
   font-weight: 500;
   text-decoration: none;
-}
-.lesson-title:hover {
-  color: var(--accent);
 }
 .lesson.done .lesson-title {
   color: var(--muted);
@@ -1405,10 +1439,8 @@ button.avatar {
   background: var(--accent) var(--check) center / 13px no-repeat;
 }
 .lesson.project {
-  margin-top: 12px;
-  padding: 4px 14px;
-  border: 0;
-  border-radius: 12px;
+  margin-block: 6px;
+  padding-block: 4px;
   background: color-mix(in oklab, var(--accent) 12%, var(--card));
 }
 .colors {
@@ -1450,7 +1482,7 @@ button.avatar {
   width: 100%;
   aspect-ratio: 16 / 9;
   border: 0;
-  border-radius: 12px;
+  border-radius: 22px;
   background: #000;
 }
 .about {
@@ -1465,11 +1497,17 @@ button.avatar {
 }
 .neighbors .button {
   justify-content: start;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: var(--card);
 }
 .neighbors .next {
   grid-column: 2;
   justify-content: end;
   text-align: right;
+}
+.neighbors .button.primary {
+  background: var(--ink);
 }
 .neighbors .primary small {
   color: inherit;
@@ -1541,9 +1579,6 @@ button.avatar {
 .subject-progress .button {
   flex: none;
 }
-.study-main .segments {
-  background: var(--card);
-}
 .lesson-notes .writing {
   min-height: 26dvh;
 }
@@ -1562,7 +1597,7 @@ button.avatar {
   align-self: center;
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: 50%;
   background: var(--accent);
   content: '';
 }
@@ -1583,7 +1618,9 @@ button.avatar {
   justify-content: stretch;
   background: var(--card);
   break-inside: avoid;
-  border-color: transparent;
+  border: 0;
+  border-radius: 20px;
+  box-shadow: inset 0 1px #ffffff0d;
   text-align: left;
   font-weight: 400;
 }
@@ -1615,8 +1652,8 @@ blockquote {
   font-weight: 500;
 }
 .tags em {
-  padding: 1px 8px;
-  border-radius: 6px;
+  padding: 1px 9px;
+  border-radius: 20px;
   background: color-mix(in oklab, var(--accent) 16%, transparent);
   font-size: 13px;
   font-style: normal;
@@ -1637,8 +1674,7 @@ blockquote {
 .chips button {
   min-height: 34px;
   padding: 4px 12px;
-  border-radius: 17px;
-  background: none;
+  background: var(--card);
   color: var(--muted);
   font-size: 14px;
 }
@@ -1678,8 +1714,8 @@ blockquote {
 blockquote {
   margin: 0;
   padding: 12px 16px;
-  border-radius: 10px;
-  background: var(--soft);
+  border-radius: 16px;
+  background: var(--field);
 }
 .plain {
   white-space: pre-wrap;
@@ -1722,8 +1758,8 @@ blockquote {
 }
 .markdown pre {
   overflow: auto;
-  padding: 14px;
-  border-radius: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
   background: var(--bg);
 }
 .markdown pre code {
@@ -1897,18 +1933,33 @@ img.book-cover {
 
 @media (min-width: 900px) {
   .shell {
-    padding-left: var(--sidebar);
+    padding: 0 10px 0 var(--sidebar);
+  }
+  .shell::before {
+    height: 10px;
+    background: var(--side);
+  }
+  /* A página é uma folha arredondada sobre a barra lateral. A sombra pinta tudo em volta. */
+  .shell::after {
+    position: fixed;
+    inset: 10px 10px 10px var(--sidebar);
+    z-index: 1;
+    border-radius: 24px;
+    box-shadow:
+      inset 0 1px #ffffff12,
+      0 0 0 60px var(--side);
+    content: '';
+    pointer-events: none;
   }
   .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
-    z-index: 1;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     width: var(--sidebar);
     padding: 22px 12px 12px;
     background: var(--side);
-    border-right: 1px solid var(--card);
   }
   .brand {
     display: flex;
@@ -1940,8 +1991,8 @@ img.book-cover {
     flex: none;
     align-items: center;
     gap: 11px;
-    padding: 8px 10px;
-    border-radius: 8px;
+    padding: 9px 12px;
+    border-radius: 14px;
     color: var(--muted);
     font-size: 15px;
     font-weight: 500;
@@ -1958,7 +2009,7 @@ img.book-cover {
     color: var(--ink);
   }
   .sidebar nav a.active {
-    background: var(--card);
+    background: #ffffff14;
     color: var(--ink);
   }
   /* Dentro de um tema, só ele fica marcado; Trilhas continua em destaque. */
@@ -1986,7 +2037,7 @@ img.book-cover {
     width: 9px;
     height: 9px;
     margin: 0 5px;
-    border-radius: 3px;
+    border-radius: 50%;
     background: var(--accent);
     content: '';
   }
@@ -2005,8 +2056,7 @@ img.book-cover {
     align-items: center;
     gap: 10px;
     margin-top: auto;
-    padding: 10px 0 0 10px;
-    border-top: 1px solid var(--line);
+    padding: 10px 0 4px 10px;
   }
   .account-name {
     flex: 1;
@@ -2017,10 +2067,13 @@ img.book-cover {
   }
   main,
   .shell:has(.timer) main {
-    padding: 38px clamp(24px, 3.5vw, 48px) 80px;
+    padding: 46px clamp(28px, 3.5vw, 52px) 80px;
+  }
+  .page-header {
+    margin-bottom: 26px;
   }
   .shell main:has(.dashboard-page) {
-    padding-block: 34px 22px;
+    padding-block: 42px 34px;
   }
   /* Na barra lateral, logo acima da conta. */
   .timer,
@@ -2030,8 +2083,8 @@ img.book-cover {
     gap: 0 9px;
     max-width: none;
     margin: 0;
-    border-radius: 12px;
-    width: calc(var(--sidebar) - 25px);
+    border-radius: 16px;
+    width: calc(var(--sidebar) - 24px);
     padding: 9px 12px;
     background: var(--card);
     box-shadow: none;
@@ -2047,15 +2100,6 @@ img.book-cover {
   }
 }
 @media (max-width: 899px) {
-  :is(button, .button):not(.list-button, .note, .stage-header, .check-button) {
-    border-radius: 22px;
-  }
-  .segments {
-    border-radius: 24px;
-  }
-  .neighbors .button:is(.button) {
-    border-radius: 16px;
-  }
   .page-header .edit {
     width: var(--control);
     padding: 0;

@@ -105,7 +105,7 @@ export function NotesPage() {
             <input
               type="search"
               aria-label="Buscar nas notas"
-              placeholder="Buscar nas notas"
+              placeholder="Buscar"
               value={filter.search}
               onChange={(event) => change({ search: event.target.value })}
             />

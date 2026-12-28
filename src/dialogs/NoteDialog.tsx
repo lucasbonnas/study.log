@@ -118,7 +118,7 @@ export function NoteDialog({ note, start, onClose }: Props) {
             </button>
             {draft.kind === 'question' && (
               <button onClick={() => change({ resolved: !draft.resolved })}>
-                {draft.resolved ? 'Reabrir' : 'Resolvida'}
+                {draft.resolved ? 'Reabrir' : 'Resolver'}
               </button>
             )}
             <span className="note-actions">

@@ -210,7 +210,7 @@ export function SubjectPage() {
           <input
             type="search"
             aria-label="Filtrar aulas"
-            placeholder="Filtrar aulas"
+            placeholder="Buscar"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />

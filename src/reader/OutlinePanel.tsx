@@ -40,7 +40,7 @@ export function OutlinePanel({ document, page: reading, onGo }: Props) {
             ref={index === current ? currentItem : undefined}
             aria-current={index === current || undefined}
             disabled={page === null}
-            style={{ paddingLeft: level * 16 }}
+            style={{ paddingLeft: 10 + level * 16 }}
             onClick={() => page && onGo(page)}
           >
             {title}
