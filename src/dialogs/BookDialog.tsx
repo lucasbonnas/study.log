@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Dialog } from '../components/Dialog'
+import { Icon } from '../components/Icon'
 import { RecordForm, type Values } from '../components/RecordForm'
 import { checkPdf, FileError, useFiles } from '../data/fileStore'
 import { useStudy } from '../data/StudyContext'
@@ -91,8 +92,10 @@ export function BookDialog({ book, onClose }: { book?: Book; onClose: () => void
     <Dialog title={book ? 'Editar livro' : 'Adicionar'} onClose={() => !status && onClose()}>
       <RecordForm onSubmit={save} onDelete={book && (() => void deleteBook())}>
         {!book?.fileId && (
-          <label>
-            PDF, até 100 MB
+          <label className="file">
+            <Icon name="upload" />
+            {file?.name ?? 'PDF: escolha ou arraste o arquivo'}
+            <small>{file ? 'Toque para trocar' : 'Até 100 MB'}</small>
             <input
               type="file"
               accept="application/pdf,.pdf"

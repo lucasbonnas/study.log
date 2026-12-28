@@ -4,7 +4,12 @@ import { NoteDialog } from '../dialogs/NoteDialog'
 import { NOTE_LABEL, noteOrigin, noteTitle } from '../domain/notes'
 import type { Note } from '../domain/types'
 
-export function NoteList({ notes }: { notes: Note[] }) {
+interface Props {
+  notes: Note[]
+  showOrigin?: boolean
+}
+
+export function NoteList({ notes, showOrigin = true }: Props) {
   const { data } = useStudy()
   const [noteId, setNoteId] = useState<string | null>(null)
   const opened = data.notes.find(({ id }) => id === noteId)
@@ -17,7 +22,8 @@ export function NoteList({ notes }: { notes: Note[] }) {
             <button className="list-button" onClick={() => setNoteId(note.id)}>
               {noteTitle(note)}
               <small>
-                {NOTE_LABEL[note.kind]}, {noteOrigin(data, note)}
+                {NOTE_LABEL[note.kind]}
+                {showOrigin && `, ${noteOrigin(data, note)}`}
               </small>
             </button>
           </li>

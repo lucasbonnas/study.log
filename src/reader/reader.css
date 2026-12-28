@@ -7,10 +7,8 @@
   background: var(--bg);
 }
 .reader-bar {
-  flex: none;
-}
-.reader-bar {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
@@ -25,10 +23,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.reader-bar .button {
-  width: 44px;
-  padding: 0;
-}
 .reader-tools {
   display: flex;
   align-items: center;
@@ -41,11 +35,17 @@
   text-align: center;
 }
 .reader-tools button {
-  width: 44px;
+  width: var(--control);
   flex: none;
   padding: 0;
+  border-color: transparent;
+  background: none;
 }
-.reader-tools [aria-pressed='true'] {
+.reader-tools button:hover {
+  background: var(--soft);
+}
+.reader-tools [aria-pressed='true'],
+.reader-tools [aria-pressed='true']:hover {
   background: var(--ink);
   color: var(--bg);
 }

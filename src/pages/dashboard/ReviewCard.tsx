@@ -3,7 +3,14 @@ import { NoteList } from '../../components/NoteList'
 import { useStudy } from '../../data/StudyContext'
 import { ReviewDialog } from '../../dialogs/ReviewDialog'
 import { formatDay, type Day } from '../../domain/dates'
+import { plural } from '../../domain/labels'
 import { dueNotes, openQuestions } from '../../domain/notes'
+
+function reviewMessage(due: number, next: Day | undefined): string {
+  if (due) return `${plural(due, 'nota', 'notas')} para hoje`
+  if (next) return `Em dia. A próxima é em ${formatDay(next)}.`
+  return 'Escreva um resumo e ele volta aqui amanhã.'
+}
 
 export function ReviewCard({ today }: { today: Day }) {
   const { data } = useStudy()
@@ -13,29 +20,23 @@ export function ReviewCard({ today }: { today: Day }) {
   const questions = openQuestions(data.notes)
 
   return (
-    <section className="card panel">
-      <h2>Revisão</h2>
-      {due > 0 ? (
-        <div className="row">
-          <p className="muted">
-            {due === 1 ? '1 nota para revisar hoje' : `${due} notas para revisar hoje`}
-          </p>
+    <section className="card panel review">
+      <header className="row">
+        <div>
+          <h2>Revisão</h2>
+          <p className="muted">{reviewMessage(due, next)}</p>
+        </div>
+        {due > 0 && (
           <button className="primary" onClick={() => setReviewing(true)}>
             Revisar
           </button>
-        </div>
-      ) : (
-        <p className="muted">
-          {next
-            ? `Em dia. A próxima é em ${formatDay(next)}.`
-            : 'Escreva um resumo e ele volta aqui amanhã para revisar.'}
-        </p>
-      )}
+        )}
+      </header>
       {questions.length > 0 && (
-        <>
-          <h3>{questions.length === 1 ? 'Dúvida em aberto' : 'Dúvidas em aberto'}</h3>
-          <NoteList notes={questions.slice(0, 3)} />
-        </>
+        <div className="questions">
+          <h3>{plural(questions.length, 'dúvida em aberto', 'dúvidas em aberto')}</h3>
+          <NoteList notes={questions.slice(0, 1)} />
+        </div>
       )}
       {reviewing && <ReviewDialog onClose={() => setReviewing(false)} />}
     </section>

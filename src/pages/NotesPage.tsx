@@ -1,12 +1,18 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { EmptyState } from '../components/EmptyState'
+import { Icon } from '../components/Icon'
 import { themed } from '../components/theme'
+import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { NoteDialog } from '../dialogs/NoteDialog'
 import { toDay } from '../domain/dates'
 import {
+  bookSummary,
   changeKind,
   dueNotes,
   filterNotes,
+  groupBySubject,
   NOTE_LABEL,
   noteOrigin,
   noteTitle,
@@ -21,25 +27,33 @@ import type { Note, NoteKind } from '../domain/types'
 function NoteCard({ note, due, onOpen }: { note: Note; due: boolean; onOpen: () => void }) {
   const { data } = useStudy()
   const text = plainText(note.body || (note.quote ?? ''))
-  const tags = [
-    NOTE_LABEL[note.kind],
-    note.pinned && 'Fixada',
-    note.kind === 'question' && (note.resolved ? 'Resolvida' : 'Em aberto'),
-    due && 'Revisar hoje',
-  ].filter(Boolean)
+  const badge = due
+    ? 'Revisar hoje'
+    : note.kind === 'question' && (note.resolved ? 'Resolvida' : 'Em aberto')
 
   return (
     <button className="card note" style={themed(subjectOfNote(data, note)?.color)} onClick={onOpen}>
-      <small className="tags">{tags.join(' · ')}</small>
+      <span className="tags">
+        {NOTE_LABEL[note.kind]}
+        {badge && <em>{badge}</em>}
+        {note.pinned && (
+          <>
+            <Icon name="pin" />
+            <span className="sr-only">Fixada</span>
+          </>
+        )}
+      </span>
       {(note.title || !text) && <strong>{noteTitle(note)}</strong>}
-      {text && <span>{text}</span>}
+      {text && <span className="note-text">{text}</span>}
       <small>{noteOrigin(data, note)}</small>
     </button>
   )
 }
 
 export function NotesPage() {
+  usePageTitle('Notas')
   const { data } = useStudy()
+  const navigate = useNavigate()
   const [filter, setFilter] = useState<NoteFilter>({ search: '', kind: '', subjectId: '' })
   const [opened, setOpened] = useState<string | 'new' | null>(null)
   const [copied, setCopied] = useState('')
@@ -51,6 +65,13 @@ export function NotesPage() {
   const change = (changes: Partial<NoteFilter>) => {
     setCopied('')
     setFilter({ ...filter, ...changes })
+  }
+
+  /** O resumo de um livro é longo demais para uma janela, então abre na página dele. */
+  function open({ id, bookId }: Note) {
+    if (bookId && bookSummary(data.notes, bookId)?.id === id)
+      void navigate(`/biblioteca/${bookId}/resumo`)
+    else setOpened(id)
   }
 
   async function copy() {
@@ -74,6 +95,7 @@ export function NotesPage() {
       <header className="page-header">
         <h1>Notas</h1>
         <button className="primary" onClick={() => setOpened('new')}>
+          <Icon name="plus" />
           Nova nota
         </button>
       </header>
@@ -113,6 +135,7 @@ export function NotesPage() {
               ))}
             </div>
             <button className="quiet" disabled={!notes.length} onClick={() => void copy()}>
+              <Icon name="copy" />
               Copiar em Markdown
             </button>
           </div>
@@ -121,23 +144,32 @@ export function NotesPage() {
           </p>
         </>
       )}
-      <div className="notes">
-        {notes.map((note) => (
-          <NoteCard
-            key={note.id}
-            note={note}
-            due={due.has(note.id)}
-            onOpen={() => setOpened(note.id)}
-          />
+      {groupBySubject(data, notes).map(({ subject, notes }) => (
+        <section key={subject?.id ?? ''} className="note-group" style={themed(subject?.color)}>
+          <h2>
+            {subject?.title ?? 'Sem tema'}
+            <small>{notes.length === 1 ? '1 nota' : `${notes.length} notas`}</small>
+          </h2>
+          <div className="notes">
+            {notes.map((note) => (
+              <NoteCard
+                key={note.id}
+                note={note}
+                due={due.has(note.id)}
+                onOpen={() => open(note)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+      {!notes.length &&
+        (data.notes.length ? (
+          <p className="muted">Nenhuma nota com esse filtro.</p>
+        ) : (
+          <EmptyState icon="notes" title="Nenhuma nota ainda">
+            Escreva resumos, notas e dúvidas. Os resumos voltam para revisão no painel.
+          </EmptyState>
         ))}
-      </div>
-      {!notes.length && (
-        <p className="muted">
-          {data.notes.length
-            ? 'Nenhuma nota com esse filtro.'
-            : 'Escreva resumos, notas e dúvidas. Os resumos voltam para revisão no painel.'}
-        </p>
-      )}
       {opened === 'new' && <NoteDialog start={start} onClose={() => setOpened(null)} />}
       {openedNote && <NoteDialog note={openedNote} onClose={() => setOpened(null)} />}
     </>

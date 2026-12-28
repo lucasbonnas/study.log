@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Splash } from '../components/Splash'
 import type { StudyRepository } from './repository'
 import { StudyContext } from './StudyContext'
 import { createStudyStore } from './studyStore'
+
+/** Enquanto há uma janela aberta ou um texto começado, os dados não são trocados por baixo. */
+const EDITING =
+  'dialog[open], .note-fields input:not(:placeholder-shown), .note-fields textarea:not(:placeholder-shown)'
 
 interface Props {
   repository: StudyRepository
@@ -15,6 +20,15 @@ export function StudyProvider({ repository, children }: Props) {
 
   useEffect(() => {
     void store.reload()
+  }, [store])
+
+  useEffect(() => {
+    const refresh = () => {
+      const writing = document.querySelector(EDITING)
+      if (document.visibilityState === 'visible' && !writing) void store.refresh()
+    }
+    document.addEventListener('visibilitychange', refresh)
+    return () => document.removeEventListener('visibilitychange', refresh)
   }, [store])
 
   return (
@@ -32,7 +46,7 @@ export function StudyProvider({ repository, children }: Props) {
       {study ? (
         <StudyContext value={study}>{children}</StudyContext>
       ) : (
-        !error && <p role="status">Carregando seus estudos…</p>
+        !error && <Splash text="Carregando seus estudos…" />
       )}
     </>
   )

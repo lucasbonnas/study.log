@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { BookCover } from '../components/BookCover'
+import { EmptyState } from '../components/EmptyState'
+import { Icon } from '../components/Icon'
 import { ProgressBar } from '../components/ProgressBar'
 import { themed } from '../components/theme'
+import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { BookDialog } from '../dialogs/BookDialog'
 import { bookPercent, pageLabel, sortedBooks } from '../domain/books'
@@ -14,11 +18,19 @@ function BookCard({ book, onEdit }: { book: Book; onEdit: () => void }) {
 
   return (
     <article className="card book" style={themed(subject?.color)}>
-      <div className="book-cover" aria-hidden="true">
-        {book.title.slice(0, 1).toUpperCase()}
-      </div>
+      <BookCover book={book} />
       <div className="book-info">
-        <h2>{book.title}</h2>
+        <header>
+          <h2>{book.title}</h2>
+          <button
+            className="icon-button"
+            aria-label={`Editar ${book.title}`}
+            title="Editar"
+            onClick={onEdit}
+          >
+            <Icon name="edit" />
+          </button>
+        </header>
         <p className="muted">
           {[book.author, subject?.title].filter(Boolean).join(', ') || 'Sem tema'}
         </p>
@@ -39,9 +51,9 @@ function BookCard({ book, onEdit }: { book: Book; onEdit: () => void }) {
               </a>
             )
           )}
-          <button className="quiet" aria-label={`Editar ${book.title}`} onClick={onEdit}>
-            Editar
-          </button>
+          <Link className="button" to={`${book.id}/resumo`} aria-label={`Resumo de ${book.title}`}>
+            Resumo
+          </Link>
         </div>
       </div>
     </article>
@@ -49,6 +61,7 @@ function BookCard({ book, onEdit }: { book: Book; onEdit: () => void }) {
 }
 
 export function LibraryPage() {
+  usePageTitle('Biblioteca')
   const { data } = useStudy()
   const [dialog, setDialog] = useState<string | 'new' | null>(null)
   const editing = data.books.find(({ id }) => id === dialog)
@@ -58,13 +71,14 @@ export function LibraryPage() {
       <header className="page-header">
         <h1>Biblioteca</h1>
         <button className="primary" onClick={() => setDialog('new')}>
+          <Icon name="plus" />
           Adicionar
         </button>
       </header>
       {!data.books.length && (
-        <p className="muted">
+        <EmptyState icon="library" title="Sua estante está vazia">
           Adicione um PDF para ler, destacar e anotar aqui. Livros de papel e links também cabem.
-        </p>
+        </EmptyState>
       )}
       <div className="books">
         {sortedBooks(data.books).map((book) => (

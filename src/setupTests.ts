@@ -13,3 +13,6 @@ if (typeof HTMLDialogElement !== 'undefined') {
     this.open = false
   }
 }
+
+// Nem rola a página.
+if (typeof window !== 'undefined') window.scrollTo = () => {}

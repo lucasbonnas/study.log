@@ -1,5 +1,6 @@
 {
   "name": "studylog",
+  "description": "Aplicação web para organizar estudos em trilhas, com notas, revisão espaçada e leitor de PDF.",
   "private": true,
   "version": "0.1.0",
   "license": "MIT",

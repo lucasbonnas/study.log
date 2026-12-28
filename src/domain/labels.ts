@@ -14,6 +14,9 @@ export const STATUS_LABEL: Record<LessonStatus, string> = {
   done: 'Concluída',
 }
 
+export const plural = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`
+
 export const openLabel = ({ kind }: Lesson) =>
   kind === 'video' ? 'Assistir' : kind === 'project' ? 'Abrir' : 'Ler'
 

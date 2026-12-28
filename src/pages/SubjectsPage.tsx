@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Icon } from '../components/Icon'
 import { themed } from '../components/theme'
 import { templates, type Template } from '../content/templates'
+import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { SubjectDialog } from '../dialogs/SubjectDialog'
 import {
@@ -40,7 +41,7 @@ function SubjectCard({ subject }: { subject: Subject }) {
           {stages.length} {stages.length === 1 ? 'etapa' : 'etapas'}, {progress.done} de{' '}
           {progress.total} essenciais
         </p>
-        <p>
+        <p className="subject-next">
           {next
             ? `A seguir: ${next.title}`
             : progress.total
@@ -53,6 +54,7 @@ function SubjectCard({ subject }: { subject: Subject }) {
 }
 
 export function SubjectsPage() {
+  usePageTitle('Trilhas')
   const { data, importSubject } = useStudy()
   const [creating, setCreating] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -68,6 +70,10 @@ export function SubjectsPage() {
     <>
       <header className="page-header">
         <h1>Trilhas</h1>
+        <button className="primary" onClick={() => setCreating(true)}>
+          <Icon name="plus" />
+          Novo tema
+        </button>
       </header>
       <div className="subjects">
         {sortedSubjects(data).map((subject) => (
@@ -84,10 +90,6 @@ export function SubjectsPage() {
             </button>
           </section>
         ))}
-        <button className="new-subject" onClick={() => setCreating(true)}>
-          <Icon name="plus" />
-          Novo tema
-        </button>
       </div>
       {creating && <SubjectDialog onClose={() => setCreating(false)} />}
     </>

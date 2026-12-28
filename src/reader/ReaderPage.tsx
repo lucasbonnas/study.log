@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { Icon } from '../components/Icon'
+import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { useTimer } from '../data/useTimer'
 import { NoteDialog } from '../dialogs/NoteDialog'
@@ -69,6 +70,7 @@ function PageInput({ page, onGo }: { page: number; onGo: (page: number) => void 
 function Reader({ book, fileId, startPage }: { book: Book; fileId: string; startPage: number }) {
   const { data, insert } = useStudy()
   const timer = useTimer()
+  usePageTitle(book.title)
   const { opened, error } = usePdf(fileId)
   const [page, setPage] = useState(startPage)
   const [target, setTarget] = useState<{ page: number } | null>(null)
@@ -140,20 +142,33 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
   return (
     <div className="reader">
       <header className="reader-bar">
-        <Link className="button quiet" to="/biblioteca" aria-label="Voltar para a Biblioteca">
+        <Link className="icon-button" to="/biblioteca" aria-label="Voltar para a Biblioteca">
           <Icon name="back" />
         </Link>
         <h1>{book.title}</h1>
         {!timer.startedAt && (
-          <button onClick={() => void timer.start({ bookId: book.id })}>Cronometrar</button>
+          <button onClick={() => void timer.start({ bookId: book.id })}>
+            <Icon name="timer" />
+            Cronometrar
+          </button>
         )}
         <div className="reader-tools">
           <PageInput page={page} onGo={go} />
           <span className="muted">de {total ?? '…'}</span>
-          <button aria-label="Diminuir" disabled={zoom === ZOOMS[0]} onClick={() => step(-1)}>
+          <button
+            aria-label="Diminuir"
+            title="Diminuir"
+            disabled={zoom === ZOOMS[0]}
+            onClick={() => step(-1)}
+          >
             <Icon name="minus" />
           </button>
-          <button aria-label="Aumentar" disabled={zoom === ZOOMS.at(-1)} onClick={() => step(1)}>
+          <button
+            aria-label="Aumentar"
+            title="Aumentar"
+            disabled={zoom === ZOOMS.at(-1)}
+            onClick={() => step(1)}
+          >
             <Icon name="plus" />
           </button>
           {(Object.keys(PANELS) as Panel[]).map((name) => (
@@ -191,8 +206,13 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
           <aside className="reader-panel" aria-label={PANELS[panel]}>
             <header className="row">
               <h2>{PANELS[panel]}</h2>
-              <button className="quiet" onClick={() => setPanel(null)}>
-                Fechar
+              <button
+                className="icon-button"
+                aria-label="Fechar"
+                title="Fechar"
+                onClick={() => setPanel(null)}
+              >
+                <Icon name="close" />
               </button>
             </header>
             {panel === 'outline' && <OutlinePanel document={opened.document} onGo={go} />}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useStudy } from '../data/StudyContext'
 import { useTimer } from '../data/useTimer'
 import { SessionDialog } from '../dialogs/SessionDialog'
 
@@ -9,6 +10,7 @@ const clock = (seconds: number) => {
 }
 
 export function TimerButton() {
+  const { data } = useStudy()
   const timer = useTimer()
   const [now, setNow] = useState(() => Date.now())
   const [stopping, setStopping] = useState(false)
@@ -20,12 +22,18 @@ export function TimerButton() {
   }, [timer.startedAt])
 
   if (!timer.startedAt) return null
+  const studying =
+    data.lessons.find(({ id }) => id === timer.lessonId)?.title ??
+    data.books.find(({ id }) => id === timer.bookId)?.title
   const seconds = Math.max(0, Math.floor((now - Date.parse(timer.startedAt)) / 1000))
 
   return (
     <>
       <button className="timer" onClick={() => setStopping(true)}>
-        Parar {clock(seconds)}
+        <span>
+          Parar <strong>{clock(seconds)}</strong>
+        </span>
+        {studying && <small>{studying}</small>}
       </button>
       {stopping && (
         <SessionDialog

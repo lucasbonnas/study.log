@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Logo } from '../components/Logo'
 import { RecordForm, type Values } from '../components/RecordForm'
 
 export interface AuthActions {
@@ -75,6 +76,7 @@ export function LoginPage({ auth }: { auth: AuthActions }) {
 
   return (
     <main className="login">
+      <Logo />
       <h1>Studylog</h1>
       {step === 'sign-in' && (
         <>

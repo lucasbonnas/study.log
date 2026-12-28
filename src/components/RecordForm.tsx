@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { ConfirmButton } from './ConfirmButton'
 
 export type Values = Record<string, string>
 
@@ -8,12 +9,19 @@ interface Props {
   /** Devolve uma mensagem quando algo precisa ser corrigido. */
   onSubmit: (values: Values) => Promise<string | void> | string | void
   onDelete?: () => void
+  /** Outro botão ao lado do principal. */
+  extraAction?: ReactNode
 }
 
-export function RecordForm({ children, submitLabel = 'Salvar', onSubmit, onDelete }: Props) {
+export function RecordForm({
+  children,
+  submitLabel = 'Salvar',
+  onSubmit,
+  onDelete,
+  extraAction,
+}: Props) {
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [confirming, setConfirming] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -31,19 +39,12 @@ export function RecordForm({ children, submitLabel = 'Salvar', onSubmit, onDelet
     <form className="form" onSubmit={submit}>
       {children}
       {problem && <p role="alert">{problem}</p>}
-      <div className="row">
+      <div className="row form-actions">
         <button className="primary" disabled={busy}>
           {submitLabel}
         </button>
-        {onDelete && (
-          <button
-            type="button"
-            className="danger"
-            onClick={() => (confirming ? onDelete() : setConfirming(true))}
-          >
-            {confirming ? 'Confirmar exclusão' : 'Excluir'}
-          </button>
-        )}
+        {extraAction}
+        {onDelete && <ConfirmButton onConfirm={onDelete} />}
       </div>
     </form>
   )

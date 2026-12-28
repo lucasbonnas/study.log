@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { Icon } from './Icon'
 
 interface Props {
   title: string
@@ -29,8 +30,14 @@ export function Dialog({ title, onClose, children }: Props) {
       <div className="dialog-body">
         <header className="row">
           <h2 id={titleId}>{title}</h2>
-          <button type="button" onClick={onClose}>
-            Fechar
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Fechar"
+            title="Fechar"
+            onClick={onClose}
+          >
+            <Icon name="close" />
           </button>
         </header>
         {children}
