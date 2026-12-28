@@ -3,7 +3,7 @@
 [![CI](https://github.com/lucasbonnas/study.log/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasbonnas/study.log/actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-Meu aplicativo pessoal de estudos. Reúne em um só lugar as trilhas, as aulas, os livros, as anotações e o progresso de tudo o que estou estudando, começando por AI Engineering.
+Meu aplicativo pessoal de estudos. Reúne em um só lugar as trilhas, as aulas, os livros, as anotações e o progresso de tudo o que estou estudando.
 
 ![Painel do study.log com a aula atual, a meta da semana, as revisões do dia, a leitura e a atividade](docs/painel.png)
 
