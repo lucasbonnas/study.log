@@ -144,6 +144,9 @@ main {
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
+.stage li a {
+  flex: none;
+}
 .stage small {
   display: block;
 }
