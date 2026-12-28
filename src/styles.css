@@ -7,16 +7,18 @@
 
 :root {
   color-scheme: dark;
-  --bg: #101112;
-  --card: #1a1b1d;
-  --soft: #25272a;
-  --line: #2e3033;
-  --ink: #eeeeec;
-  --muted: #a0a2a6;
+  /* Do fundo para a frente, cada superfície é um degrau mais clara. */
+  --side: #0e1012;
+  --bg: #141618;
+  --card: #1f2224;
+  --soft: #2b2e30;
+  --line: #383b3d;
+  --ink: #eceeef;
+  --muted: #a3a7ab;
   --danger: #ff9f92;
   /* Altura dos controles: confortável para o dedo, mais discreta com mouse. */
   --control: 44px;
-  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101112' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141618' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --sidebar: 236px;
 }
 @media (min-width: 900px) and (pointer: fine) {
@@ -68,7 +70,7 @@ h3 {
   overflow-wrap: anywhere;
 }
 h1 {
-  font-size: clamp(24px, 2.4vw, 28px);
+  font-size: clamp(26px, 2.4vw, 32px);
 }
 h2 {
   font-size: 18px;
@@ -150,8 +152,8 @@ button,
 }
 button:hover,
 .button:hover {
-  border-color: #46494e;
-  background: #2c2f32;
+  border-color: #4c5155;
+  background: #33373b;
 }
 button:disabled {
   opacity: 0.45;
@@ -165,7 +167,7 @@ textarea {
   transition: border-color 0.12s;
 }
 :is(input, select, textarea):hover {
-  border-color: #46494e;
+  border-color: #4c5155;
 }
 :is(input, select, textarea):focus-visible {
   border-color: var(--accent);
@@ -173,7 +175,7 @@ textarea {
   outline-offset: 0;
 }
 ::placeholder {
-  color: #85888d;
+  color: #85898d;
   opacity: 1;
 }
 select {
@@ -310,9 +312,37 @@ label > :is(input, select, textarea) {
 .card {
   border-radius: 16px;
   background: var(--card);
+  box-shadow: inset 0 0 0 1px #ffffff0a;
+}
+/* Superfície na cor do tema, para o que vem a seguir nos estudos. */
+.tinted {
+  background:
+    radial-gradient(
+      120% 150% at 100% 0,
+      oklch(from var(--subject, #0b6467) calc(l + 0.04) calc(c * 1.08) h),
+      transparent 58%
+    ),
+    linear-gradient(#0000 40%, #0003), var(--subject, #0b6467);
+  color: #fff;
+}
+.tinted :is(p, small) {
+  color: #ffffffeb;
+}
+.tinted .progress {
+  background: #ffffff3d;
+}
+.tinted .progress span {
+  background: #fff;
+}
+.tinted .button {
+  flex: none;
+  border-color: transparent;
+}
+.tinted .light {
+  background: #fff;
+  color: #191a1b;
 }
 .panel {
-  box-shadow: inset 0 0 0 1px #ffffff0a;
   padding: 18px 20px 20px;
 }
 .panel > header.row {
@@ -655,10 +685,6 @@ main {
   display: flex;
   flex-direction: column;
   padding: 18px 20px;
-  background:
-    radial-gradient(120% 150% at 100% 0, #ffffff2e, transparent 58%),
-    linear-gradient(#0000 40%, #0003), var(--subject, #0b6467);
-  color: #fff;
 }
 .current :is(h2, .why) {
   display: -webkit-box;
@@ -674,20 +700,8 @@ main {
   line-height: 1.1;
   text-wrap: balance;
 }
-.current p,
-.current small {
-  color: #ffffffd9;
-}
 .current .row.start {
   margin-top: 14px;
-}
-.current .button {
-  flex: none;
-  border-color: transparent;
-}
-.current .light {
-  background: #fff;
-  color: #191a1b;
 }
 .dots {
   display: flex;
@@ -789,6 +803,12 @@ main {
 }
 .heatmap .level-4 {
   background: var(--accent);
+}
+.reading .book-cover {
+  width: 100%;
+}
+.reading .book-cover strong {
+  font-size: 12px;
 }
 @media (max-width: 899px) {
   .shell main:has(.dashboard-page) {
@@ -1002,7 +1022,7 @@ main {
 /* Trilhas */
 .subjects {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
   gap: 16px;
 }
 .subject {
@@ -1017,20 +1037,16 @@ main {
   flex: 1;
   flex-direction: column;
   gap: 6px;
-  padding: 20px;
-  background: var(--subject);
-  color: #fff;
+  min-height: 210px;
+  padding: 24px 26px;
 }
 .subject-cover h2 {
-  font-size: 24px;
-}
-.subject-cover p {
-  color: #ffffffd9;
+  font-size: 28px;
 }
 .subject-cover strong {
   margin-top: auto;
   padding-top: 22px;
-  font-size: 34px;
+  font-size: 44px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1047,7 +1063,7 @@ main {
 .subject-info {
   display: grid;
   gap: 8px;
-  padding: 16px 20px 18px;
+  padding: 18px 26px 22px;
 }
 .steps {
   display: flex;
@@ -1073,9 +1089,14 @@ main {
 }
 .subject-progress {
   display: grid;
-  gap: 9px;
-  margin-bottom: 14px;
-  padding: 16px 20px 18px;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 24px 26px;
+}
+.subject-progress h2 {
+  margin-bottom: 4px;
+  font-size: clamp(20px, 2.2vw, 26px);
+  text-wrap: balance;
 }
 .filters {
   display: grid;
@@ -1181,7 +1202,7 @@ main {
 .check-button::before {
   width: 20px;
   height: 20px;
-  border: 1.5px solid #6d7075;
+  border: 1.5px solid #6c7175;
   border-radius: 50%;
   content: '';
 }
@@ -1265,6 +1286,18 @@ main {
 }
 .neighbors .primary small {
   color: inherit;
+}
+.study-main .about .row {
+  margin-top: 12px;
+}
+.lesson-book {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 22px;
+}
+.lesson-book .book-cover {
+  width: clamp(92px, 12vw, 150px);
 }
 .lesson-notes {
   display: grid;
@@ -1380,7 +1413,7 @@ blockquote {
   margin-left: auto;
 }
 .note-tools {
-  margin-bottom: 8px;
+  margin-bottom: 20px;
 }
 .chips {
   display: flex;
@@ -1448,6 +1481,19 @@ blockquote {
   padding-left: 22px;
   list-style: revert;
 }
+.markdown .contains-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+.markdown [type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  margin: 0 10px 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+  vertical-align: -3px;
+}
 .markdown a {
   color: var(--accent);
 }
@@ -1483,13 +1529,13 @@ blockquote {
 /* Biblioteca */
 .books {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  gap: 16px;
 }
 .book {
   display: flex;
-  gap: 18px;
-  padding: 16px;
+  gap: 22px;
+  padding: 20px;
 }
 .book-cover {
   display: flex;
@@ -1497,7 +1543,7 @@ blockquote {
   align-self: start;
   flex-direction: column;
   justify-content: space-between;
-  width: 98px;
+  width: 126px;
   aspect-ratio: 5 / 7;
   padding: 12px 8px 9px 14px;
   overflow: hidden;
@@ -1505,15 +1551,33 @@ blockquote {
   background:
     linear-gradient(90deg, #0003 5px, #ffffff24 5px 6px, transparent 6px), var(--subject, #3c4048);
   color: #fff;
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.3;
+  box-shadow: 0 6px 18px #0006;
+}
+@media (max-width: 480px) {
+  .book {
+    gap: 16px;
+    padding: 16px;
+  }
+  .book .book-cover {
+    width: 100px;
+  }
+  .book .book-cover strong {
+    font-size: 12px;
+  }
+}
+img.book-cover {
+  padding: 0;
+  background: none;
+  object-fit: cover;
 }
 .book-cover strong {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -1522,9 +1586,6 @@ blockquote {
   opacity: 0.8;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.reading .book-cover {
-  width: 100%;
 }
 .book-info {
   display: flex;
@@ -1545,7 +1606,7 @@ blockquote {
   margin: -8px -8px -8px 0;
 }
 .book-info h2 {
-  font-size: 17px;
+  font-size: 19px;
 }
 
 /* Resumo do livro */
@@ -1632,7 +1693,8 @@ blockquote {
     flex-direction: column;
     width: var(--sidebar);
     padding: 22px 12px 12px;
-    border-right: 1px solid #222426;
+    background: var(--side);
+    border-right: 1px solid var(--card);
   }
   .brand {
     display: flex;
@@ -1722,7 +1784,7 @@ blockquote {
     gap: 10px;
     margin-top: auto;
     padding: 10px 0 0 10px;
-    border-top: 1px solid #222426;
+    border-top: 1px solid var(--line);
   }
   .avatar {
     display: grid;

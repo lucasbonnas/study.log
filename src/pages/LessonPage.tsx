@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
 import { StatusPicker } from '../components/StatusPicker'
+import { BookCover } from '../components/BookCover'
 import { themed } from '../components/theme'
 import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { useTimer } from '../data/useTimer'
 import { LessonFormDialog } from '../dialogs/LessonFormDialog'
+import { bookOfLesson } from '../domain/books'
 import { lessonDetails, openLabel } from '../domain/labels'
 import { lessonsOfSubject, subjectOfLesson } from '../domain/trails'
 import type { Lesson } from '../domain/types'
@@ -27,6 +29,7 @@ function Study({ lesson }: { lesson: Lesson }) {
   const previous = lessons[index - 1]
   const next = lessons[index + 1]
   const video = videoPlayer(lesson.url)
+  const book = bookOfLesson(data.books, lesson)
   const trail = { to: `/trilhas/${subject?.id}`, state: { open: [lesson.stageId] } }
 
   return (
@@ -57,35 +60,42 @@ function Study({ lesson }: { lesson: Lesson }) {
               allowFullScreen
             />
           )}
-          {(lesson.why || lesson.topics) && (
+          <div className={book && 'card lesson-book'}>
+            {book && <BookCover book={book} />}
             <div className="about">
               {lesson.why && <p>{lesson.why}</p>}
               {lesson.topics && <p className="muted">Assuntos: {lesson.topics}</p>}
+              <div className="row start">
+                {book?.fileId && (
+                  <Link className="button primary" to={`/biblioteca/${book.id}`}>
+                    <Icon name="library" />
+                    Abrir livro
+                  </Link>
+                )}
+                {lesson.url && (
+                  <a
+                    className={video || book?.fileId ? 'button' : 'button primary'}
+                    href={lesson.url}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <Icon name="external" />
+                    {video ? 'Abrir no YouTube' : book?.fileId ? 'Abrir link' : openLabel(lesson)}
+                  </a>
+                )}
+                {lesson.slidesUrl && (
+                  <a className="button" href={lesson.slidesUrl} target="_blank" rel="noopener">
+                    Slides
+                  </a>
+                )}
+                {!timer.startedAt && (
+                  <button onClick={() => void timer.start({ lessonId: lesson.id })}>
+                    <Icon name="timer" />
+                    Cronometrar
+                  </button>
+                )}
+              </div>
             </div>
-          )}
-          <div className="row start">
-            {lesson.url && (
-              <a
-                className={video ? 'button' : 'button primary'}
-                href={lesson.url}
-                target="_blank"
-                rel="noopener"
-              >
-                <Icon name="external" />
-                {video ? 'Abrir no YouTube' : openLabel(lesson)}
-              </a>
-            )}
-            {lesson.slidesUrl && (
-              <a className="button" href={lesson.slidesUrl} target="_blank" rel="noopener">
-                Slides
-              </a>
-            )}
-            {!timer.startedAt && (
-              <button onClick={() => void timer.start({ lessonId: lesson.id })}>
-                <Icon name="timer" />
-                Cronometrar
-              </button>
-            )}
           </div>
           <StatusPicker lesson={lesson} />
         </div>

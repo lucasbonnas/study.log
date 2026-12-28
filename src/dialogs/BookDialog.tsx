@@ -61,6 +61,7 @@ export function BookDialog({ book, onClose }: { book?: Book; onClose: () => void
           ...fields,
           id,
           fileId,
+          cover: null,
           lastOpenedAt: null,
           createdAt: new Date().toISOString(),
         })

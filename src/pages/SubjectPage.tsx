@@ -179,24 +179,24 @@ export function SubjectPage() {
         </div>
         <button onClick={() => setOpened({ dialog: 'subject' })}>Editar tema</button>
       </header>
-      <div className="card subject-progress">
+      <div className="card tinted subject-progress">
         <div className="row">
-          <p>
-            {progress.done} de {progress.total} essenciais concluídas
-            {remaining > 0 && (
-              <small>
-                Faltam {formatMinutes(remaining)}, cerca de {plural(weeks, 'semana', 'semanas')} na
-                sua meta
-              </small>
-            )}
-          </p>
+          <div>
+            <h2>{next?.title ?? (progress.total ? 'Essencial concluído' : 'Sem aulas ainda')}</h2>
+            {next && <p>{lessonDetails(next)}</p>}
+          </div>
           {next && (
-            <Link className="button primary" to={`/trilhas/aula/${next.id}`}>
+            <Link className="button light" to={`/trilhas/aula/${next.id}`}>
               Continuar
             </Link>
           )}
         </div>
         <ProgressBar percent={progress.percent} label={`Progresso em ${subject.title}`} />
+        <small>
+          {progress.done} de {progress.total} essenciais concluídas
+          {remaining > 0 &&
+            `. Faltam ${formatMinutes(remaining)}, cerca de ${plural(weeks, 'semana', 'semanas')} na sua meta.`}
+        </small>
       </div>
       {stages.length > 0 && (
         <div className="filters">

@@ -12,7 +12,7 @@ export function CurrentLessonCard({ lesson, subject }: { lesson: Lesson; subject
   const progress = progressOf(lessons)
 
   return (
-    <section className="card current">
+    <section className="card tinted current">
       <header className="row">
         <p>{subject.title}</p>
         <p>

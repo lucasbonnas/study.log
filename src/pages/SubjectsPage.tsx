@@ -24,7 +24,7 @@ function SubjectCard({ subject }: { subject: Subject }) {
 
   return (
     <Link to={subject.id} className="card subject" style={themed(subject.color)}>
-      <div className="subject-cover">
+      <div className="tinted subject-cover">
         <h2>{subject.title}</h2>
         <p>{subject.goal}</p>
         <strong>{progress.percent}%</strong>

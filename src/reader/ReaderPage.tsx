@@ -13,6 +13,7 @@ import { OutlinePanel } from './OutlinePanel'
 import { PageScroller } from './PageScroller'
 import { SearchPanel } from './SearchPanel'
 import { readSelection, type SelectedText } from './selection'
+import { renderCover } from './cover'
 import { usePdf } from './usePdf'
 import { useReadingProgress } from './useReadingProgress'
 import './reader.css'
@@ -68,7 +69,7 @@ function PageInput({ page, onGo }: { page: number; onGo: (page: number) => void 
 }
 
 function Reader({ book, fileId, startPage }: { book: Book; fileId: string; startPage: number }) {
-  const { data, insert } = useStudy()
+  const { data, insert, update } = useStudy()
   const timer = useTimer()
   usePageTitle(book.title)
   // A página salva muda durante a leitura; a de abertura, não.
@@ -85,6 +86,15 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
 
   const total = opened?.document.numPages
   useReadingProgress(book, page, total)
+
+  const missingCover = !book.cover
+  useEffect(() => {
+    if (!opened || !missingCover) return
+    // Sem a capa, a leitura segue igual; ela é criada na próxima abertura.
+    renderCover(opened.document)
+      .then((cover) => update('books', book.id, { cover }))
+      .catch(() => {})
+  }, [opened, missingCover, book.id, update])
 
   const notes = data.notes.filter((note) => note.bookId === book.id)
   const openedNote = notes.find(({ id }) => id === openedNoteId)
