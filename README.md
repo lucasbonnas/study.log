@@ -88,3 +88,7 @@ src/
   pages/        Páginas da aplicação
   reader/       Leitor de PDF
 ```
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE).
