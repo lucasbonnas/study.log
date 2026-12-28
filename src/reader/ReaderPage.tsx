@@ -71,8 +71,10 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
   const { data, insert } = useStudy()
   const timer = useTimer()
   usePageTitle(book.title)
-  const { opened, error } = usePdf(fileId)
-  const [page, setPage] = useState(startPage)
+  // A página salva muda durante a leitura; a de abertura, não.
+  const [firstPage] = useState(startPage)
+  const { opened, error } = usePdf(fileId, firstPage)
+  const [page, setPage] = useState(firstPage)
   const [target, setTarget] = useState<{ page: number } | null>(null)
   const [zoom, setZoom] = useState(1)
   const [panel, setPanel] = useState<Panel | null>(null)
@@ -190,7 +192,7 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
           <PageScroller
             opened={opened}
             zoom={zoom}
-            initialPage={clampPage(startPage, opened.document.numPages)}
+            initialPage={clampPage(firstPage, opened.document.numPages)}
             target={target}
             highlights={notes}
             query={panel === 'search' ? query : ''}

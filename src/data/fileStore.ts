@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { NeonClient } from './neon'
+import { remoteFile, type RemoteFile } from './remoteFile'
 
 export const MAX_FILE_SIZE = 100 * 1024 * 1024
 const CACHE = 'studylog-pdfs'
@@ -7,7 +8,8 @@ const CACHE = 'studylog-pdfs'
 export interface FileStore {
   /** Devolve o id do arquivo guardado. */
   upload(file: File, onProgress: (percent: number) => void): Promise<string>
-  download(fileId: string): Promise<ArrayBuffer>
+  /** O PDF inteiro, se já está neste aparelho, ou aos pedaços, enquanto o resto é baixado. */
+  open(fileId: string): Promise<ArrayBuffer | RemoteFile>
   remove(fileId: string): Promise<void>
   /** Apaga as cópias guardadas neste aparelho. */
   clearCache(): Promise<void>
@@ -55,13 +57,44 @@ export function neonFileStore(client: NeonClient): FileStore {
     return response
   }
 
-  async function temporaryUrl(method: 'GET' | 'POST', id: string): Promise<string> {
+  async function temporaryUrl(method: 'GET' | 'POST', id: string) {
     const response = await api(method, id)
     if (!response.ok) throw new Error('Endereço recusado')
-    return ((await response.json()) as { url: string }).url
+    return (await response.json()) as { url: string; size: number }
+  }
+
+  const downloads = new Map<string, { file: RemoteFile; stop: AbortController }>()
+
+  function stopDownload(id: string) {
+    downloads.get(id)?.stop.abort()
+    downloads.delete(id)
+  }
+
+  /** Continua mesmo com o leitor fechado, para o livro abrir na hora da próxima vez. */
+  function startDownload(id: string, size: number, firstUrl: string) {
+    const stop = new AbortController()
+    let ready: string | undefined = firstUrl
+    const file = remoteFile({
+      size,
+      signal: stop.signal,
+      async getUrl() {
+        const url = ready ?? (await temporaryUrl('GET', id)).url
+        ready = undefined
+        return url
+      },
+      async onComplete(bytes) {
+        await keepCopy(id, new Blob([bytes]))
+        // Saiu da conta enquanto o arquivo era guardado.
+        if (stop.signal.aborted) return void (await openCache())?.delete(cacheKey(id))
+        downloads.delete(id)
+      },
+    })
+    downloads.set(id, { file, stop })
+    return file
   }
 
   async function remove(id: string) {
+    stopDownload(id)
     const response = await api('DELETE', id)
     // 404: já foi apagado antes.
     if (!response.ok && response.status !== 404) throw new Error('Exclusão recusada')
@@ -75,30 +108,30 @@ export function neonFileStore(client: NeonClient): FileStore {
       const created = await client.from('files').insert(row)
       if (created.error) throw new Error(created.error.message)
       try {
-        await send(await temporaryUrl('POST', id), file, onProgress)
+        await send((await temporaryUrl('POST', id)).url, file, onProgress)
         const ready = await client.from('files').update({ status: 'ready' }).eq('id', id)
         if (ready.error) throw new Error(ready.error.message)
       } catch (error) {
         await remove(id).catch(() => {})
         throw error
       }
+      await keepCopy(id, file)
       return id
     },
 
-    async download(id) {
-      const cache = await openCache()
-      const saved = await cache?.match(cacheKey(id))
+    async open(id) {
+      const saved = await (await openCache())?.match(cacheKey(id))
       if (saved) return saved.arrayBuffer()
-      const response = await fetch(await temporaryUrl('GET', id))
-      if (!response.ok) throw new Error('Arquivo indisponível')
-      const bytes = await response.arrayBuffer()
-      // Sem espaço no aparelho, o PDF abre do mesmo jeito; só não fica guardado.
-      await cache?.put(cacheKey(id), new Response(bytes.slice(0))).catch(() => {})
-      return bytes
+      if (!downloads.has(id)) {
+        const { url, size } = await temporaryUrl('GET', id)
+        if (!downloads.has(id)) return startDownload(id, size, url)
+      }
+      return downloads.get(id)!.file
     },
 
     remove,
     clearCache: async () => {
+      for (const id of [...downloads.keys()]) stopDownload(id)
       if ('caches' in globalThis) await caches.delete(CACHE)
     },
   }
@@ -112,5 +145,14 @@ async function openCache(): Promise<Cache | undefined> {
   } catch {
     // Navegação privada e conexões sem HTTPS não têm esse recurso.
     return undefined
+  }
+}
+
+/** Sem espaço no aparelho, o PDF abre do mesmo jeito; só não fica guardado. */
+async function keepCopy(id: string, content: Blob) {
+  try {
+    await (await openCache())?.put(cacheKey(id), new Response(content))
+  } catch {
+    // Na próxima vez, baixa de novo.
   }
 }

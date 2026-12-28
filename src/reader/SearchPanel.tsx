@@ -9,6 +9,12 @@ interface Props {
   onGo: (page: number) => void
 }
 
+interface Result {
+  query: string
+  matches: Match[]
+  done: boolean
+}
+
 const summary = (matches: Match[]) => {
   if (!matches.length)
     return 'Nada encontrado. PDFs escaneados como imagem não têm texto para buscar.'
@@ -18,20 +24,24 @@ const summary = (matches: Match[]) => {
 }
 
 export function SearchPanel({ document, query, onQuery, onGo }: Props) {
-  const [result, setResult] = useState<{ query: string; matches: Match[] } | null>(null)
+  const [result, setResult] = useState<Result | null>(null)
   const wanted = query.trim()
 
   useEffect(() => {
     if (wanted.length < 2) return
     let current = true
     const timeout = setTimeout(() => {
-      searchPdf(document, wanted, () => current)
-        .then((matches) => {
-          if (matches && current) setResult({ query: wanted, matches })
-        })
-        .catch(() => {
-          if (current) setResult({ query: wanted, matches: [] })
-        })
+      const show = (matches: Match[], done: boolean) => {
+        if (current) setResult({ query: wanted, matches, done })
+      }
+      searchPdf(
+        document,
+        wanted,
+        () => current,
+        (matches) => show(matches, false),
+      )
+        .then((matches) => matches && show(matches, true))
+        .catch(() => show([], true))
     }, 300)
     return () => {
       current = false
@@ -39,7 +49,7 @@ export function SearchPanel({ document, query, onQuery, onGo }: Props) {
     }
   }, [document, wanted])
 
-  const matches = result?.query === wanted ? result.matches : null
+  const found = result?.query === wanted ? result : null
   return (
     <>
       <input
@@ -52,11 +62,11 @@ export function SearchPanel({ document, query, onQuery, onGo }: Props) {
       />
       {wanted.length > 1 && (
         <p className="muted" role="status">
-          {matches ? summary(matches) : 'Buscando…'}
+          {found?.done ? summary(found.matches) : 'Buscando…'}
         </p>
       )}
       <ul className="list">
-        {matches?.map((match) => (
+        {found?.matches.map((match) => (
           <li key={match.page}>
             <button className="list-button" onClick={() => onGo(match.page)}>
               {match.before}

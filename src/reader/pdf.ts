@@ -1,19 +1,63 @@
 import {
   getDocument,
   GlobalWorkerOptions,
+  PDFDataRangeTransport,
+  PDFWorker,
   type PDFDocumentProxy,
 } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
+import type { RemoteFile } from '../data/remoteFile'
 
 GlobalWorkerOptions.workerSrc = workerUrl
+
+/** Carrega junto com o leitor e serve para todos os livros abertos. */
+const worker = new PDFWorker()
 
 export type PdfDocument = PDFDocumentProxy
 
 const asset = (folder: string) => new URL(`/pdfjs/${folder}/`, window.location.origin).href
 
-export const openPdf = (data: ArrayBuffer) =>
+const RETRY = 3000
+
+/** Entrega ao PDF.js só os trechos que ele pede. */
+class RemoteTransport extends PDFDataRangeTransport {
+  private closed = false
+
+  constructor(
+    private file: RemoteFile,
+    private onFailure: (reason: unknown) => void,
+  ) {
+    super(file.size, null)
+  }
+
+  /** Sem conexão, tenta até conseguir: o PDF.js não pede o mesmo trecho de novo. */
+  override async requestDataRange(begin: number, end: number) {
+    while (!this.closed) {
+      try {
+        const bytes = await this.file.read(begin, end)
+        if (!this.closed) this.onDataRange(begin, bytes)
+        return
+      } catch (reason) {
+        if (!this.closed) this.onFailure(reason)
+        await new Promise((resolve) => setTimeout(resolve, RETRY))
+      }
+    }
+  }
+
+  override abort() {
+    this.closed = true
+  }
+}
+
+export const openPdf = (source: ArrayBuffer | RemoteFile, onFailure: (reason: unknown) => void) =>
   getDocument({
-    data,
+    ...(source instanceof ArrayBuffer
+      ? { data: source }
+      : { range: new RemoteTransport(source, onFailure) }),
+    // Quem completa o download é o RemoteFile.
+    worker,
+    disableAutoFetch: true,
+    disableStream: true,
     cMapUrl: asset('cmaps'),
     standardFontDataUrl: asset('standard_fonts'),
     wasmUrl: asset('wasm'),

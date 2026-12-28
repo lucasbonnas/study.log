@@ -15,7 +15,7 @@ import { NotesPage } from './pages/NotesPage'
 import { SubjectPage } from './pages/SubjectPage'
 import { SubjectsPage } from './pages/SubjectsPage'
 
-/** O leitor é pesado e só é baixado quando um PDF é aberto. */
+/** O leitor é pesado: só é baixado ao entrar na Biblioteca ou abrir um PDF. */
 const ReaderPage = lazy(() => import('./reader/ReaderPage'))
 
 interface Props {

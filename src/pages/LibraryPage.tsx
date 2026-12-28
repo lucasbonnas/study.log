@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { EmptyState } from '../components/EmptyState'
@@ -61,6 +61,11 @@ function BookCard({ book, onEdit }: { book: Book; onEdit: () => void }) {
 }
 
 export function LibraryPage() {
+  // Adianta o leitor, para o livro abrir sem esperar por ele. Se falhar, carrega ao abrir.
+  useEffect(() => {
+    import('../reader/ReaderPage').catch(() => {})
+  }, [])
+
   usePageTitle('Biblioteca')
   const { data } = useStudy()
   const [dialog, setDialog] = useState<string | 'new' | null>(null)
