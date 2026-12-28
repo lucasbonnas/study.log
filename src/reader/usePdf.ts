@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { FileError, useFiles } from '../data/fileStore'
 import type { PdfDocument } from './pdf'
+import { clampPage } from './layout'
 import { openPdf } from './pdf'
 
 export interface OpenedPdf {
   document: PdfDocument
-  /** Altura dividida pela largura da primeira página. */
+  /** Altura dividida pela largura da página em que o livro abriu. */
   aspect: number
 }
 
@@ -18,7 +19,7 @@ const explain = (error: unknown) => {
   return 'Não consegui abrir o PDF. Confira a conexão e tente de novo.'
 }
 
-export function usePdf(fileId: string) {
+export function usePdf(fileId: string, startPage: number) {
   const files = useFiles()
   const [opened, setOpened] = useState<OpenedPdf | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -27,23 +28,26 @@ export function usePdf(fileId: string) {
     let closed = false
     let task: ReturnType<typeof openPdf> | undefined
 
+    const fail = (reason: unknown) => {
+      if (!closed) setError(explain(reason))
+    }
+
     async function open() {
-      const bytes = await files.download(fileId)
+      const source = await files.open(fileId)
       if (closed) return
-      task = openPdf(bytes)
+      task = openPdf(source, fail)
       const document = await task.promise
-      const { width, height } = (await document.getPage(1)).getViewport({ scale: 1 })
+      const first = clampPage(startPage, document.numPages)
+      const { width, height } = (await document.getPage(first)).getViewport({ scale: 1 })
       if (!closed) setOpened({ document, aspect: height / width })
     }
 
-    open().catch((reason: unknown) => {
-      if (!closed) setError(explain(reason))
-    })
+    open().catch(fail)
     return () => {
       closed = true
       void task?.destroy()
     }
-  }, [files, fileId])
+  }, [files, fileId, startPage])
 
   return { opened, error }
 }

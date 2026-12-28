@@ -36,10 +36,10 @@ export async function handleFile(request: Request, env: Env): Promise<Response> 
 
   const row = `${dataApi}/files?id=eq.${id}`
   const headers = { authorization }
-  const found = await fetch(`${row}&select=id,status`, { headers })
+  const found = await fetch(`${row}&select=id,status,size_bytes`, { headers })
   if (found.status === 401 || found.status === 403) return reply(401, { error: 'unauthorized' })
   if (!found.ok) return reply(502, { error: 'database_unavailable' })
-  const [file] = (await found.json()) as { status: string }[]
+  const [file] = (await found.json()) as { status: string; size_bytes: number }[]
   if (!file) return reply(404, { error: 'not_found' })
 
   const storage = new AwsClient({ accessKeyId, secretAccessKey, region, service: 's3', retries: 2 })
@@ -49,7 +49,7 @@ export async function handleFile(request: Request, env: Env): Promise<Response> 
       method,
       aws: { signQuery: true },
     })
-    return reply(200, { url: signed.url })
+    return reply(200, { url: signed.url, size: file.size_bytes })
   }
 
   switch (request.method) {

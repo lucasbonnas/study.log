@@ -8,7 +8,7 @@ export function memoryFiles(saved = new Map<string, ArrayBuffer>()): FileStore {
       onProgress(100)
       return id
     },
-    async download(id) {
+    async open(id) {
       return saved.get(id)!.slice(0)
     },
     async remove(id) {

@@ -35,8 +35,9 @@ function mockFetch(rows: unknown[], { storageStatus = 204 } = {}) {
 afterEach(() => vi.unstubAllGlobals())
 
 it('assina um endereço temporário sem revelar o segredo', async () => {
-  mockFetch([{ status: 'ready' }])
-  const { url } = await (await call('GET')).json()
+  mockFetch([{ status: 'ready', size_bytes: 1234 }])
+  const { url, size } = await (await call('GET')).json()
+  expect(size).toBe(1234)
   const signed = new URL(url)
   expect(signed.origin + signed.pathname).toBe(`https://storage.example/pdfs/${ID}`)
   expect(signed.searchParams.get('X-Amz-Expires')).toBe('300')

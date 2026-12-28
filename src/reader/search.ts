@@ -9,6 +9,8 @@ export interface Match {
 }
 
 export const MAX_MATCHES = 100
+/** Intervalo entre os resultados parciais, em milissegundos. */
+const SHOW_EVERY = 200
 
 export function matchIn(page: number, text: string, query: string): Match | undefined {
   const start = fold(text).indexOf(fold(query))
@@ -39,18 +41,29 @@ async function textOf(document: PdfDocument, number: number): Promise<string> {
   return text
 }
 
-/** Primeiro resultado de cada página. Para quando `isCurrent` deixa de valer. */
+/**
+ * Primeiro resultado de cada página. Mostra os achados enquanto procura e para quando
+ * `isCurrent` deixa de valer.
+ */
 export async function searchPdf(
   document: PdfDocument,
   query: string,
   isCurrent: () => boolean,
+  onFound: (matches: Match[]) => void,
 ): Promise<Match[] | null> {
   const matches: Match[] = []
+  let shownAt = Date.now()
+  let shown = 0
   for (let page = 1; page <= document.numPages && matches.length < MAX_MATCHES; page++) {
     const text = await textOf(document, page)
     if (!isCurrent()) return null
     const match = matchIn(page, text, query)
     if (match) matches.push(match)
+    if (matches.length > shown && Date.now() - shownAt > SHOW_EVERY) {
+      onFound([...matches])
+      shown = matches.length
+      shownAt = Date.now()
+    }
   }
   return matches
 }
