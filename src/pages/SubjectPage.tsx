@@ -125,7 +125,8 @@ function StageCard({ stage, number, lessons, open, onToggle, onOpen }: StageProp
   )
 }
 
-const stageToOpen = (data: StudyData, subjectId: string) =>
+/** A etapa em estudo, sugerida ao adicionar várias aulas. */
+const currentStage = (data: StudyData, subjectId: string) =>
   queueOf(data, subjectId)[0]?.stageId ?? stagesOf(data, subjectId)[0]?.id
 
 export function SubjectPage() {
@@ -133,10 +134,9 @@ export function SubjectPage() {
   const { data } = useStudy()
   const location = useLocation()
   const navigate = useNavigate()
-  const [initialStage] = useState(() => stageToOpen(data, subjectId))
-  // Fica no histórico, para voltar de uma aula com as mesmas etapas abertas.
-  const open: string[] =
-    (location.state as { open?: string[] } | null)?.open ?? (initialStage ? [initialStage] : [])
+  // Tudo começa recolhido. O que for aberto fica no histórico, para voltar de uma aula com as
+  // mesmas etapas abertas.
+  const open = (location.state as { open?: string[] } | null)?.open ?? []
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [opened, setOpened] = useState<Opened | null>(null)
@@ -263,7 +263,7 @@ export function SubjectPage() {
       {opened?.dialog === 'subject' && <SubjectDialog subject={subject} onClose={close} />}
       {opened?.dialog === 'new-stage' && <StageDialog subjectId={subjectId} onClose={close} />}
       {opened?.dialog === 'bulk' && (
-        <BulkDialog subjectId={subjectId} stageId={stageToOpen(data, subjectId)} onClose={close} />
+        <BulkDialog subjectId={subjectId} stageId={currentStage(data, subjectId)} onClose={close} />
       )}
       {opened?.dialog === 'stage' && (
         <StageDialog

@@ -110,9 +110,21 @@ describe('trilhas', () => {
     ])
   })
 
+  it('abre com as etapas recolhidas e mostra as aulas ao tocar', async () => {
+    open('/trilhas/tema-1', await withTemplate())
+    const first = await screen.findByRole('button', { name: /^1/ })
+    const lesson = { name: new RegExp(`^${FIRST_LESSON}`) }
+    expect(first).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: /^2/ })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('link', lesson)).toBeNull()
+    fireEvent.click(first)
+    expect(await screen.findByRole('link', lesson)).toBeInTheDocument()
+  })
+
   it('muda a situação e guarda o dia da conclusão', async () => {
     const repository = await withTemplate()
     open('/trilhas/tema-1', repository)
+    await click(/^1/)
     const check = await screen.findByRole('checkbox', { name: `Concluir ${FIRST_LESSON}` })
     fireEvent.click(check)
     await waitFor(() =>
@@ -127,6 +139,7 @@ describe('trilhas', () => {
   it('edita e reordena uma aula', async () => {
     const repository = await withTemplate()
     open('/trilhas/tema-1', repository)
+    await click(/^1/)
     fireEvent.click(await screen.findByRole('link', { name: new RegExp(`^${FIRST_LESSON}`) }))
     await click('Editar aula')
     const form = dialog('Editar aula')
@@ -256,6 +269,7 @@ describe('falhas', () => {
     const repository = await withTemplate()
     repository.update = vi.fn().mockRejectedValue(new Error('sem rede'))
     open('/trilhas/tema-1', repository)
+    await click(/^1/)
     fireEvent.click(await screen.findByRole('checkbox', { name: `Concluir ${FIRST_LESSON}` }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui salvar')
     expect(screen.getByRole('checkbox', { name: `Concluir ${FIRST_LESSON}` })).not.toBeChecked()
