@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from './App'
-import { templates } from './content/templates'
+import { templates, type Template } from './content/templates'
 import type { StudyRepository } from './data/repository'
 import { addDays, toDay } from './domain/dates'
 import { memoryFiles } from './test/memoryFiles'
@@ -10,6 +10,51 @@ import { memoryRepository } from './test/memoryRepository'
 
 const today = toDay(new Date())
 const FIRST_LESSON = 'Transformers, a tecnologia por trás dos LLMs'
+
+/** Trilha só dos testes, para que mudanças no modelo do app não os quebrem. */
+const TRAIL: Template = {
+  title: 'AI Engineering',
+  goal: '',
+  color: '#0b6467',
+  stages: [
+    {
+      title: 'Intuição: o que é um LLM',
+      goal: '',
+      lessons: [
+        {
+          title: FIRST_LESSON,
+          kind: 'video',
+          minutes: 27,
+          optional: false,
+          url: 'https://www.youtube.com/watch?v=wjZofJX0v4M',
+        },
+        {
+          title: 'Atenção em Transformers, passo a passo',
+          kind: 'video',
+          minutes: 26,
+          optional: false,
+        },
+      ],
+    },
+    {
+      title: 'Treino e fine-tuning',
+      goal: '',
+      lessons: [
+        {
+          title: 'Aula 3: LLM training',
+          kind: 'video',
+          minutes: 105,
+          optional: false,
+          topics: 'Pré-treino, LoRA, RLHF',
+        },
+      ],
+    },
+  ],
+}
+
+const requiredInTemplate = templates[0]!.stages
+  .flatMap((stage) => stage.lessons)
+  .filter((lesson) => !lesson.optional).length
 
 const open = (path: string, repository: StudyRepository) =>
   render(
@@ -25,7 +70,7 @@ const open = (path: string, repository: StudyRepository) =>
 
 async function withTemplate() {
   const repository = memoryRepository()
-  await repository.importSubject(templates[0]!)
+  await repository.importSubject(TRAIL)
   return repository
 }
 
@@ -41,7 +86,7 @@ describe('trilhas', () => {
     await click('Começar esta trilha')
     expect(
       await within(await screen.findByRole('main')).findByRole('link', { name: /AI Engineering/ }),
-    ).toHaveTextContent('0 de 42')
+    ).toHaveTextContent(`0 de ${requiredInTemplate}`)
     expect(screen.queryByRole('button', { name: 'Começar esta trilha' })).toBeNull()
   })
 
@@ -140,9 +185,9 @@ describe('aula', () => {
   })
 
   it('volta para a trilha com a etapa da aula aberta', async () => {
-    open('/trilhas/aula/tema-1-4-0', await withTemplate())
+    open('/trilhas/aula/tema-1-1-0', await withTemplate())
     fireEvent.click(await screen.findByRole('link', { name: 'AI Engineering' }))
-    expect(await screen.findByRole('button', { name: /^5/ })).toHaveAttribute(
+    expect(await screen.findByRole('button', { name: /^2/ })).toHaveAttribute(
       'aria-expanded',
       'true',
     )
@@ -225,7 +270,7 @@ describe('falhas', () => {
     await click('Confirmar exclusão')
     expect(
       await within(await screen.findByRole('main')).findByRole('link', { name: /AI Engineering/ }),
-    ).toHaveTextContent('0 de 42')
+    ).toHaveTextContent('0 de 3')
   })
 
   it('permite tentar de novo quando o carregamento falha', async () => {

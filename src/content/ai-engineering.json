@@ -8,6 +8,16 @@
       "goal": "Explicar tokens, embeddings e atenção sem fórmulas.",
       "lessons": [
         {
+          "title": "Capítulo 1: Introduction to Building AI Applications",
+          "kind": "reading",
+          "minutes": 78,
+          "optional": false,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Casos de uso, planejamento, camadas da stack",
+          "why": "Define o que um engenheiro de IA faz."
+        },
+        {
           "title": "Transformers, a tecnologia por trás dos LLMs",
           "kind": "video",
           "minutes": 27,
@@ -88,113 +98,9 @@
       ]
     },
     {
-      "title": "Construir um GPT do zero",
-      "goal": "Programar backpropagation, atenção e um tokenizador em Python.",
-      "lessons": [
-        {
-          "title": "Backpropagation: construindo o micrograd",
-          "kind": "video",
-          "minutes": 145,
-          "optional": false,
-          "url": "https://youtu.be/VMj-3S1tku0",
-          "source": "Zero to Hero, Karpathy",
-          "topics": "Derivadas, grafo de cálculo, treino de uma rede",
-          "why": "A base de todo treino de rede neural, em Python puro."
-        },
-        {
-          "title": "makemore 1: modelo de bigramas",
-          "kind": "video",
-          "minutes": 117,
-          "optional": false,
-          "url": "https://youtu.be/PaCmpygFfXo",
-          "source": "Zero to Hero, Karpathy",
-          "topics": "PyTorch, probabilidade do próximo caractere, função de perda",
-          "why": "O modelo de linguagem mais simples possível."
-        },
-        {
-          "title": "makemore 2: MLP e embeddings",
-          "kind": "video",
-          "minutes": 75,
-          "optional": false,
-          "url": "https://youtu.be/TCH_1BHY58I",
-          "source": "Zero to Hero, Karpathy",
-          "topics": "Embeddings, taxa de aprendizado, treino e validação",
-          "why": "Você cria seus primeiros embeddings na prática."
-        },
-        {
-          "title": "Let's build GPT, do zero, em código",
-          "kind": "video",
-          "minutes": 116,
-          "optional": false,
-          "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY",
-          "source": "Zero to Hero, Karpathy",
-          "topics": "Self-attention, múltiplas cabeças, conexões residuais",
-          "why": "A aula central da etapa: você escreve a atenção linha a linha."
-        },
-        {
-          "title": "Let's build the GPT Tokenizer",
-          "kind": "video",
-          "minutes": 133,
-          "optional": false,
-          "url": "https://youtu.be/zduSFxRajkE",
-          "source": "Zero to Hero, Karpathy",
-          "topics": "Byte pair encoding, tokens especiais",
-          "why": "Explica muitos erros estranhos dos LLMs."
-        },
-        {
-          "title": "Projeto: mini-GPT no GitHub",
-          "kind": "project",
-          "minutes": 0,
-          "optional": false,
-          "topics": "PyTorch, treino, documentação",
-          "why": "Treine um GPT pequeno com um texto à sua escolha e explique as decisões no README."
-        },
-        {
-          "title": "makemore 3: ativações, gradientes e BatchNorm",
-          "kind": "video",
-          "minutes": 115,
-          "optional": true,
-          "url": "https://youtu.be/P6sfmUTpUmc",
-          "source": "Zero to Hero, Karpathy",
-          "topics": "Inicialização, diagnóstico de treino",
-          "why": "Útil para quem vai treinar redes próprias."
-        },
-        {
-          "title": "makemore 4: backprop à mão",
-          "kind": "video",
-          "minutes": 115,
-          "optional": true,
-          "url": "https://youtu.be/q8SA3rM6ckI",
-          "source": "Zero to Hero, Karpathy",
-          "topics": "Gradientes manuais",
-          "why": "Exercício pesado de matemática."
-        },
-        {
-          "title": "makemore 5: WaveNet",
-          "kind": "video",
-          "minutes": 56,
-          "optional": true,
-          "url": "https://youtu.be/t3YJ5hKiMQ0",
-          "source": "Zero to Hero, Karpathy",
-          "topics": "Redes convolucionais causais",
-          "why": "Arquitetura anterior ao Transformer. Pode pular."
-        }
-      ]
-    },
-    {
       "title": "Aplicações: prompts e RAG",
       "goal": "Fazer um modelo responder com base nos seus documentos.",
       "lessons": [
-        {
-          "title": "Capítulo 1: Introduction to Building AI Applications",
-          "kind": "reading",
-          "minutes": 78,
-          "optional": false,
-          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
-          "source": "AI Engineering, Chip Huyen",
-          "topics": "Casos de uso, planejamento, camadas da stack",
-          "why": "Define o que um engenheiro de IA faz."
-        },
         {
           "title": "Capítulo 5: Prompt Engineering",
           "kind": "reading",
@@ -204,6 +110,16 @@
           "source": "AI Engineering, Chip Huyen",
           "topics": "Contexto, exemplos, ataques a prompts",
           "why": "A técnica mais barata, a primeira a tentar."
+        },
+        {
+          "title": "Building with the Claude API: primeiros módulos",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://anthropic.skilljar.com/claude-with-the-anthropic-api",
+          "source": "Anthropic Academy",
+          "topics": "Chave de API, primeira chamada, conversas, prompt de sistema",
+          "why": "Sua primeira chamada a um modelo em código. Faça só o começo; o resto serve de apoio nos projetos."
         },
         {
           "title": "Capítulo 6: RAG and Agents",
@@ -231,7 +147,7 @@
           "minutes": 0,
           "optional": false,
           "topics": "Embeddings, banco vetorial, citações",
-          "why": "Comece simples, sem framework. Ele cresce nas próximas duas etapas."
+          "why": "Comece simples, sem framework. Ele cresce nas próximas etapas."
         },
         {
           "title": "Curso de RAG, Zain Hasan",
@@ -391,26 +307,6 @@
           "why": "Constrói cada padrão do zero, antes dos frameworks. Vídeos gratuitos, exercícios pagos."
         },
         {
-          "title": "Unidade 1: Introduction to Agents",
-          "kind": "course",
-          "minutes": 0,
-          "optional": false,
-          "url": "https://huggingface.co/learn/agents-course/unit1/introduction",
-          "source": "Agents Course, Hugging Face",
-          "topics": "Ciclo pensar, agir, observar",
-          "why": "Primeiro agente funcionando. Necessária para o certificado."
-        },
-        {
-          "title": "Unidade 2.3: LangGraph",
-          "kind": "course",
-          "minutes": 0,
-          "optional": false,
-          "url": "https://huggingface.co/learn/agents-course/unit2/langgraph/introduction",
-          "source": "Agents Course, Hugging Face",
-          "topics": "Grafos de estado, controle de fluxo",
-          "why": "Dos três frameworks do curso, o mais voltado para produção."
-        },
-        {
           "title": "Effective context engineering for AI agents",
           "kind": "reading",
           "minutes": 0,
@@ -441,14 +337,42 @@
           "why": "O padrão para conectar agentes a sistemas externos."
         },
         {
-          "title": "Projeto: agente avaliado e certificado",
+          "title": "Projeto: agente sobre o seu RAG",
           "kind": "project",
           "minutes": 0,
           "optional": false,
-          "url": "https://huggingface.co/learn/agents-course/unit4/introduction",
+          "topics": "Ferramentas, controle de passos, conjunto de testes",
+          "why": "Dê ferramentas ao seu RAG e meça se o agente resolve mais perguntas do que a versão anterior."
+        },
+        {
+          "title": "Unidade 1: Introduction to Agents",
+          "kind": "course",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://huggingface.co/learn/agents-course/unit1/introduction",
           "source": "Agents Course, Hugging Face",
-          "topics": "Benchmark GAIA, ferramentas",
-          "why": "Passe no projeto final da Hugging Face e leve o certificado gratuito."
+          "topics": "Ciclo pensar, agir, observar",
+          "why": "Primeiro agente funcionando. Necessária para o certificado."
+        },
+        {
+          "title": "Unidade 2.3: LangGraph",
+          "kind": "course",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://huggingface.co/learn/agents-course/unit2/langgraph/introduction",
+          "source": "Agents Course, Hugging Face",
+          "topics": "Grafos de estado, controle de fluxo",
+          "why": "Dos três frameworks do curso, o mais voltado para produção."
+        },
+        {
+          "title": "Unidade 3: agentic RAG",
+          "kind": "course",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/introduction",
+          "source": "Agents Course, Hugging Face",
+          "topics": "Agente com busca",
+          "why": "Junta esta etapa com o seu projeto de RAG."
         },
         {
           "title": "Bônus 2: observabilidade e avaliação de agentes",
@@ -461,14 +385,108 @@
           "why": "Para acompanhar um agente em uso real."
         },
         {
-          "title": "Unidade 3: agentic RAG",
-          "kind": "course",
+          "title": "Certificado do Agents Course",
+          "kind": "project",
           "minutes": 0,
           "optional": true,
-          "url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/introduction",
+          "url": "https://huggingface.co/learn/agents-course/unit4/introduction",
           "source": "Agents Course, Hugging Face",
-          "topics": "Agente com busca",
-          "why": "Junta esta etapa com o seu projeto de RAG."
+          "topics": "Benchmark GAIA, ferramentas",
+          "why": "Passe no projeto final da Hugging Face. Só vale se você quiser o certificado, que também pede a Unidade 1."
+        }
+      ]
+    },
+    {
+      "title": "Construir um GPT do zero",
+      "goal": "Programar backpropagation, atenção e um tokenizador em Python.",
+      "lessons": [
+        {
+          "title": "Backpropagation: construindo o micrograd",
+          "kind": "video",
+          "minutes": 145,
+          "optional": false,
+          "url": "https://youtu.be/VMj-3S1tku0",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Derivadas, grafo de cálculo, treino de uma rede",
+          "why": "A base de todo treino de rede neural, em Python puro."
+        },
+        {
+          "title": "makemore 1: modelo de bigramas",
+          "kind": "video",
+          "minutes": 117,
+          "optional": false,
+          "url": "https://youtu.be/PaCmpygFfXo",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "PyTorch, probabilidade do próximo caractere, função de perda",
+          "why": "O modelo de linguagem mais simples possível."
+        },
+        {
+          "title": "makemore 2: MLP e embeddings",
+          "kind": "video",
+          "minutes": 75,
+          "optional": false,
+          "url": "https://youtu.be/TCH_1BHY58I",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Embeddings, taxa de aprendizado, treino e validação",
+          "why": "Você cria seus primeiros embeddings na prática."
+        },
+        {
+          "title": "Let's build GPT, do zero, em código",
+          "kind": "video",
+          "minutes": 116,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Self-attention, múltiplas cabeças, conexões residuais",
+          "why": "A aula central da etapa: você escreve a atenção linha a linha."
+        },
+        {
+          "title": "Let's build the GPT Tokenizer",
+          "kind": "video",
+          "minutes": 133,
+          "optional": false,
+          "url": "https://youtu.be/zduSFxRajkE",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Byte pair encoding, tokens especiais",
+          "why": "Explica muitos erros estranhos dos LLMs."
+        },
+        {
+          "title": "Projeto: mini-GPT no GitHub",
+          "kind": "project",
+          "minutes": 0,
+          "optional": false,
+          "topics": "PyTorch, treino, documentação",
+          "why": "Treine um GPT pequeno com um texto à sua escolha e explique as decisões no README."
+        },
+        {
+          "title": "makemore 3: ativações, gradientes e BatchNorm",
+          "kind": "video",
+          "minutes": 115,
+          "optional": true,
+          "url": "https://youtu.be/P6sfmUTpUmc",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Inicialização, diagnóstico de treino",
+          "why": "Útil para quem vai treinar redes próprias."
+        },
+        {
+          "title": "makemore 4: backprop à mão",
+          "kind": "video",
+          "minutes": 115,
+          "optional": true,
+          "url": "https://youtu.be/q8SA3rM6ckI",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Gradientes manuais",
+          "why": "Exercício pesado de matemática."
+        },
+        {
+          "title": "makemore 5: WaveNet",
+          "kind": "video",
+          "minutes": 56,
+          "optional": true,
+          "url": "https://youtu.be/t3YJ5hKiMQ0",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Redes convolucionais causais",
+          "why": "Arquitetura anterior ao Transformer. Pode pular."
         }
       ]
     },
@@ -476,6 +494,16 @@
       "title": "Treino e fine-tuning",
       "goal": "Adaptar um modelo aberto aos seus dados e saber quando isso vale a pena.",
       "lessons": [
+        {
+          "title": "Capítulo 7: Finetuning",
+          "kind": "reading",
+          "minutes": 90,
+          "optional": false,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Quando ajustar, memória, LoRA",
+          "why": "Ensina a decidir entre fine-tuning, RAG e um prompt melhor."
+        },
         {
           "title": "Aula 3: LLM training",
           "kind": "video",
@@ -516,16 +544,6 @@
           "source": "LLM Course, Hugging Face",
           "topics": "Chat templates, SFT, LoRA, avaliação",
           "why": "O método que se usa hoje para ajustar LLMs."
-        },
-        {
-          "title": "Capítulo 7: Finetuning",
-          "kind": "reading",
-          "minutes": 90,
-          "optional": false,
-          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
-          "source": "AI Engineering, Chip Huyen",
-          "topics": "Quando ajustar, memória, LoRA",
-          "why": "Ensina a decidir entre fine-tuning, RAG e um prompt melhor."
         },
         {
           "title": "Projeto: modelo ajustado e publicado no Hub",
