@@ -2,8 +2,8 @@ import type { CSSProperties } from 'react'
 import { Link, useParams } from 'react-router'
 import { ProgressBar } from '../components/ProgressBar'
 import { formatMinutes } from '../domain/dates'
-import { stageProgress } from '../domain/progress'
-import type { Lesson, LessonKind, Subject } from '../domain/types'
+import { nextLesson, stageProgress } from '../domain/progress'
+import type { Lesson, LessonKind, LessonStatus, Subject } from '../domain/types'
 import { EmptyPage } from './EmptyPage'
 
 const KIND: Record<LessonKind, string> = {
@@ -13,7 +13,15 @@ const KIND: Record<LessonKind, string> = {
   project: 'Projeto',
 }
 
-function LessonRow({ lesson }: { lesson: Lesson }) {
+const STATUS: Record<LessonStatus, string> = {
+  todo: 'A fazer',
+  doing: 'Em andamento',
+  done: 'Concluída',
+}
+
+type StatusChange = (lessonId: string, status: LessonStatus) => Promise<void>
+
+function LessonRow({ lesson, onStatusChange }: { lesson: Lesson; onStatusChange: StatusChange }) {
   const details = [
     lesson.source,
     KIND[lesson.kind],
@@ -21,25 +29,47 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
     lesson.optional ? 'opcional' : null,
   ]
   return (
-    <li>
+    <li className={lesson.status}>
       <div>
         {lesson.title}
         <small>{details.filter(Boolean).join(', ')}</small>
         {lesson.why && <small>{lesson.why}</small>}
       </div>
-      {lesson.url && (
-        <a href={lesson.url} target="_blank" rel="noopener" aria-label={`Abrir ${lesson.title}`}>
-          Abrir
-        </a>
-      )}
+      <div className="lesson-actions">
+        <select
+          aria-label={`Situação de ${lesson.title}`}
+          value={lesson.status}
+          onChange={(event) => void onStatusChange(lesson.id, event.target.value as LessonStatus)}
+        >
+          {Object.entries(STATUS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        {lesson.url && (
+          <a href={lesson.url} target="_blank" rel="noopener" aria-label={`Abrir ${lesson.title}`}>
+            Abrir
+          </a>
+        )}
+      </div>
     </li>
   )
 }
 
-export function SubjectPage({ subjects }: { subjects: Subject[] }) {
+export function SubjectPage({
+  subjects,
+  onStatusChange,
+}: {
+  subjects: Subject[]
+  onStatusChange: StatusChange
+}) {
   const { subjectId } = useParams()
   const subject = subjects.find(({ id }) => id === subjectId)
   if (!subject) return <EmptyPage title="Tema não encontrado" text="Volte para Trilhas." />
+
+  const next = nextLesson(subject)
+  const openStage = subject.stages.find((s) => s.lessons.some((l) => l === next))?.id
 
   return (
     <div style={{ '--subject': subject.color } as CSSProperties}>
@@ -49,7 +79,7 @@ export function SubjectPage({ subjects }: { subjects: Subject[] }) {
       {subject.stages.map((stage, index) => {
         const progress = stageProgress(stage)
         return (
-          <details key={stage.id} className="card stage" open={index === 0}>
+          <details key={stage.id} className="card stage" open={stage.id === openStage}>
             <summary>
               <h2>
                 {index + 1}. {stage.title}
@@ -61,7 +91,7 @@ export function SubjectPage({ subjects }: { subjects: Subject[] }) {
             </summary>
             <ul>
               {stage.lessons.map((lesson) => (
-                <LessonRow key={lesson.id} lesson={lesson} />
+                <LessonRow key={lesson.id} lesson={lesson} onStatusChange={onStatusChange} />
               ))}
             </ul>
           </details>

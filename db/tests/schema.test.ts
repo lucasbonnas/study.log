@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -36,9 +36,8 @@ beforeAll(async () => {
     create function auth.user_id() returns text language sql stable
       as $$ select nullif(current_setting('test.user_id', true), '') $$;
   `)
-  await db.exec(
-    readFileSync(new URL('../migrations/0001_initial.sql', import.meta.url).pathname, 'utf8'),
-  )
+  const dir = new URL('../migrations/', import.meta.url).pathname
+  for (const file of readdirSync(dir).sort()) await db.exec(readFileSync(dir + file, 'utf8'))
 }, 60_000)
 
 afterAll(() => db.close())
@@ -126,5 +125,41 @@ describe('regras dos dados', () => {
     await expect(
       as('ana', `insert into books (title, url) values ('x', 'javascript:alert(1)')`),
     ).rejects.toThrow(/check constraint/)
+  })
+})
+
+describe('import_subject', () => {
+  const template = readFileSync(
+    new URL('../../src/content/ai-engineering.json', import.meta.url).pathname,
+    'utf8',
+  )
+  const importAs = (user: string | null, json: string) =>
+    as<{ id: string }>(user, `select import_subject('${json.replaceAll("'", "''")}'::jsonb) as id`)
+
+  it('grava a trilha inteira, na ordem do modelo', async () => {
+    const [{ id }] = (await importAs('caio', template)) as [{ id: string }]
+    const rows = await as<{ title: string }>(
+      'caio',
+      `select l.title from lessons l join stages s on s.id = l.stage_id
+         where s.subject_id = '${id}' order by s.position, l.position`,
+    )
+    const expected = JSON.parse(template).stages.flatMap((s: { lessons: { title: string }[] }) =>
+      s.lessons.map((l) => l.title),
+    )
+    expect(rows.map((row) => row.title)).toEqual(expected)
+    expect(await as('bia', `select id from lessons where user_id = 'caio'`)).toEqual([])
+  })
+
+  it('não deixa nada pela metade quando uma aula é inválida', async () => {
+    const bad = {
+      title: 'Quebrado',
+      stages: [{ title: 'E', lessons: [{ title: 'ok' }, { title: 'x', url: 'ftp://x' }] }],
+    }
+    await expect(importAs('caio', JSON.stringify(bad))).rejects.toThrow(/check constraint/)
+    expect(await as('caio', `select id from subjects where title = 'Quebrado'`)).toEqual([])
+  })
+
+  it('exige login', async () => {
+    await expect(importAs(null, template)).rejects.toThrow()
   })
 })

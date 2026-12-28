@@ -145,11 +145,121 @@ main {
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
-.stage li a {
-  flex: none;
-}
 .stage small {
   display: block;
+}
+button,
+.button,
+select,
+input {
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+}
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+}
+.primary,
+.next .button {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.next .ghost {
+  border-color: transparent;
+  background: #ffffff24;
+  color: #fff;
+}
+.page-header,
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.page-header {
+  align-items: start;
+  margin-bottom: 20px;
+}
+.page-header h1 {
+  margin: 0;
+}
+.notice {
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+.next {
+  margin-bottom: 14px;
+  padding: 24px;
+  background: var(--subject);
+  color: #fff;
+}
+.next h2 {
+  margin: 4px 0 8px;
+  font-size: 26px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.template {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 20px;
+}
+.lesson-actions {
+  display: grid;
+  flex: none;
+  align-content: start;
+  justify-items: end;
+  gap: 8px;
+}
+.lesson-actions select {
+  width: 136px;
+  padding: 8px;
+}
+.stage .done > div:first-child {
+  color: var(--muted);
+}
+.login {
+  max-width: 400px;
+  padding-top: 12vh;
+}
+.login form {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0 12px;
+}
+.login label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.login input {
+  font-size: 16px;
+}
+.login button {
+  width: 100%;
+}
+[role='alert'] {
+  color: #ffb4a8;
 }
 @media (min-width: 900px) {
   .shell {

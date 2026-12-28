@@ -1,4 +1,4 @@
-import type { Lesson, Stage, Subject } from './types'
+import type { Lesson, LessonStatus, Stage, Subject } from './types'
 
 export interface Progress {
   done: number
@@ -31,3 +31,18 @@ export function nextLesson(subject: Subject): Lesson | undefined {
     lessons.find((lesson) => !lesson.optional && lesson.status === 'todo')
   )
 }
+
+export const withLessonStatus = (
+  subjects: Subject[],
+  lessonId: string,
+  status: LessonStatus,
+): Subject[] =>
+  subjects.map((subject) => ({
+    ...subject,
+    stages: subject.stages.map((stage) => ({
+      ...stage,
+      lessons: stage.lessons.map((lesson) =>
+        lesson.id === lessonId ? { ...lesson, status } : lesson,
+      ),
+    })),
+  }))
