@@ -126,7 +126,7 @@ it('resolve uma dúvida e ela sai do painel', async () => {
   await setup('/', [{ kind: 'question', title: 'Por que dividir por raiz de d?' }])
   expect(await screen.findByRole('heading', { name: '1 dúvida em aberto' })).toBeInTheDocument()
   fireEvent.click(screen.getAllByRole('button', { name: /^Por que dividir/ })[0]!)
-  await click('Marcar como resolvida')
+  await click('Resolver')
   await click('Fechar')
   await waitFor(() => expect(screen.queryByRole('heading', { name: /em aberto/ })).toBeNull())
 })

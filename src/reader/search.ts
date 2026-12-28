@@ -9,6 +9,9 @@ export interface Match {
 }
 
 export const MAX_MATCHES = 100
+/** Letras mostradas em volta do trecho achado, sem cortar palavras. */
+const BEFORE = 40
+const AFTER = 60
 /** Intervalo entre os resultados parciais, em milissegundos. */
 const SHOW_EVERY = 200
 
@@ -18,9 +21,15 @@ export function matchIn(page: number, text: string, query: string): Match | unde
   const end = start + query.length
   return {
     page,
-    before: text.slice(Math.max(0, start - 40), start),
+    before:
+      start > BEFORE
+        ? '…' + text.slice(start - BEFORE, start).replace(/^\S*\s/, '')
+        : text.slice(0, start),
     found: text.slice(start, end),
-    after: text.slice(end, end + 60),
+    after:
+      end + AFTER < text.length
+        ? text.slice(end, end + AFTER).replace(/\s\S*$/, '') + '…'
+        : text.slice(end),
   }
 }
 

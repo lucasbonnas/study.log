@@ -156,6 +156,7 @@ export function BookSummaryPage() {
   const { bookId } = useParams()
   const { data } = useStudy()
   const book = data.books.find(({ id }) => id === bookId)
-  if (!book) return <EmptyPage title="Livro não encontrado" text="Volte para a Biblioteca." />
+  if (!book)
+    return <EmptyPage title="Livro não encontrado" to="/biblioteca" section="a Biblioteca" />
   return <Summary key={book.id} book={book} />
 }

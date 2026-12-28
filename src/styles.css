@@ -8,18 +8,23 @@
 :root {
   color-scheme: dark;
   /* Do fundo para a frente, cada superfície é um degrau mais clara. */
-  --side: #0e1012;
-  --bg: #141618;
-  --card: #1f2224;
-  --soft: #2b2e30;
-  --line: #383b3d;
+  --side: #0a0b0c;
+  --bg: #131415;
+  --card: #1c1e20;
+  --soft: #2a2d2f;
+  --line: #ffffff17;
+  /* Campos e realces: clareiam a superfície em que estão, qualquer que seja. */
+  --field: #ffffff0f;
   --ink: #eceeef;
   --muted: #a3a7ab;
   --danger: #ff9f92;
   /* Altura dos controles: confortável para o dedo, mais discreta com mouse. */
   --control: 44px;
-  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141618' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131415' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --sidebar: 236px;
+  /* Barra do celular: distância da borda e espaço total que ela ocupa. */
+  --tabs-gap: max(14px, calc(env(safe-area-inset-bottom) - 8px));
+  --tabs: calc(64px + var(--tabs-gap));
 }
 @media (min-width: 900px) and (pointer: fine) {
   :root {
@@ -48,7 +53,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 html {
-  scrollbar-color: var(--line) transparent;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-color: #4a4e51 transparent;
 }
 ::selection {
   background: color-mix(in oklab, var(--accent) 35%, transparent);
@@ -125,8 +131,8 @@ select,
 textarea {
   min-height: var(--control);
   padding: 7px 13px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   background: var(--soft);
   color: var(--ink);
   font: inherit;
@@ -141,19 +147,28 @@ button,
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  border-radius: 24px;
   transition:
-    background-color 0.12s,
-    border-color 0.12s,
-    color 0.12s;
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
 }
 :is(button, .button) svg {
   width: 17px;
   height: 17px;
 }
-button:hover,
-.button:hover {
-  border-color: #4c5155;
-  background: #33373b;
+/* No toque, o realce do mouse ficaria preso no último botão usado. */
+@media (hover: hover) {
+  button:hover,
+  .button:hover {
+    background: #363a3d;
+  }
+}
+:is(button, .button):active:not(:disabled) {
+  transform: scale(0.97);
+}
+:is(.list-button, .lesson-title, .back, .sections a):active {
+  opacity: 0.7;
 }
 button:disabled {
   opacity: 0.45;
@@ -163,11 +178,11 @@ input,
 select,
 textarea {
   width: 100%;
-  background-color: var(--bg);
-  transition: border-color 0.12s;
+  background-color: var(--field);
+  transition: background-color 0.15s;
 }
 :is(input, select, textarea):hover {
-  border-color: #4c5155;
+  background-color: #ffffff17;
 }
 :is(input, select, textarea):focus-visible {
   border-color: var(--accent);
@@ -175,7 +190,7 @@ textarea {
   outline-offset: 0;
 }
 ::placeholder {
-  color: #85898d;
+  color: #979b9f;
   opacity: 1;
 }
 select {
@@ -194,8 +209,16 @@ input::-webkit-inner-spin-button,
 input[type='search']::-webkit-search-cancel-button {
   appearance: none;
 }
+[type='search'] {
+  padding-left: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a7ab' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5'/%3E%3C/svg%3E")
+    13px center / 18px no-repeat;
+}
 textarea {
+  /* Cresce junto com o texto. */
+  field-sizing: content;
   min-height: 96px;
+  max-height: 60dvh;
   resize: vertical;
 }
 .primary,
@@ -234,7 +257,7 @@ textarea {
   min-height: var(--control);
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: 50%;
   background: none;
   color: var(--muted);
 }
@@ -308,25 +331,45 @@ label > :is(input, select, textarea) {
   cursor: pointer;
 }
 
+.note-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.note-actions [aria-pressed='true'] {
+  color: var(--accent);
+}
+.empty-page > .button {
+  margin-top: 18px;
+}
+
 /* Blocos comuns */
 .card {
-  border-radius: 16px;
+  border-radius: 22px;
   background: var(--card);
-  box-shadow: inset 0 0 0 1px #ffffff0a;
+  /* Luz na borda de cima, no lugar de um contorno. */
+  box-shadow: inset 0 1px #ffffff0d;
 }
 /* Superfície na cor do tema, para o que vem a seguir nos estudos. */
 .tinted {
   background:
     radial-gradient(
-      120% 150% at 100% 0,
-      oklch(from var(--subject, #0b6467) calc(l + 0.04) calc(c * 1.08) h),
-      transparent 58%
+      110% 140% at 100% 0,
+      oklch(from var(--subject, #0b6467) calc(l + 0.035) calc(c * 1.12) calc(h + 6)),
+      transparent 60%
     ),
-    linear-gradient(#0000 40%, #0003), var(--subject, #0b6467);
+    radial-gradient(
+      90% 130% at 0 100%,
+      oklch(from var(--subject, #0b6467) calc(l - 0.1) c calc(h - 8)),
+      transparent 70%
+    ),
+    var(--subject, #0b6467);
+  box-shadow: inset 0 1px #ffffff2e;
   color: #fff;
 }
 .tinted :is(p, small) {
-  color: #ffffffeb;
+  color: #fffffff2;
 }
 .tinted .progress {
   background: #ffffff3d;
@@ -373,12 +416,6 @@ label > :is(input, select, textarea) {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-.list li {
-  border-top: 1px solid var(--line);
-}
-.list li:first-child {
-  border: 0;
-}
 .list li.row {
   flex-wrap: nowrap;
   padding: 10px 0;
@@ -390,15 +427,19 @@ label > :is(input, select, textarea) {
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
-  width: 100%;
-  padding: 11px 0;
+  /* O realce passa um pouco do texto, que continua alinhado ao título. */
+  width: calc(100% + 20px);
+  margin-inline: -10px;
+  padding: 9px 10px;
   border: 0;
-  border-radius: 0;
+  border-radius: 14px;
   background: none;
   text-align: left;
 }
-.list-button:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  .list-button:hover {
+    background: var(--field);
+  }
 }
 /* Em listas, excluir só ganha cor quando é a intenção. */
 .list .danger:not(:hover, :focus) {
@@ -409,8 +450,8 @@ label > :is(input, select, textarea) {
   justify-items: center;
   gap: 6px;
   padding: 56px 24px;
-  border: 1px dashed var(--line);
-  border-radius: 16px;
+  border-radius: 22px;
+  background: var(--card);
   text-align: center;
 }
 .empty > div {
@@ -421,10 +462,14 @@ label > :is(input, select, textarea) {
   margin: 18px auto 0;
 }
 .empty > svg {
-  width: 28px;
-  height: 28px;
-  margin-bottom: 6px;
-  color: var(--muted);
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 10px;
+  padding: 16px;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--accent);
 }
 .progress {
   height: 4px;
@@ -444,8 +489,8 @@ label > :is(input, select, textarea) {
   grid-auto-flow: column;
   gap: 3px;
   padding: 3px;
-  border-radius: 12px;
-  background: var(--bg);
+  border-radius: 24px;
+  background: var(--field);
 }
 .segments button {
   min-height: calc(var(--control) - 6px);
@@ -460,7 +505,7 @@ label > :is(input, select, textarea) {
   color: var(--ink);
 }
 .segments [aria-pressed='true'] {
-  background: var(--soft);
+  background: #424548;
   color: var(--ink);
 }
 .notice {
@@ -480,20 +525,26 @@ label > :is(input, select, textarea) {
   color: var(--danger);
 }
 dialog {
-  width: min(600px, 100%);
+  width: min(460px, 100%);
   max-width: 100%;
   max-height: 90dvh;
   padding: 0;
   overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  border: 0;
+  border-radius: 24px;
   background: var(--card);
-  box-shadow: 0 24px 70px #000a;
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 24px 80px #000c;
   color: var(--ink);
   scrollbar-width: thin;
 }
+dialog:has(textarea, .markdown, .list) {
+  width: min(600px, 100%);
+}
 dialog::backdrop {
-  background: #000a;
+  background: #0009;
+  backdrop-filter: blur(6px);
 }
 .dialog-body {
   display: grid;
@@ -517,9 +568,8 @@ dialog .form-actions {
   position: sticky;
   bottom: 0;
   margin: 0 -24px -22px;
-  padding: 14px 24px;
-  border-top: 1px solid var(--line);
-  background: var(--card);
+  padding: 14px 24px 20px;
+  background: linear-gradient(transparent, var(--card) 14px);
 }
 dialog .form-actions .primary {
   min-width: 104px;
@@ -527,6 +577,14 @@ dialog .form-actions .primary {
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     animation: dialog-in 0.16s ease-out;
+  }
+  main > * {
+    animation: page-in 0.25s ease-out;
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+    }
   }
   @keyframes dialog-in {
     from {
@@ -538,8 +596,48 @@ dialog .form-actions .primary {
 @media (max-width: 700px) {
   dialog {
     margin: auto 0 0;
-    border-width: 1px 0 0;
-    border-radius: 18px 18px 0 0;
+    border-radius: 28px 28px 0 0;
+    overscroll-behavior: contain;
+    width: 100%;
+    transition: transform 0.2s;
+  }
+  dialog:has(textarea, .markdown, .list) {
+    width: 100%;
+  }
+  .dialog-body > header {
+    padding-top: 22px;
+    touch-action: none;
+  }
+  /* A alça mostra que dá para arrastar. */
+  .dialog-body > header::before {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 36px;
+    height: 5px;
+    border-radius: 5px;
+    background: #5a5f62;
+    content: '';
+    transform: translateX(-50%);
+  }
+  dialog .form-actions .primary {
+    flex: 1;
+  }
+  .subject-progress .row {
+    flex-direction: column;
+    align-items: start;
+    gap: 14px;
+  }
+  .dialog-body {
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+  dialog .form-actions {
+    margin-bottom: calc(-22px - env(safe-area-inset-bottom));
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  /* A página não rola por trás da janela aberta. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 }
 
@@ -555,27 +653,66 @@ dialog .form-actions .primary {
 .logo path {
   fill: #fff;
 }
-.sections {
+/*
+ * O Safari borra o conteúdo que encosta no topo da janela. Uma faixa fixa de cor sólida evita
+ * isso e, no iPhone, cobre a área do relógio.
+ */
+.shell::before {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: max(env(safe-area-inset-top), 4px);
+  background: var(--bg);
+  content: '';
+  pointer-events: none;
+}
+/* No celular, uma barra flutuante. O conteúdo some aos poucos por baixo dela. */
+.sidebar::before {
   position: fixed;
   inset: auto 0 0;
   z-index: 1;
+  height: calc(var(--tabs) + 28px);
+  background: linear-gradient(transparent, var(--bg) 72%);
+  content: '';
+  pointer-events: none;
+}
+.sections {
+  position: fixed;
+  inset: auto 16px var(--tabs-gap);
+  z-index: 1;
   display: flex;
-  border-top: 1px solid var(--line);
-  background: var(--card);
-  padding-bottom: env(safe-area-inset-bottom);
+  max-width: 420px;
+  margin: auto;
+  padding: 5px;
+  border-radius: 34px;
+  background: color-mix(in oklab, var(--soft) 82%, transparent);
+  box-shadow:
+    inset 0 0 0 1px #ffffff14,
+    0 10px 30px #0009;
+  backdrop-filter: blur(20px) saturate(1.6);
 }
 .sections a {
   display: grid;
   flex: 1;
+  align-content: center;
   justify-items: center;
-  gap: 3px;
-  padding: 9px 2px;
+  gap: 2px;
+  height: 54px;
+  border-radius: 29px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
   text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.sections svg {
+  width: 23px;
+  height: 23px;
 }
 .sections a.active {
+  background: #ffffff1c;
   color: var(--ink);
 }
 .brand,
@@ -586,7 +723,7 @@ dialog .form-actions .primary {
 main {
   max-width: 1240px;
   margin: auto;
-  padding: 20px max(16px, 3vw) 110px;
+  padding: calc(20px + env(safe-area-inset-top)) max(16px, 3vw) calc(var(--tabs) + 28px);
 }
 .page-header {
   display: flex;
@@ -617,12 +754,14 @@ main {
 .timer,
 .timer:hover {
   position: fixed;
-  inset: auto 12px calc(72px + env(safe-area-inset-bottom));
+  inset: auto 16px calc(var(--tabs) + 8px);
   z-index: 3;
+  max-width: 420px;
+  margin: auto;
   justify-content: start;
   gap: 10px;
   border-color: var(--line);
-  border-radius: 12px;
+  border-radius: 22px;
   background: var(--soft);
   box-shadow: 0 8px 24px #0008;
 }
@@ -635,6 +774,7 @@ main {
   content: '';
 }
 .timer span {
+  flex: none;
   white-space: nowrap;
 }
 .timer strong {
@@ -647,7 +787,7 @@ main {
   white-space: nowrap;
 }
 .shell:has(.timer) main {
-  padding-bottom: 150px;
+  padding-bottom: calc(var(--tabs) + 78px);
 }
 .splash {
   display: grid;
@@ -659,6 +799,25 @@ main {
 .splash .logo {
   width: 44px;
   height: 44px;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+button.avatar {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 15px;
 }
 
 /*
@@ -755,13 +914,13 @@ main {
   gap: 4px;
 }
 .weekdays i {
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
   background: var(--soft);
 }
 .weekdays .active i {
-  background: var(--accent);
+  background: var(--accent) var(--check) center / 14px no-repeat;
 }
 .weekdays [aria-current] {
   color: var(--ink);
@@ -786,7 +945,7 @@ main {
 }
 .heatmap i {
   aspect-ratio: 1;
-  border-radius: 3px;
+  border-radius: 28%;
   background: var(--soft);
 }
 .heatmap .future {
@@ -808,11 +967,33 @@ main {
   width: 100%;
 }
 .reading .book-cover strong {
-  font-size: 12px;
+  font-size: 11px;
 }
 @media (max-width: 899px) {
+  /* Ocupa a tela até a barra; o que sobra de altura vai para a aula. */
   .shell main:has(.dashboard-page) {
-    padding-block: 14px 70px;
+    display: flex;
+    min-height: 100dvh;
+    padding-bottom: calc(var(--tabs) + 14px);
+  }
+  .shell:has(.timer) main:has(.dashboard-page) {
+    padding-bottom: calc(var(--tabs) + 62px);
+  }
+  .dashboard-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .dashboard {
+    flex: 1;
+    grid-template-rows: 1fr auto auto;
+  }
+  .current h2 {
+    margin-top: auto;
+    padding-top: 6px;
+  }
+  .dots {
+    margin-top: 0;
   }
   .dashboard-page .page-header {
     align-items: center;
@@ -851,19 +1032,53 @@ main {
   .shell:has(.timer) .dashboard .activity,
   .up-next,
   .questions,
-  .reading .book-cover,
-  .reading .progress,
   .activity .heatmap {
     display: none;
   }
 }
-@media (max-width: 899px) and (max-height: 739px) {
-  .dashboard-page .page-header p,
+@media (max-width: 899px) {
+  .reading-book {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+  }
+  .reading .book-cover {
+    width: 38px;
+    padding: 0;
+    border-radius: 2px 4px 4px 2px;
+    box-shadow: none;
+  }
+  .reading .book-cover > * {
+    display: none;
+  }
+  .reading .progress {
+    display: none;
+  }
+}
+/* Com altura de sobra, a semana aparece dia a dia. */
+@media (max-width: 899px) and (min-height: 780px) {
+  .goal .weekdays {
+    display: grid;
+    grid-area: 3 / 1 / 4 / 4;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 899px) and (max-height: 900px) {
   .current .why {
     display: none;
   }
 }
-@media (max-width: 899px) and (max-height: 650px) {
+@media (max-width: 899px) and (max-height: 739px) {
+  .dashboard-page .page-header p {
+    display: none;
+  }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  .dashboard,
+  .today {
+    gap: 8px;
+  }
   .dots,
   .current > small {
     display: none;
@@ -874,14 +1089,14 @@ main {
     display: flex;
     flex-direction: column;
     /* A altura da janela menos o respiro de main. */
-    min-height: min(calc(100dvh - 48px), 720px);
+    min-height: min(calc(100dvh - 76px), 820px);
   }
   .dashboard-page .page-header {
     margin-bottom: 18px;
   }
   .dashboard-page h1 {
-    font-size: 32px;
-    letter-spacing: -0.03em;
+    font-size: 34px;
+    letter-spacing: -0.035em;
   }
   .dashboard {
     flex: 1;
@@ -961,7 +1176,7 @@ main {
   }
   .reading-book {
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: 84px minmax(0, 1fr);
     align-items: center;
     gap: 14px;
   }
@@ -1109,8 +1324,8 @@ main {
   background-color: var(--card);
 }
 .stage {
-  margin-bottom: 8px;
-  padding: 0 18px;
+  margin-bottom: 10px;
+  padding: 0 20px;
 }
 .stage-header,
 .stage-header:hover {
@@ -1118,9 +1333,11 @@ main {
   grid-template-columns: 32px minmax(0, 1fr) auto 18px;
   gap: 14px;
   width: 100%;
-  padding: 14px 0;
+  padding: 16px 0;
   border: 0;
+  border-radius: 0;
   background: none;
+  transform: none !important;
   text-align: left;
 }
 .stage-header h2 {
@@ -1152,7 +1369,7 @@ main {
   place-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: 50%;
   background: color-mix(in oklab, var(--accent) 20%, var(--card));
   color: var(--accent);
   font-weight: 600;
@@ -1176,16 +1393,20 @@ main {
   grid-template-columns: 32px minmax(0, 1fr);
   align-items: start;
   column-gap: 14px;
-  border-top: 1px solid var(--line);
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: 14px;
+}
+@media (hover: hover) {
+  .lesson:hover {
+    background: var(--field);
+  }
 }
 .lesson-title {
   display: block;
   padding: 12px 0;
   font-weight: 500;
   text-decoration: none;
-}
-.lesson-title:hover {
-  color: var(--accent);
 }
 .lesson.done .lesson-title {
   color: var(--muted);
@@ -1218,10 +1439,8 @@ main {
   background: var(--accent) var(--check) center / 13px no-repeat;
 }
 .lesson.project {
-  margin-top: 12px;
-  padding: 4px 14px;
-  border: 0;
-  border-radius: 12px;
+  margin-block: 6px;
+  padding-block: 4px;
   background: color-mix(in oklab, var(--accent) 12%, var(--card));
 }
 .colors {
@@ -1237,8 +1456,8 @@ main {
   font-size: 14px;
 }
 .colors input {
-  width: 36px;
-  min-height: 36px;
+  width: 40px;
+  min-height: 40px;
   padding: 0;
   appearance: none;
   border-radius: 50%;
@@ -1263,7 +1482,7 @@ main {
   width: 100%;
   aspect-ratio: 16 / 9;
   border: 0;
-  border-radius: 12px;
+  border-radius: 22px;
   background: #000;
 }
 .about {
@@ -1278,23 +1497,56 @@ main {
 }
 .neighbors .button {
   justify-content: start;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: var(--card);
 }
 .neighbors .next {
   grid-column: 2;
   justify-content: end;
   text-align: right;
 }
+.neighbors .button.primary {
+  background: var(--ink);
+}
 .neighbors .primary small {
   color: inherit;
 }
-.study-main .about .row {
-  margin-top: 12px;
+.about + .row {
+  margin-top: 16px;
 }
 .lesson-book {
-  display: flex;
-  align-items: center;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1fr;
+  column-gap: 24px;
   padding: 22px;
+}
+.lesson-book .book-cover {
+  grid-row: 1 / 4;
+}
+.lesson-book .about {
+  align-self: end;
+}
+.lesson-book .row {
+  grid-column: 2;
+  align-self: start;
+}
+@media (max-width: 700px) {
+  .lesson-book {
+    grid-template-rows: auto;
+    column-gap: 16px;
+    padding: 18px;
+  }
+  .lesson-book .book-cover {
+    grid-row: 1;
+  }
+  .lesson-book .about {
+    align-self: start;
+  }
+  .lesson-book .row {
+    grid-column: 1 / -1;
+  }
 }
 .lesson-book .book-cover {
   width: clamp(92px, 12vw, 150px);
@@ -1327,9 +1579,6 @@ main {
 .subject-progress .button {
   flex: none;
 }
-.study-main .segments {
-  background: var(--card);
-}
 .lesson-notes .writing {
   min-height: 26dvh;
 }
@@ -1348,7 +1597,7 @@ main {
   align-self: center;
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: 50%;
   background: var(--accent);
   content: '';
 }
@@ -1369,7 +1618,9 @@ main {
   justify-content: stretch;
   background: var(--card);
   break-inside: avoid;
-  border-color: transparent;
+  border: 0;
+  border-radius: 20px;
+  box-shadow: inset 0 1px #ffffff0d;
   text-align: left;
   font-weight: 400;
 }
@@ -1401,8 +1652,8 @@ blockquote {
   font-weight: 500;
 }
 .tags em {
-  padding: 1px 8px;
-  border-radius: 6px;
+  padding: 1px 9px;
+  border-radius: 20px;
   background: color-mix(in oklab, var(--accent) 16%, transparent);
   font-size: 13px;
   font-style: normal;
@@ -1423,8 +1674,7 @@ blockquote {
 .chips button {
   min-height: 34px;
   padding: 4px 12px;
-  border-radius: 17px;
-  background: none;
+  background: var(--card);
   color: var(--muted);
   font-size: 14px;
 }
@@ -1464,8 +1714,8 @@ blockquote {
 blockquote {
   margin: 0;
   padding: 12px 16px;
-  border-radius: 10px;
-  background: var(--soft);
+  border-radius: 16px;
+  background: var(--field);
 }
 .plain {
   white-space: pre-wrap;
@@ -1508,8 +1758,8 @@ blockquote {
 }
 .markdown pre {
   overflow: auto;
-  padding: 14px;
-  border-radius: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
   background: var(--bg);
 }
 .markdown pre code {
@@ -1683,18 +1933,33 @@ img.book-cover {
 
 @media (min-width: 900px) {
   .shell {
-    padding-left: var(--sidebar);
+    padding: 0 10px 0 var(--sidebar);
+  }
+  .shell::before {
+    height: 10px;
+    background: var(--side);
+  }
+  /* A página é uma folha arredondada sobre a barra lateral. A sombra pinta tudo em volta. */
+  .shell::after {
+    position: fixed;
+    inset: 10px 10px 10px var(--sidebar);
+    z-index: 1;
+    border-radius: 24px;
+    box-shadow:
+      inset 0 1px #ffffff12,
+      0 0 0 60px var(--side);
+    content: '';
+    pointer-events: none;
   }
   .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
-    z-index: 1;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     width: var(--sidebar);
     padding: 22px 12px 12px;
     background: var(--side);
-    border-right: 1px solid var(--card);
   }
   .brand {
     display: flex;
@@ -1705,21 +1970,29 @@ img.book-cover {
     font-weight: 600;
     letter-spacing: -0.01em;
   }
+  .sidebar::before {
+    display: none;
+  }
   .sections {
     position: static;
     flex-direction: column;
     gap: 2px;
-    border: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
     background: none;
+    box-shadow: none;
+    backdrop-filter: none;
   }
   .sections a,
   .shortcuts a {
     display: flex;
+    height: auto;
     flex: none;
     align-items: center;
     gap: 11px;
-    padding: 8px 10px;
-    border-radius: 8px;
+    padding: 9px 12px;
+    border-radius: 14px;
     color: var(--muted);
     font-size: 15px;
     font-weight: 500;
@@ -1736,7 +2009,7 @@ img.book-cover {
     color: var(--ink);
   }
   .sidebar nav a.active {
-    background: var(--card);
+    background: #ffffff14;
     color: var(--ink);
   }
   /* Dentro de um tema, só ele fica marcado; Trilhas continua em destaque. */
@@ -1764,7 +2037,7 @@ img.book-cover {
     width: 9px;
     height: 9px;
     margin: 0 5px;
-    border-radius: 3px;
+    border-radius: 50%;
     background: var(--accent);
     content: '';
   }
@@ -1783,19 +2056,7 @@ img.book-cover {
     align-items: center;
     gap: 10px;
     margin-top: auto;
-    padding: 10px 0 0 10px;
-    border-top: 1px solid var(--line);
-  }
-  .avatar {
-    display: grid;
-    flex: none;
-    place-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--soft);
-    font-size: 13px;
-    font-weight: 600;
+    padding: 10px 0 4px 10px;
   }
   .account-name {
     flex: 1;
@@ -1806,10 +2067,13 @@ img.book-cover {
   }
   main,
   .shell:has(.timer) main {
-    padding: 32px clamp(24px, 3.5vw, 48px) 80px;
+    padding: 46px clamp(28px, 3.5vw, 52px) 80px;
+  }
+  .page-header {
+    margin-bottom: 26px;
   }
   .shell main:has(.dashboard-page) {
-    padding-block: 24px;
+    padding-block: 42px 34px;
   }
   /* Na barra lateral, logo acima da conta. */
   .timer,
@@ -1817,7 +2081,10 @@ img.book-cover {
     inset: auto auto 70px 12px;
     flex-wrap: wrap;
     gap: 0 9px;
-    width: calc(var(--sidebar) - 25px);
+    max-width: none;
+    margin: 0;
+    border-radius: 16px;
+    width: calc(var(--sidebar) - 24px);
     padding: 9px 12px;
     background: var(--card);
     box-shadow: none;
@@ -1832,10 +2099,52 @@ img.book-cover {
     margin-bottom: 76px;
   }
 }
+@media (max-width: 899px) {
+  .page-header .edit {
+    width: var(--control);
+    padding: 0;
+    background: var(--card);
+  }
+  .page-header .edit span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .back + .page-header h1 {
+    font-size: 26px;
+  }
+  .only-wide {
+    display: none;
+  }
+  .reading .muted {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .page-header h1 {
+    font-size: 30px;
+    letter-spacing: -0.03em;
+  }
+  .chips button {
+    min-height: 38px;
+    padding-inline: 15px;
+  }
+  .stage-header[aria-expanded='false'] .stage-goal {
+    display: none;
+  }
+}
 /* No leitor não há barra lateral: o cronômetro vai para o canto. */
 .shell:has(.reader) .timer {
   inset: auto auto calc(16px + env(safe-area-inset-bottom)) 16px;
   width: auto;
   max-width: 236px;
   background: var(--card);
+}
+@media (max-width: 899px) {
+  .shell:has(.reader) .timer {
+    bottom: calc(var(--tabs) + 8px);
+  }
+  .shell:has(.reader.immersed) .timer {
+    opacity: 0;
+    pointer-events: none;
+  }
 }

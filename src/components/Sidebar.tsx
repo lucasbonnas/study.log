@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import { useStudy } from '../data/StudyContext'
 import { lessonsOfSubject, progressOf, sortedSubjects } from '../domain/trails'
 import { Icon } from './Icon'
@@ -20,7 +20,13 @@ interface Props {
 /** Barra lateral no computador. No celular, só as seções, no rodapé da tela. */
 export function Sidebar({ userName, onSignOut }: Props) {
   const { data } = useStudy()
+  const { pathname } = useLocation()
   const subjects = sortedSubjects(data)
+
+  /** Tocar na seção em que já se está volta ao topo, como nos apps do celular. */
+  const backToTop = (to: string) => {
+    if (pathname === to) window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   return (
     <aside className="sidebar">
@@ -30,7 +36,7 @@ export function Sidebar({ userName, onSignOut }: Props) {
       </div>
       <nav className="sections" aria-label="Seções">
         {SECTIONS.map(({ to, label, icon }) => (
-          <NavLink key={to} to={to} end={to === '/'}>
+          <NavLink key={to} to={to} end={to === '/'} onClick={() => backToTop(to)}>
             <Icon name={icon} />
             {label}
           </NavLink>

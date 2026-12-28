@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type UIEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { Icon } from '../components/Icon'
 import { usePageTitle } from '../components/usePageTitle'
@@ -22,7 +22,7 @@ type Panel = 'outline' | 'search' | 'notes'
 
 const PANELS: Record<Panel, string> = { outline: 'Sumário', search: 'Buscar', notes: 'Notas' }
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]
-const isNarrow = () => window.matchMedia('(max-width: 900px)').matches
+const isNarrow = () => window.matchMedia('(max-width: 899px)').matches
 
 /** Espera um pouco antes de sumir, para dar tempo de tocar no botão. */
 function useSelectedText() {
@@ -44,6 +44,21 @@ function useSelectedText() {
     setSelected(null)
   }
   return { selected, clear }
+}
+
+/** No celular, os botões somem ao descer a página e voltam ao subir. */
+function useImmersion() {
+  const [immersed, setImmersed] = useState(false)
+  const lastTop = useRef(0)
+  function onScroll({ target }: UIEvent) {
+    if (!(target instanceof Element) || !target.matches('.scroller')) return
+    const distance = target.scrollTop - lastTop.current
+    lastTop.current = target.scrollTop
+    // Um salto grande é uma troca de página pelo sumário, pela busca ou pelo número.
+    if (Math.abs(distance) > target.clientHeight / 2) setImmersed(false)
+    else if (Math.abs(distance) > 4) setImmersed(distance > 0)
+  }
+  return { immersed, onScroll }
 }
 
 function PageInput({ page, onGo }: { page: number; onGo: (page: number) => void }) {
@@ -83,6 +98,7 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
   const [openedNoteId, setOpenedNoteId] = useState<string | null>(null)
   const [writing, setWriting] = useState(false)
   const { selected, clear } = useSelectedText()
+  const { immersed, onScroll } = useImmersion()
 
   const total = opened?.document.numPages
   useReadingProgress(book, page, total)
@@ -152,16 +168,20 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
   }
 
   return (
-    <div className="reader">
+    <div className={immersed && !panel ? 'reader immersed' : 'reader'}>
       <header className="reader-bar">
         <Link className="icon-button" to="/biblioteca" aria-label="Voltar para a Biblioteca">
           <Icon name="back" />
         </Link>
         <h1>{book.title}</h1>
         {!timer.startedAt && (
-          <button onClick={() => void timer.start({ bookId: book.id })}>
+          <button
+            aria-label="Cronometrar"
+            title="Cronometrar"
+            onClick={() => void timer.start({ bookId: book.id })}
+          >
             <Icon name="timer" />
-            Cronometrar
+            <span className="only-wide">Cronometrar</span>
           </button>
         )}
         <div className="reader-tools">
@@ -197,7 +217,7 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
         </div>
       </header>
 
-      <div className="reader-body">
+      <div className="reader-body" onScrollCapture={onScroll}>
         {opened ? (
           <PageScroller
             opened={opened}
@@ -227,7 +247,9 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
                 <Icon name="close" />
               </button>
             </header>
-            {panel === 'outline' && <OutlinePanel document={opened.document} onGo={go} />}
+            {panel === 'outline' && (
+              <OutlinePanel document={opened.document} page={page} onGo={go} />
+            )}
             {panel === 'search' && (
               <SearchPanel document={opened.document} query={query} onQuery={setQuery} onGo={go} />
             )}
@@ -271,7 +293,8 @@ export default function ReaderPage() {
   const [params] = useSearchParams()
   const { data } = useStudy()
   const book = data.books.find(({ id }) => id === bookId)
-  if (!book?.fileId) return <EmptyPage title="PDF não encontrado" text="Volte para a Biblioteca." />
+  if (!book?.fileId)
+    return <EmptyPage title="PDF não encontrado" to="/biblioteca" section="a Biblioteca" />
   return (
     <Reader
       key={`${book.id}-${params}`}

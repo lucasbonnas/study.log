@@ -1,6 +1,6 @@
 # study.log
 
-[![CI](https://github.com/lucasbonnas/studylog/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasbonnas/studylog/actions/workflows/ci.yml)
+[![CI](https://github.com/lucasbonnas/study.log/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasbonnas/study.log/actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
 Aplicação web para organizar estudos em trilhas, assistir às aulas, fazer anotações e acompanhar o progresso em um só lugar.
@@ -64,8 +64,8 @@ As regras de acesso são verificadas por testes automatizados em `db/tests`.
 ### 1. Instale o projeto
 
 ```bash
-git clone https://github.com/lucasbonnas/studylog.git
-cd studylog
+git clone https://github.com/lucasbonnas/study.log.git
+cd study.log
 npm install
 cp .env.example .env
 ```
