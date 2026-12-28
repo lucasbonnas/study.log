@@ -5,17 +5,16 @@ import { themed } from '../../components/theme'
 import { useStudy } from '../../data/StudyContext'
 import { GoalDialog } from '../../dialogs/GoalDialog'
 import { HistoryDialog } from '../../dialogs/HistoryDialog'
-import { activityByDay, lastWeeks, totalMinutes } from '../../domain/activity'
+import { activityByDay, lastWeeks } from '../../domain/activity'
 import { toDay } from '../../domain/dates'
 import { greeting } from '../../domain/greeting'
-import { lessonDetails } from '../../domain/labels'
-import { currentStreak } from '../../domain/streak'
 import { currentLesson, queueOf, subjectOfLesson } from '../../domain/trails'
 import { ActivityCard } from './ActivityCard'
 import { CurrentLessonCard } from './CurrentLessonCard'
+import { GoalCard } from './GoalCard'
 import { ReadingCard } from './ReadingCard'
 import { ReviewCard } from './ReviewCard'
-import { GoalCard } from './GoalCard'
+import { UpNextCard } from './UpNextCard'
 
 interface Props {
   userName: string
@@ -30,10 +29,6 @@ export function DashboardPage({ userName, onSignOut }: Props) {
   const now = new Date()
   const today = toDay(now)
   const activity = activityByDay(data)
-  const twoWeeks = lastWeeks(activity, today, 2)
-  const lastWeek = totalMinutes(twoWeeks.slice(0, 7))
-  const week = twoWeeks.slice(7)
-  const goal = data.settings.weeklyGoalMinutes
 
   const lesson = currentLesson(data)
   const subject = lesson && subjectOfLesson(data, lesson)
@@ -44,7 +39,7 @@ export function DashboardPage({ userName, onSignOut }: Props) {
     : []
 
   return (
-    <div style={themed(subject?.color)}>
+    <div className="dashboard-page" style={themed(subject?.color)}>
       <header className="page-header">
         <div>
           <h1>{greeting(userName, now.getHours())}</h1>
@@ -75,32 +70,22 @@ export function DashboardPage({ userName, onSignOut }: Props) {
             </div>
           </section>
         )}
-        <GoalCard week={week} goal={goal} today={today} onEdit={() => setDialog('goal')} />
+        <GoalCard
+          week={lastWeeks(activity, today, 1)}
+          goal={data.settings.weeklyGoalMinutes}
+          today={today}
+          onEdit={() => setDialog('goal')}
+        />
         <div className="today">
           <ReviewCard today={today} />
-          <section className="card panel">
-            <h2>Depois dessa</h2>
-            {!upNext.length && <p className="muted">Nada na fila.</p>}
-            <ul className="list">
-              {upNext.map((item) => (
-                <li key={item.id}>
-                  <Link className="list-button" to={`/trilhas/aula/${item.id}`}>
-                    {item.title}
-                    <small>{lessonDetails(item)}</small>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <UpNextCard lessons={upNext} />
           <ReadingCard />
+          <ActivityCard
+            activity={activity}
+            today={today}
+            onOpenHistory={() => setDialog('history')}
+          />
         </div>
-        <ActivityCard
-          activity={activity}
-          today={today}
-          streak={currentStreak(activity.keys(), today)}
-          lastWeek={lastWeek}
-          onOpenHistory={() => setDialog('history')}
-        />
       </div>
 
       {dialog === 'goal' && <GoalDialog onClose={() => setDialog(null)} />}

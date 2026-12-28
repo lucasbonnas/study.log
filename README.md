@@ -1,39 +1,66 @@
 # Studylog
 
 [![CI](https://github.com/lucasbonnas/studylog/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasbonnas/studylog/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-Aplicação web para organizar estudos em trilhas e acompanhar o progresso de cada aula.
+Aplicação web para organizar estudos em trilhas, assistir às aulas, fazer anotações e acompanhar o progresso em um só lugar.
+
+![Painel do Studylog com a aula atual, a meta da semana, as revisões do dia, a leitura e a atividade](docs/painel.png)
+
+## Sumário
+
+- [Funcionalidades](#funcionalidades)
+- [Tecnologias](#tecnologias)
+- [Arquitetura e segurança](#arquitetura-e-segurança)
+- [Como executar](#como-executar)
+- [Publicação](#publicação)
+- [Comandos](#comandos)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Licença](#licença)
 
 ## Funcionalidades
 
-- Painel com a aula atual, meta semanal, revisões do dia, sequência e calendário de atividade
-- Página da aula com o vídeo e as notas lado a lado
-- Trilhas por tema, etapa e aula, com edição, ordenação, filtros e adição em lote
-- Cronômetro e histórico de sessões de estudo
-- Resumos, notas e dúvidas em Markdown, ligados às aulas, com busca e filtros
-- Revisão espaçada das notas, em intervalos de 1 a 60 dias
-- Biblioteca com leitor de PDF: sumário, busca, zoom, destaques e notas por página
-- Trilha de AI Engineering pronta para usar, com 9 etapas e 56 aulas
-- Instalável na tela inicial do celular
-- Contas individuais, com recuperação de senha e dados isolados por usuário no banco
+- **Painel:** aula atual, meta semanal, revisões do dia, leitura em andamento e calendário de atividade.
+- **Trilhas:** temas divididos em etapas e aulas, com edição, ordenação, filtros e adição em lote.
+- **Aulas:** vídeo e anotações na mesma tela, com situação da aula e cronômetro de estudo.
+- **Notas:** resumos, dúvidas e anotações em Markdown, com salvamento automático e busca.
+- **Revisão espaçada:** os resumos voltam em intervalos de 1 a 60 dias.
+- **Biblioteca:** leitor de PDF com sumário, busca, zoom, destaques e notas por página.
+- **Modelo pronto:** trilha de AI Engineering com 9 etapas e 56 aulas.
+
+A interface se adapta a celulares e computadores e pode ser instalada na tela inicial.
 
 ## Tecnologias
 
-- **Interface:** React, TypeScript e Vite
-- **Banco de dados e autenticação:** Neon (PostgreSQL, Data API e Better Auth)
-- **Arquivos:** Neon Object Storage, com endereços temporários gerados em uma função da Vercel
-- **Leitor:** PDF.js
-- **Testes:** Vitest, Testing Library e PGlite
-- **Integração contínua:** GitHub Actions
+| Camada                | Ferramentas                                        |
+| --------------------- | -------------------------------------------------- |
+| Interface             | React, TypeScript, React Router e Vite             |
+| Banco e autenticação  | Neon (PostgreSQL, Data API e Better Auth)          |
+| Armazenamento de PDFs | Neon Object Storage                                |
+| Função de servidor    | Vercel Functions                                   |
+| Leitor de PDF         | PDF.js                                             |
+| Testes e qualidade    | Vitest, Testing Library, PGlite, ESLint e Prettier |
+| Integração contínua   | GitHub Actions                                     |
+
+## Arquitetura e segurança
+
+O navegador acessa o banco diretamente pela Data API do Neon, com o token de quem fez login. A única função de servidor, `/api/files`, cuida dos PDFs.
+
+- **Isolamento dos dados:** todas as tabelas usam segurança em nível de linha (RLS). Cada pessoa lê e altera apenas os próprios registros, e as chaves estrangeiras impedem vínculos com dados de outra conta.
+- **PDFs privados:** a função confere no banco se o arquivo pertence a quem pediu e só então gera um endereço temporário, válido por 5 minutos para leitura e 15 para envio.
+- **Credenciais:** as chaves de armazenamento ficam somente no servidor. As URLs do Neon enviadas ao navegador são públicas por natureza e não dão acesso aos dados sem login.
+
+As regras de acesso são verificadas por testes automatizados em `db/tests`.
 
 ## Como executar
 
 ### Pré-requisitos
 
 - Node.js 22 ou superior
-- Um projeto no [Neon](https://neon.com) com Better Auth e Data API ativados e um bucket privado chamado `pdfs`
+- Um projeto no [Neon](https://neon.com) com Better Auth e Data API ativados
+- Um bucket privado chamado `pdfs` no Object Storage do Neon, necessário apenas para usar PDFs
 
-### Instalação
+### 1. Instale o projeto
 
 ```bash
 git clone https://github.com/lucasbonnas/studylog.git
@@ -42,9 +69,11 @@ npm install
 cp .env.example .env
 ```
 
+### 2. Configure as variáveis de ambiente
+
 Preencha o arquivo `.env`:
 
-| Variável                    | Onde é lida          | Descrição                           |
+| Variável                    | Uso                  | Descrição                           |
 | --------------------------- | -------------------- | ----------------------------------- |
 | `VITE_NEON_AUTH_URL`        | Navegador            | URL do Better Auth                  |
 | `VITE_NEON_DATA_API_URL`    | Navegador e servidor | URL da Data API                     |
@@ -53,33 +82,53 @@ Preencha o arquivo `.env`:
 | `STORAGE_ACCESS_KEY_ID`     | Servidor             | Identificador da credencial         |
 | `STORAGE_SECRET_ACCESS_KEY` | Servidor             | Segredo da credencial               |
 
-A credencial é criada no console do Neon, em **Settings → Credentials**, com os escopos `storage:read` e `storage:write`. As variáveis do servidor são secretas e não devem receber o prefixo `VITE_`. Sem elas, tudo funciona, exceto o envio e a leitura de PDFs.
+A credencial de armazenamento é criada no console do Neon, em **Settings → Credentials**, com os escopos `storage:read` e `storage:write`. Sem as variáveis `STORAGE_*`, a aplicação funciona, exceto pelo envio e pela leitura de PDFs.
 
-Execute os arquivos de `db/migrations` em ordem no SQL Editor do Neon e atualize o cache de esquema da Data API. Em seguida, inicie a aplicação:
+> [!WARNING]
+> Variáveis com o prefixo `VITE_` são incluídas no código enviado ao navegador. Nunca use esse prefixo em segredos.
+
+### 3. Prepare o banco
+
+1. Execute os arquivos de `db/migrations`, em ordem, no SQL Editor do Neon.
+2. Atualize o cache de esquema da Data API.
+3. Crie sua conta de acesso no console do Neon. A aplicação não tem tela de cadastro.
+
+### 4. Inicie a aplicação
 
 ```bash
 npm run dev
 ```
 
-A aplicação fica disponível em `http://localhost:5173`.
+Acesse `http://localhost:5173`.
+
+## Publicação
+
+1. Importe o repositório na [Vercel](https://vercel.com). As configurações de build estão em `vercel.json`.
+2. Cadastre as mesmas variáveis do arquivo `.env`.
+3. No Neon, adicione o endereço do site aos domínios confiáveis do Better Auth.
+4. Para uso pessoal, desative no Neon o cadastro de novos usuários e remova os provedores de login social que não usar. O Google vem ativado por padrão.
 
 ## Comandos
 
-| Comando           | Descrição                                |
-| ----------------- | ---------------------------------------- |
-| `npm run dev`     | Inicia o ambiente de desenvolvimento     |
-| `npm run build`   | Gera a versão de produção                |
-| `npm run preview` | Serve localmente a versão de produção    |
-| `npm test`        | Executa os testes                        |
-| `npm run check`   | Executa formatação, lint, testes e build |
+| Comando           | Descrição                                        |
+| ----------------- | ------------------------------------------------ |
+| `npm run dev`     | Inicia o ambiente de desenvolvimento             |
+| `npm run build`   | Verifica os tipos e gera a versão de produção    |
+| `npm run preview` | Serve localmente a versão de produção, sem a API |
+| `npm test`        | Executa os testes                                |
+| `npm run lint`    | Analisa o código com o ESLint                    |
+| `npm run format`  | Formata os arquivos com o Prettier               |
+| `npm run check`   | Executa formatação, lint, testes e build         |
+
+O comando `npm run check` também roda no GitHub Actions a cada pull request e a cada envio para a `main`.
 
 ## Estrutura do projeto
 
 ```text
-api/            Funções da Vercel
+api/            Função da Vercel
 db/
   migrations/   Esquema do banco e políticas de acesso
-  tests/        Testes do esquema
+  tests/        Testes do esquema e das políticas
 server/         Acesso ao armazenamento de arquivos
 src/
   components/   Componentes reutilizáveis

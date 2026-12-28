@@ -10,12 +10,11 @@ export function ReadingCard() {
 
   return (
     <section className="card panel reading">
-      <h2>Leitura</h2>
-      <p>
-        {book.title}
-        <small>{pageLabel(book)}</small>
-      </p>
-      <ProgressBar percent={bookPercent(book)} label={`Leitura de ${book.title}`} />
+      <div>
+        <h2>{book.title}</h2>
+        <p className="muted">{pageLabel(book)}</p>
+        <ProgressBar percent={bookPercent(book)} label={`Leitura de ${book.title}`} />
+      </div>
       <Link className="button" to={book.fileId ? `/biblioteca/${book.id}` : '/biblioteca'}>
         Continuar lendo
       </Link>

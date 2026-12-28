@@ -15,7 +15,7 @@ export function CurrentLessonCard({ lesson, subject }: { lesson: Lesson; subject
     <section className="card current">
       <p>{subject.title}</p>
       <h2>{lesson.title}</h2>
-      <p>{lesson.why}</p>
+      <p className="why">{lesson.why}</p>
       <div className="row start">
         <Link className="button light" to={`/trilhas/aula/${lesson.id}`}>
           {lesson.status === 'doing' ? 'Continuar aula' : 'Começar aula'}

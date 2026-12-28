@@ -178,7 +178,7 @@ describe('painel', () => {
       minutes: 60,
     }))
     open('/', repository)
-    expect(await screen.findByText('2 dias')).toBeInTheDocument()
+    expect(await screen.findByText('2 dias seguidos')).toBeInTheDocument()
     await click('Mudar')
     fill('Horas por semana', '10')
     await click('Salvar')
