@@ -1,0 +1,620 @@
+{
+  "title": "AI Engineering",
+  "goal": "De tokens e atenção a agentes em produção.",
+  "color": "#0b6467",
+  "stages": [
+    {
+      "title": "Intuição: o que é um LLM",
+      "goal": "Explicar tokens, embeddings e atenção sem fórmulas.",
+      "lessons": [
+        {
+          "title": "Transformers, a tecnologia por trás dos LLMs",
+          "kind": "video",
+          "minutes": 27,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=wjZofJX0v4M",
+          "source": "3Blue1Brown",
+          "topics": "Tokens, embeddings, visão geral do Transformer",
+          "why": "A melhor porta de entrada visual antes das aulas densas."
+        },
+        {
+          "title": "Atenção em Transformers, passo a passo",
+          "kind": "video",
+          "minutes": 26,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+          "source": "3Blue1Brown",
+          "topics": "Query, key, value, múltiplas cabeças",
+          "why": "Deixa claro o que query, key e value fazem."
+        },
+        {
+          "title": "Deep Dive into LLMs like ChatGPT",
+          "kind": "video",
+          "minutes": 211,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
+          "source": "Andrej Karpathy",
+          "topics": "Dados, tokenização, pré-treino, pós-treino, alucinação",
+          "why": "Mostra o caminho inteiro, dos dados até o assistente pronto."
+        },
+        {
+          "title": "But what is a neural network?",
+          "kind": "video",
+          "minutes": 19,
+          "optional": true,
+          "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+          "source": "3Blue1Brown",
+          "topics": "Neurônios, camadas, pesos",
+          "why": "Revisão rápida, caso redes neurais estejam enferrujadas."
+        }
+      ]
+    },
+    {
+      "title": "Transformers por dentro",
+      "goal": "Entender cada bloco da arquitetura e como o modelo gera texto.",
+      "lessons": [
+        {
+          "title": "Aula 1: Transformers",
+          "kind": "video",
+          "minutes": 104,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=114i2Kz-LZA&list=PLakGfbKCei80&index=1",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture1.pdf",
+          "source": "Stanford CME 295",
+          "topics": "Tokenização, embeddings, RNN e LSTM, atenção, arquitetura",
+          "why": "Coloca matemática na intuição da etapa 1."
+        },
+        {
+          "title": "Aula 2: Large Language Models",
+          "kind": "video",
+          "minutes": 103,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=GaIeu3npx04&list=PLakGfbKCei80&index=2",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture2.pdf",
+          "source": "Stanford CME 295",
+          "topics": "Mixture of experts, embeddings de posição, contexto, amostragem",
+          "why": "Leva do Transformer original aos modelos de hoje."
+        },
+        {
+          "title": "Capítulo 2: Understanding Foundation Models",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Dados de treino, escala, pós-treino, amostragem",
+          "why": "Liga a arquitetura às decisões de quem constrói produto. O link abre o resumo oficial."
+        }
+      ]
+    },
+    {
+      "title": "Construir um GPT do zero",
+      "goal": "Programar backpropagation, atenção e um tokenizador em Python.",
+      "lessons": [
+        {
+          "title": "Backpropagation: construindo o micrograd",
+          "kind": "video",
+          "minutes": 145,
+          "optional": false,
+          "url": "https://youtu.be/VMj-3S1tku0",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Derivadas, grafo de cálculo, treino de uma rede",
+          "why": "A base de todo treino de rede neural, em Python puro."
+        },
+        {
+          "title": "makemore 1: modelo de bigramas",
+          "kind": "video",
+          "minutes": 117,
+          "optional": false,
+          "url": "https://youtu.be/PaCmpygFfXo",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "PyTorch, probabilidade do próximo caractere, função de perda",
+          "why": "O modelo de linguagem mais simples possível."
+        },
+        {
+          "title": "makemore 2: MLP e embeddings",
+          "kind": "video",
+          "minutes": 75,
+          "optional": false,
+          "url": "https://youtu.be/TCH_1BHY58I",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Embeddings, taxa de aprendizado, treino e validação",
+          "why": "Você cria seus primeiros embeddings na prática."
+        },
+        {
+          "title": "Let's build GPT, do zero, em código",
+          "kind": "video",
+          "minutes": 116,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Self-attention, múltiplas cabeças, conexões residuais",
+          "why": "A aula central da etapa: você escreve a atenção linha a linha."
+        },
+        {
+          "title": "Let's build the GPT Tokenizer",
+          "kind": "video",
+          "minutes": 133,
+          "optional": false,
+          "url": "https://youtu.be/zduSFxRajkE",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Byte pair encoding, tokens especiais",
+          "why": "Explica muitos erros estranhos dos LLMs."
+        },
+        {
+          "title": "Projeto: mini-GPT no GitHub",
+          "kind": "project",
+          "minutes": 0,
+          "optional": false,
+          "topics": "PyTorch, treino, documentação",
+          "why": "Treine um GPT pequeno com um texto à sua escolha e explique as decisões no README."
+        },
+        {
+          "title": "makemore 3: ativações, gradientes e BatchNorm",
+          "kind": "video",
+          "minutes": 115,
+          "optional": true,
+          "url": "https://youtu.be/P6sfmUTpUmc",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Inicialização, diagnóstico de treino",
+          "why": "Útil para quem vai treinar redes próprias."
+        },
+        {
+          "title": "makemore 4: backprop à mão",
+          "kind": "video",
+          "minutes": 115,
+          "optional": true,
+          "url": "https://youtu.be/q8SA3rM6ckI",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Gradientes manuais",
+          "why": "Exercício pesado de matemática."
+        },
+        {
+          "title": "makemore 5: WaveNet",
+          "kind": "video",
+          "minutes": 56,
+          "optional": true,
+          "url": "https://youtu.be/t3YJ5hKiMQ0",
+          "source": "Zero to Hero, Karpathy",
+          "topics": "Redes convolucionais causais",
+          "why": "Arquitetura anterior ao Transformer. Pode pular."
+        }
+      ]
+    },
+    {
+      "title": "Treino e fine-tuning",
+      "goal": "Adaptar um modelo aberto aos seus dados e saber quando isso vale a pena.",
+      "lessons": [
+        {
+          "title": "Aula 3: LLM training",
+          "kind": "video",
+          "minutes": 105,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=S3bCDcJhz4s&list=PLakGfbKCei80&index=3",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture3.pdf",
+          "source": "Stanford CME 295",
+          "topics": "Pré-treino, fine-tuning supervisionado, LoRA, RLHF, DPO",
+          "why": "O mapa de todas as formas de treinar e ajustar."
+        },
+        {
+          "title": "Capítulo 2: Using Transformers",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://huggingface.co/learn/llm-course/chapter2/1",
+          "source": "LLM Course, Hugging Face",
+          "topics": "Modelos, tokenizers, lotes",
+          "why": "A biblioteca padrão para modelos abertos."
+        },
+        {
+          "title": "Capítulo 3: Fine-tuning a pretrained model",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://huggingface.co/learn/llm-course/chapter3/1",
+          "source": "LLM Course, Hugging Face",
+          "topics": "Trainer, ciclo de treino, métricas",
+          "why": "Seu primeiro ajuste de modelo, do começo ao fim."
+        },
+        {
+          "title": "Capítulo 11: Fine-tune Large Language Models",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://huggingface.co/learn/llm-course/chapter11/1",
+          "source": "LLM Course, Hugging Face",
+          "topics": "Chat templates, SFT, LoRA, avaliação",
+          "why": "O método que se usa hoje para ajustar LLMs."
+        },
+        {
+          "title": "Capítulo 7: Finetuning",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Quando ajustar, memória, LoRA",
+          "why": "Ensina a decidir entre fine-tuning, RAG e um prompt melhor."
+        },
+        {
+          "title": "Projeto: modelo ajustado e publicado no Hub",
+          "kind": "project",
+          "minutes": 0,
+          "optional": false,
+          "topics": "LoRA, dataset próprio, model card",
+          "why": "Ajuste um modelo pequeno com LoRA e compare com o original."
+        },
+        {
+          "title": "Capítulo 8: Dataset Engineering",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Qualidade de dados, dados sintéticos",
+          "why": "Para quando você montar seu próprio conjunto de dados."
+        },
+        {
+          "title": "Aula 4: Reinforcement learning with LLMs",
+          "kind": "video",
+          "minutes": 103,
+          "optional": true,
+          "url": "https://www.youtube.com/watch?v=3Vaj0Oka_t4&list=PLakGfbKCei80&index=4",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture4.pdf",
+          "source": "Stanford CME 295",
+          "topics": "Policy gradients, PPO, GRPO",
+          "why": "Como se treinam modelos de raciocínio. Densa em matemática."
+        },
+        {
+          "title": "Capítulo 12: Build Reasoning Models",
+          "kind": "course",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://huggingface.co/learn/llm-course/chapter12/1",
+          "source": "LLM Course, Hugging Face",
+          "topics": "Open R1, GRPO",
+          "why": "A parte prática da aula de aprendizado por reforço."
+        }
+      ]
+    },
+    {
+      "title": "Aplicações: prompts e RAG",
+      "goal": "Fazer um modelo responder com base nos seus documentos.",
+      "lessons": [
+        {
+          "title": "Capítulo 1: Introduction to Building AI Applications",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Casos de uso, planejamento, camadas da stack",
+          "why": "Define o que um engenheiro de IA faz."
+        },
+        {
+          "title": "Capítulo 5: Prompt Engineering",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Contexto, exemplos, ataques a prompts",
+          "why": "A técnica mais barata, a primeira a tentar."
+        },
+        {
+          "title": "Capítulo 6: RAG and Agents",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Busca por termos e por embeddings, chunking, reranking",
+          "why": "A melhor visão geral de RAG em um capítulo."
+        },
+        {
+          "title": "Contextual Retrieval",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://www.anthropic.com/news/contextual-retrieval",
+          "source": "Anthropic",
+          "topics": "BM25, embeddings, reranking",
+          "why": "Mostra com números como reduzir falhas de busca."
+        },
+        {
+          "title": "Projeto: RAG sobre documentos seus",
+          "kind": "project",
+          "minutes": 0,
+          "optional": false,
+          "topics": "Embeddings, banco vetorial, citações",
+          "why": "Comece simples, sem framework. Ele cresce nas próximas duas etapas."
+        },
+        {
+          "title": "Curso de RAG, Zain Hasan",
+          "kind": "course",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://www.deeplearning.ai/courses/retrieval-augmented-generation",
+          "source": "DeepLearning.AI",
+          "topics": "Busca híbrida, bancos vetoriais, produção",
+          "why": "O curso mais completo sobre RAG, com 26 horas. Só o módulo 1 é gratuito."
+        }
+      ]
+    },
+    {
+      "title": "Avaliação",
+      "goal": "Medir se a aplicação funciona e descobrir onde ela erra.",
+      "lessons": [
+        {
+          "title": "Aula 7: LLM evaluation",
+          "kind": "video",
+          "minutes": 105,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=uoSynlTDyMs&list=PLakGfbKCei80&index=7",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture7.pdf",
+          "source": "Stanford CME 295",
+          "topics": "Métricas, LLM como juiz, vieses, benchmarks",
+          "why": "A base conceitual da avaliação."
+        },
+        {
+          "title": "Capítulos 3 e 4: avaliação",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Metodologia, escolha de modelo, critérios",
+          "why": "Transforma avaliação em processo de trabalho."
+        },
+        {
+          "title": "AI Evals: Everything You Need to Know",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://hamel.dev/blog/posts/evals-faq/",
+          "source": "Hamel Husain e Shreya Shankar",
+          "topics": "Análise de erros, traces, LLM como juiz",
+          "why": "Referência prática sobre avaliação de produto. Comece pelo guia para iniciantes."
+        },
+        {
+          "title": "Projeto: testes para o seu RAG",
+          "kind": "project",
+          "minutes": 0,
+          "optional": false,
+          "topics": "Conjunto de perguntas, análise de erros, métricas",
+          "why": "Crie um conjunto de perguntas, classifique os erros e mostre a melhora entre versões."
+        }
+      ]
+    },
+    {
+      "title": "Produção",
+      "goal": "Colocar a aplicação no ar com API, contêiner, custo e segurança sob controle.",
+      "lessons": [
+        {
+          "title": "FastAPI: tutorial oficial",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://fastapi.tiangolo.com/tutorial/",
+          "source": "FastAPI",
+          "topics": "Rotas, validação, erros",
+          "why": "Transforma seu código Python em uma API."
+        },
+        {
+          "title": "Docker: primeiros passos",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://docs.docker.com/get-started/",
+          "source": "Docker",
+          "topics": "Imagens, contêineres",
+          "why": "Faz a aplicação rodar igual em qualquer máquina."
+        },
+        {
+          "title": "Aula 5: LLM systems",
+          "kind": "video",
+          "minutes": 107,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=25KIyaeI_Fg&list=PLakGfbKCei80&index=5",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture5.pdf",
+          "source": "Stanford CME 295",
+          "topics": "KV cache, speculative decoding, treino distribuído",
+          "why": "Explica de onde vêm a latência e o custo."
+        },
+        {
+          "title": "Capítulos 9 e 10: inferência e arquitetura",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+          "source": "AI Engineering, Chip Huyen",
+          "topics": "Otimização, cache, monitoramento, feedback",
+          "why": "O desenho de uma aplicação de IA completa."
+        },
+        {
+          "title": "Top 10 de riscos para LLMs",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://genai.owasp.org/llm-top-10/",
+          "source": "OWASP",
+          "topics": "Prompt injection, vazamento de dados",
+          "why": "O mínimo de segurança antes de abrir para usuários."
+        },
+        {
+          "title": "Projeto: seu RAG no ar",
+          "kind": "project",
+          "minutes": 0,
+          "optional": false,
+          "topics": "FastAPI, Docker, registros de uso, link público",
+          "why": "Publique com link aberto e README. É a peça principal do portfólio."
+        }
+      ]
+    },
+    {
+      "title": "Agentes",
+      "goal": "Criar agentes que usam ferramentas, com contexto e testes bem desenhados.",
+      "lessons": [
+        {
+          "title": "Building effective agents",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "source": "Anthropic",
+          "topics": "Workflows e agentes, padrões de composição",
+          "why": "Ensina quando não usar um agente."
+        },
+        {
+          "title": "Aula 6: AI Agents",
+          "kind": "video",
+          "minutes": 101,
+          "optional": false,
+          "url": "https://www.youtube.com/watch?v=nU2a2lm6vDE&list=PLakGfbKCei80&index=6",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture6.pdf",
+          "source": "Stanford CME 295",
+          "topics": "Tool calling, MCP, compactação de contexto, agentes de código",
+          "why": "Junta RAG, ferramentas e MCP em um só quadro."
+        },
+        {
+          "title": "Agentic AI, Andrew Ng",
+          "kind": "course",
+          "minutes": 595,
+          "optional": false,
+          "url": "https://www.deeplearning.ai/courses/agentic-ai",
+          "source": "DeepLearning.AI",
+          "topics": "Reflexão, uso de ferramentas, planejamento, análise de erros",
+          "why": "Constrói cada padrão do zero, antes dos frameworks. Vídeos gratuitos, exercícios pagos."
+        },
+        {
+          "title": "Unidade 1: Introduction to Agents",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://huggingface.co/learn/agents-course/unit1/introduction",
+          "source": "Agents Course, Hugging Face",
+          "topics": "Ciclo pensar, agir, observar",
+          "why": "Primeiro agente funcionando. Necessária para o certificado."
+        },
+        {
+          "title": "Unidade 2.3: LangGraph",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://huggingface.co/learn/agents-course/unit2/langgraph/introduction",
+          "source": "Agents Course, Hugging Face",
+          "topics": "Grafos de estado, controle de fluxo",
+          "why": "Dos três frameworks do curso, o mais voltado para produção."
+        },
+        {
+          "title": "Effective context engineering for AI agents",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+          "source": "Anthropic",
+          "topics": "Contexto, memória, compactação",
+          "why": "O que colocar no contexto do agente e o que deixar fora."
+        },
+        {
+          "title": "Writing effective tools for agents",
+          "kind": "reading",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://anthropic.com/engineering/writing-tools-for-agents",
+          "source": "Anthropic",
+          "topics": "Desenho e avaliação de ferramentas",
+          "why": "Ferramenta mal descrita é causa comum de agente ruim."
+        },
+        {
+          "title": "Build an MCP server",
+          "kind": "course",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://modelcontextprotocol.io/docs/develop/build-server",
+          "source": "Model Context Protocol",
+          "topics": "Tools, resources, prompts",
+          "why": "O padrão para conectar agentes a sistemas externos."
+        },
+        {
+          "title": "Projeto: agente avaliado e certificado",
+          "kind": "project",
+          "minutes": 0,
+          "optional": false,
+          "url": "https://huggingface.co/learn/agents-course/unit4/introduction",
+          "source": "Agents Course, Hugging Face",
+          "topics": "Benchmark GAIA, ferramentas",
+          "why": "Passe no projeto final da Hugging Face e leve o certificado gratuito."
+        },
+        {
+          "title": "Bônus 2: observabilidade e avaliação de agentes",
+          "kind": "course",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://huggingface.co/learn/agents-course/bonus-unit2/introduction",
+          "source": "Agents Course, Hugging Face",
+          "topics": "Traces, métricas",
+          "why": "Para acompanhar um agente em uso real."
+        },
+        {
+          "title": "Unidade 3: agentic RAG",
+          "kind": "course",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/introduction",
+          "source": "Agents Course, Hugging Face",
+          "topics": "Agente com busca",
+          "why": "Junta esta etapa com o seu projeto de RAG."
+        }
+      ]
+    },
+    {
+      "title": "Avançado",
+      "goal": "Só se você quiser treinar modelos, não apenas usá-los. Tudo opcional.",
+      "lessons": [
+        {
+          "title": "CS336: Language Modeling from Scratch",
+          "kind": "video",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://www.youtube.com/watch?v=JuoVZkPBiKk&list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV",
+          "source": "Stanford",
+          "topics": "Dados, arquitetura, GPUs, leis de escala, alinhamento",
+          "why": "O curso mais completo sobre treinar modelos. Exige domínio de PyTorch."
+        },
+        {
+          "title": "CS336: os 5 trabalhos de programação",
+          "kind": "project",
+          "minutes": 0,
+          "optional": true,
+          "url": "https://cs336.stanford.edu",
+          "source": "Stanford",
+          "topics": "Do tokenizador ao alinhamento",
+          "why": "Onde se aprende de verdade no curso. Reserve bastante tempo."
+        },
+        {
+          "title": "Aula 8: Diffusion LLMs",
+          "kind": "video",
+          "minutes": 108,
+          "optional": true,
+          "url": "https://www.youtube.com/watch?v=rkByitBwAQo&list=PLakGfbKCei80&index=8",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture8.pdf",
+          "source": "Stanford CME 295",
+          "topics": "Difusão contínua, discreta e mascarada",
+          "why": "Linha de pesquisa recente, pouco exigida no dia a dia."
+        },
+        {
+          "title": "Aula 9: Trending topics",
+          "kind": "video",
+          "minutes": 105,
+          "optional": true,
+          "url": "https://www.youtube.com/watch?v=gx4J9WvG1cY&list=PLakGfbKCei80&index=9",
+          "slidesUrl": "https://cme295.stanford.edu/slides/fall26-cme295-lecture9.pdf",
+          "source": "Stanford CME 295",
+          "topics": "Multimodalidade, Vision Transformer",
+          "why": "Panorama do que vem depois."
+        }
+      ]
+    }
+  ]
+}
