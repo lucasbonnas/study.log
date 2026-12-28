@@ -35,7 +35,7 @@ Criei o study.log para organizar os meus próprios estudos. A ideia é abrir um 
 - **Aulas:** vídeo e anotações na mesma tela, com situação da aula e cronômetro de estudo.
 - **Notas:** resumos, dúvidas e anotações em Markdown, agrupados por tema, com salvamento automático e busca.
 - **Revisão espaçada:** os resumos voltam em intervalos de 1 a 60 dias.
-- **Biblioteca:** leitor de PDF com sumário, busca, zoom, destaques e notas por página. O livro abre antes de terminar o download e fica guardado no aparelho.
+- **Biblioteca:** leitor de PDF com sumário, busca, zoom, destaques, notas por página e download do arquivo. O livro abre antes de terminar o download e fica guardado no aparelho.
 - **Resumos de livros:** o essencial de cada livro em Markdown, escrito no app ou importado de um arquivo `.md`.
 - **Modelo pronto:** trilha de AI Engineering com 9 etapas e 58 aulas.
 

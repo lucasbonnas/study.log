@@ -82,7 +82,7 @@ function Study({ lesson }: { lesson: Lesson }) {
                   rel="noopener"
                 >
                   <Icon name="external" />
-                  {video ? 'Abrir no YouTube' : book?.fileId ? 'Abrir link' : openLabel(lesson)}
+                  {book?.fileId ? 'Abrir link' : openLabel(lesson)}
                 </a>
               )}
               {lesson.slidesUrl && (

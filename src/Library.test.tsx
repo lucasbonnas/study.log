@@ -77,6 +77,43 @@ it('exclui o livro com o PDF, mas só se o PDF sair', async () => {
   expect(saved.size).toBe(0)
 })
 
+it('baixa o PDF com o título do livro', async () => {
+  const { files } = setup('/biblioteca', [{ title: 'IA: do zero', fileId: 'arquivo' }])
+  const { open } = files
+  const bytes = new Uint8Array(5_000_000).fill(7)
+  files.open = vi
+    .fn(open)
+    .mockRejectedValueOnce(new Error('sem rede'))
+    .mockResolvedValueOnce({
+      size: bytes.length,
+      read: async (begin: number, end: number) => bytes.slice(begin, end),
+    })
+  const saved: { name: string; size: number }[] = []
+  let size = 0
+  URL.createObjectURL = (content) => {
+    size = (content as Blob).size
+    return 'blob:pdf'
+  }
+  URL.revokeObjectURL = () => {}
+  const clicked = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push({ name: this.download, size })
+  })
+
+  await click('Editar IA: do zero')
+  await click('Baixar PDF')
+  expect(await screen.findByText(/Não consegui baixar o PDF/)).toBeInTheDocument()
+  // Aos pedaços, vindo da nuvem.
+  await click('Baixar PDF')
+  await waitFor(() => expect(saved).toEqual([{ name: 'IA do zero.pdf', size: bytes.length }]))
+  expect(screen.queryByText(/Não consegui baixar o PDF/)).toBeNull()
+  // Inteiro, já guardado no aparelho.
+  await click('Baixar PDF')
+  await waitFor(() => expect(saved[1]).toEqual({ name: 'IA do zero.pdf', size: 4 }))
+  clicked.mockRestore()
+})
+
 it('importa um resumo em Markdown, mostra formatado e permite editar', async () => {
   const { repository } = setup('/biblioteca', [{}])
   fireEvent.click(await screen.findByRole('link', { name: 'Resumo de Livro' }))

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Dialog } from '../components/Dialog'
+import { DownloadPdf } from '../components/DownloadPdf'
 import { Icon } from '../components/Icon'
 import { RecordForm, type Values } from '../components/RecordForm'
 import { checkPdf, FileError, useFiles } from '../data/fileStore'
@@ -92,7 +93,9 @@ export function BookDialog({ book, onClose }: { book?: Book; onClose: () => void
     // Fechar no meio do envio deixaria a pessoa sem saber se deu certo.
     <Dialog title={book ? 'Editar livro' : 'Adicionar livro'} onClose={() => !status && onClose()}>
       <RecordForm onSubmit={save} onDelete={book && (() => void deleteBook())}>
-        {!book?.fileId && (
+        {book?.fileId ? (
+          <DownloadPdf book={book} fileId={book.fileId} />
+        ) : (
           <label className="file">
             <Icon name="upload" />
             {file?.name ?? 'PDF: escolha ou arraste o arquivo'}
