@@ -1,27 +1,27 @@
 import { describe, expect, it } from 'vitest'
+import { activityByDay, intensity, lastWeeks, totalMinutes, weekdayIndex } from './activity'
+import { parseLessons } from './bulk'
 import { addDays, formatMinutes, toDay } from './dates'
-import { nextLesson, stageProgress, subjectProgress } from './progress'
+import { greeting } from './greeting'
 import { answerReview, isDue, startReview } from './review'
 import { currentStreak } from './streak'
-import type { Lesson, Stage, Subject } from './types'
+import { currentLesson, lessonsOfSubject, progressOf, queueOf } from './trails'
+import type { Lesson, StudyData } from './types'
+import { emptyData, makeLesson } from '../test/fixtures'
 
-const lesson = (id: string, extra: Partial<Lesson> = {}): Lesson => ({
-  id,
-  title: id,
-  kind: 'video',
-  status: 'todo',
-  optional: false,
-  minutes: 0,
-  ...extra,
-})
-const stage = (id: string, lessons: Lesson[]): Stage => ({ id, title: id, goal: '', lessons })
-const subject = (stages: Stage[]): Subject => ({
-  id: 's',
-  title: 's',
-  goal: '',
-  color: '#000000',
-  stages,
-})
+function dataWith(lessons: Partial<Lesson>[]): StudyData {
+  return {
+    ...emptyData(),
+    subjects: [{ id: 's', title: 'Tema', goal: '', color: '#0b6467', position: 1 }],
+    stages: [
+      { id: 'b', subjectId: 's', title: 'Segunda', goal: '', position: 2 },
+      { id: 'a', subjectId: 's', title: 'Primeira', goal: '', position: 1 },
+    ],
+    lessons: lessons.map((lesson, index) =>
+      makeLesson({ id: String(index), stageId: 'a', position: index, ...lesson }),
+    ),
+  }
+}
 
 describe('datas', () => {
   it('usa o dia local, mesmo perto da meia-noite', () => {
@@ -36,29 +36,80 @@ describe('datas', () => {
   })
 })
 
-describe('progresso', () => {
-  it('ignora opcionais', () => {
-    const a = stage('a', [lesson('1', { status: 'done' }), lesson('2', { optional: true })])
-    expect(stageProgress(a)).toEqual({ done: 1, total: 1, percent: 100 })
+describe('trilhas', () => {
+  it('ignora opcionais no progresso, a não ser que só existam opcionais', () => {
+    const done = makeLesson({ status: 'done' })
+    const optional = makeLesson({ optional: true })
+    expect(progressOf([done, optional])).toEqual({ done: 1, total: 1, percent: 100 })
+    expect(progressOf([optional]).total).toBe(1)
+    expect(progressOf([]).percent).toBe(0)
   })
-  it('conta os opcionais quando a etapa só tem opcionais, sem afetar o tema', () => {
-    const required = stage('a', [lesson('1', { status: 'done' })])
-    const extra = stage('b', [lesson('2', { optional: true })])
-    expect(stageProgress(extra).total).toBe(1)
-    expect(subjectProgress(subject([required, extra]))).toEqual({ done: 1, total: 1, percent: 100 })
+  it('segue a ordem das etapas, não a de chegada', () => {
+    const data = dataWith([{ id: 'x', stageId: 'b' }, { id: 'y' }])
+    expect(lessonsOfSubject(data, 's').map((l) => l.id)).toEqual(['y', 'x'])
   })
-  it('não divide por zero em tema vazio', () => {
-    expect(subjectProgress(subject([])).percent).toBe(0)
-  })
-  it('prioriza a aula em andamento', () => {
-    const s = subject([stage('a', [lesson('1'), lesson('2', { status: 'doing' })])])
-    expect(nextLesson(s)?.id).toBe('2')
-  })
-  it('não sugere opcionais nem concluídas', () => {
-    const s = subject([
-      stage('a', [lesson('1', { status: 'done' }), lesson('2', { optional: true })]),
+  it('deixa fora da fila as concluídas e as opcionais não começadas', () => {
+    const data = dataWith([
+      { id: 'feita', status: 'done' },
+      { id: 'opcional', optional: true },
+      { id: 'opcional-aberta', optional: true, status: 'doing' },
+      { id: 'pendente' },
     ])
-    expect(nextLesson(s)).toBeUndefined()
+    expect(queueOf(data, 's').map((l) => l.id)).toEqual(['opcional-aberta', 'pendente'])
+  })
+  it('retoma a aula estudada por último', () => {
+    const data = dataWith([
+      { id: 'nova' },
+      { id: 'antiga', status: 'doing', lastStudiedAt: '2026-12-01T10:00:00Z' },
+      { id: 'recente', status: 'doing', lastStudiedAt: '2026-12-20T10:00:00Z' },
+    ])
+    expect(currentLesson(data)?.id).toBe('recente')
+    expect(currentLesson(dataWith([{ status: 'done' }]))).toBeUndefined()
+  })
+})
+
+describe('atividade', () => {
+  const sunday = '2026-12-27'
+  it('começa a semana na segunda', () => {
+    expect([weekdayIndex(sunday), weekdayIndex('2026-12-21')]).toEqual([6, 0])
+    const days = lastWeeks(new Map(), sunday, 2)
+    expect([days.length, days[0]!.day, days.at(-1)!.day]).toEqual([14, '2026-12-14', sunday])
+  })
+  it('soma sessões do mesmo dia e conta aulas concluídas', () => {
+    const data = dataWith([{ status: 'done', completedOn: sunday }])
+    data.sessions = [20, 45].map((minutes, i) => ({
+      id: String(i),
+      lessonId: null,
+      bookId: null,
+      studiedOn: sunday,
+      minutes,
+    }))
+    const week = lastWeeks(activityByDay(data), sunday, 1)
+    expect(week.at(-1)).toEqual({ day: sunday, minutes: 65, completed: 1 })
+    expect(totalMinutes(week)).toBe(65)
+  })
+  it('gradua a intensidade', () => {
+    const level = (minutes: number, completed = 0) => intensity({ day: '', minutes, completed })
+    expect([level(0), level(0, 1), level(25), level(60), level(120)]).toEqual([0, 1, 2, 3, 4])
+  })
+})
+
+describe('entrada de texto', () => {
+  it('lê aulas em lote com ou sem link', () => {
+    expect(parseLessons(' Aula 1 | https://a.b/c \n\nLer capítulo 2\nhttps://x.y')).toEqual([
+      { title: 'Aula 1', url: 'https://a.b/c' },
+      { title: 'Ler capítulo 2', url: null },
+      { title: 'https://x.y', url: 'https://x.y' },
+    ])
+  })
+  it('cumprimenta conforme a hora', () => {
+    expect([4, 8, 14, 21].map((hour) => greeting('Lucas Bonnas', hour))).toEqual([
+      'Boa noite, Lucas',
+      'Bom dia, Lucas',
+      'Boa tarde, Lucas',
+      'Boa noite, Lucas',
+    ])
+    expect(greeting('  ', 8)).toBe('Bom dia')
   })
 })
 

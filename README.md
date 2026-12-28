@@ -6,11 +6,11 @@ Aplicação web para organizar estudos em trilhas e acompanhar o progresso de ca
 
 ## Funcionalidades
 
-- Trilhas organizadas por tema, etapa e aula
-- Progresso por etapa e por tema, com aulas essenciais e opcionais
-- Painel com a próxima aula de cada tema
+- Painel com a aula atual, meta semanal, sequência de dias e calendário de atividade
+- Trilhas por tema, etapa e aula, com edição, ordenação, filtros e adição em lote
+- Cronômetro e histórico de sessões de estudo
 - Trilha de AI Engineering pronta para usar, com 9 etapas e 56 aulas
-- Contas individuais, com dados isolados por usuário no banco
+- Contas individuais, com recuperação de senha e dados isolados por usuário no banco
 
 ## Tecnologias
 
@@ -69,7 +69,8 @@ db/
 src/
   components/   Componentes reutilizáveis
   content/      Modelos de trilha
-  data/         Acesso aos dados
+  data/         Acesso aos dados e estado da aplicação
+  dialogs/      Janelas de edição
   domain/       Regras de negócio
   pages/        Páginas da aplicação
 ```
