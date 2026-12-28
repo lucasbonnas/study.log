@@ -976,6 +976,9 @@ main {
   .reading-book {
     grid-template-columns: 74px minmax(0, 1fr);
   }
+  .reading .book-cover {
+    padding: 9px 4px 7px 11px;
+  }
   .reading .book-cover strong {
     font-size: 10px;
   }
