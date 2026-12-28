@@ -37,6 +37,11 @@ export function progressOf(lessons: Lesson[]): Progress {
   return { done, total, percent: total ? Math.round((done / total) * 100) : 0 }
 }
 
+export const remainingMinutes = (lessons: Lesson[]): number =>
+  requiredLessons(lessons)
+    .filter(({ status }) => status !== 'done')
+    .reduce((sum, { minutes }) => sum + minutes, 0)
+
 /** O que falta estudar: essenciais pendentes e qualquer aula já começada. */
 export const queueOf = (data: StudyData, subjectId: string): Lesson[] =>
   lessonsOfSubject(data, subjectId).filter(

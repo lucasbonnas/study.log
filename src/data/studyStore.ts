@@ -6,6 +6,9 @@ import type { Study } from './StudyContext'
 const LOAD_ERROR = 'Não consegui carregar seus estudos. Confira a conexão e tente de novo.'
 const SAVE_ERROR = 'Não consegui salvar. Confira a conexão e tente de novo.'
 
+/** Tempo até valer a pena buscar os dados de novo ao voltar para o app. */
+const STALE = 2 * 60 * 1000
+
 export interface StudyState {
   data: StudyData | null
   error: string | null
@@ -17,6 +20,8 @@ export type StudyStore = ReturnType<typeof createStudyStore>
 export function createStudyStore(repository: StudyRepository) {
   let state: StudyState = { data: null, error: null }
   let queue: Promise<unknown> = Promise.resolve()
+  let changes = 0
+  let loadedAt = 0
   const listeners = new Set<() => void>()
 
   function set(changes: Partial<StudyState>) {
@@ -28,10 +33,33 @@ export function createStudyStore(repository: StudyRepository) {
   async function reload(): Promise<boolean> {
     try {
       set({ data: await repository.load(), error: null })
+      loadedAt = Date.now()
       return true
     } catch {
       setError(LOAD_ERROR)
       return false
+    }
+  }
+
+  /**
+   * Busca o que mudou em outro aparelho. Se algo mudar aqui nesse meio-tempo, ou se a busca
+   * falhar, fica com o que já está na tela.
+   */
+  async function refresh(): Promise<void> {
+    if (!state.data || Date.now() - loadedAt < STALE) return
+    let saved
+    do {
+      saved = queue
+      await saved
+    } while (saved !== queue)
+    const before = changes
+    try {
+      const data = await repository.load()
+      if (changes !== before) return
+      set({ data })
+      loadedAt = Date.now()
+    } catch {
+      // A próxima volta ao app tenta de novo.
     }
   }
 
@@ -44,6 +72,7 @@ export function createStudyStore(repository: StudyRepository) {
     save: () => Promise<void>,
     undo: (data: StudyData) => StudyData,
   ): Promise<boolean> {
+    changes++
     set({ data: change(state.data!) })
     const saving = queue.then(save)
     queue = saving.catch(() => {})
@@ -58,6 +87,7 @@ export function createStudyStore(repository: StudyRepository) {
 
   const actions: Omit<Study, 'data'> = {
     async importSubject(template) {
+      changes++
       try {
         await repository.importSubject(template)
       } catch {
@@ -105,6 +135,7 @@ export function createStudyStore(repository: StudyRepository) {
   return {
     actions,
     reload,
+    refresh,
     dismissError: () => setError(null),
     getState: () => state,
     subscribe(listener: () => void) {

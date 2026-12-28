@@ -1,6 +1,7 @@
 import { Dialog } from '../components/Dialog'
 import { RecordForm } from '../components/RecordForm'
 import { useStudy } from '../data/StudyContext'
+import { statusChange } from '../components/StatusPicker'
 import { useTimer } from '../data/useTimer'
 import { toDay } from '../domain/dates'
 
@@ -12,14 +13,15 @@ interface Props {
 }
 
 export function SessionDialog({ fromTimer, onClose }: Props) {
-  const { insert } = useStudy()
+  const { data, insert, update } = useStudy()
   const timer = useTimer()
+  const lesson = fromTimer && data.lessons.find(({ id }) => id === timer.lessonId)
   const today = toDay(new Date())
 
   return (
     <Dialog title={fromTimer ? 'Salvar sessão' : 'Registrar tempo'} onClose={onClose}>
       <RecordForm
-        onSubmit={async ({ minutes, day }) => {
+        onSubmit={async ({ minutes, day, done }) => {
           const saved = await insert('sessions', {
             id: crypto.randomUUID(),
             lessonId: fromTimer ? timer.lessonId : null,
@@ -28,10 +30,12 @@ export function SessionDialog({ fromTimer, onClose }: Props) {
             minutes: Number(minutes),
           })
           if (!saved) return 'Não foi salvo. Tente de novo.'
+          if (lesson && done) void update('lessons', lesson.id, statusChange('done'))
           if (fromTimer) await timer.clear()
           onClose()
         }}
       >
+        {lesson && <p className="muted">{lesson.title}</p>}
         <label>
           Minutos estudados
           <input
@@ -47,6 +51,12 @@ export function SessionDialog({ fromTimer, onClose }: Props) {
           Dia
           <input name="day" type="date" max={today} required defaultValue={today} />
         </label>
+        {lesson && lesson.status !== 'done' && (
+          <label className="check">
+            <input name="done" type="checkbox" />
+            Concluí esta aula
+          </label>
+        )}
       </RecordForm>
       {fromTimer && (
         <button

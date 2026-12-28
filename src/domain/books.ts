@@ -4,11 +4,11 @@ export const bookPercent = ({ currentPage, totalPages }: Book) =>
   totalPages ? Math.min(100, Math.round((currentPage / totalPages) * 100)) : 0
 
 export const pageLabel = ({ currentPage, totalPages }: Book) =>
-  totalPages
-    ? `Página ${Math.max(1, currentPage)} de ${totalPages}`
-    : currentPage
-      ? `Página ${currentPage}`
-      : 'Não começado'
+  !currentPage
+    ? 'Não começado'
+    : totalPages
+      ? `Página ${currentPage} de ${totalPages}`
+      : `Página ${currentPage}`
 
 /** Abertos por último primeiro; depois os adicionados por último. */
 export const sortedBooks = (books: Book[]) =>

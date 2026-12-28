@@ -3,6 +3,10 @@ import type { StudyRepository } from './repository'
 import { StudyContext } from './StudyContext'
 import { createStudyStore } from './studyStore'
 
+/** Enquanto há uma janela aberta ou um texto começado, os dados não são trocados por baixo. */
+const EDITING =
+  'dialog[open], .note-fields input:not(:placeholder-shown), .note-fields textarea:not(:placeholder-shown)'
+
 interface Props {
   repository: StudyRepository
   children: ReactNode
@@ -15,6 +19,15 @@ export function StudyProvider({ repository, children }: Props) {
 
   useEffect(() => {
     void store.reload()
+  }, [store])
+
+  useEffect(() => {
+    const refresh = () => {
+      const writing = document.querySelector(EDITING)
+      if (document.visibilityState === 'visible' && !writing) void store.refresh()
+    }
+    document.addEventListener('visibilitychange', refresh)
+    return () => document.removeEventListener('visibilitychange', refresh)
   }, [store])
 
   return (

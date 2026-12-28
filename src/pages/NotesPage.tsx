@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { themed } from '../components/theme'
+import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { NoteDialog } from '../dialogs/NoteDialog'
 import { toDay } from '../domain/dates'
@@ -39,6 +40,7 @@ function NoteCard({ note, due, onOpen }: { note: Note; due: boolean; onOpen: () 
 }
 
 export function NotesPage() {
+  usePageTitle('Notas')
   const { data } = useStudy()
   const [filter, setFilter] = useState<NoteFilter>({ search: '', kind: '', subjectId: '' })
   const [opened, setOpened] = useState<string | 'new' | null>(null)

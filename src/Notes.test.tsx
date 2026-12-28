@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { expect, it, vi } from 'vitest'
 import { App } from './App'
@@ -28,15 +28,14 @@ const click = async (name: string | RegExp) =>
 const write = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
-it('escreve um resumo dentro da aula, já ligado a ela e na revisão', async () => {
-  const { repository } = await setup('/')
-  await click('Ver aula')
-  await click('Escrever nota')
-  const form = within(screen.getByRole('dialog', { name: 'Nova nota' }))
+it('escreve um resumo ao lado da aula, já ligado a ela e na revisão', async () => {
+  const { repository } = await setup('/trilhas/aula/tema-1-0-0')
+  await screen.findByLabelText('Texto')
   write('Texto', 'O que é **atenção**')
-  fireEvent.click(form.getByRole('button', { name: 'Resumo' }))
-  fireEvent.click(form.getByRole('button', { name: 'Fechar' }))
-  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Nova nota' })).toBeNull())
+  await click('Resumo')
+  await click('Terminar nota')
+  await waitFor(() => expect(screen.getByLabelText('Texto')).toHaveValue(''))
+  expect(screen.getByRole('button', { name: /^O que é atenção/ })).toBeInTheDocument()
   expect(repository.data.notes).toMatchObject([
     {
       body: 'O que é **atenção**',
@@ -65,6 +64,23 @@ it('salva sozinha enquanto a pessoa escreve', async () => {
   write('Texto', 'segunda')
   await waitFor(() => expect(repository.data.notes[0]!.body).toBe('segunda'), { timeout: 2500 })
   expect(repository.data.notes).toHaveLength(1)
+})
+
+it('salva o que falta ao sair da aula no meio da escrita', async () => {
+  const { repository } = await setup('/trilhas/aula/tema-1-0-0')
+  await screen.findByLabelText('Texto')
+  write('Texto', 'última frase')
+  fireEvent.click(screen.getByRole('link', { name: 'Notas' }))
+  await waitFor(() => expect(repository.data.notes).toMatchObject([{ body: 'última frase' }]))
+})
+
+it('uma nota excluída não volta', async () => {
+  const { repository } = await setup('/notas', [{ title: 'Velha' }])
+  await click(/Velha/)
+  await click('Excluir')
+  await click('Confirmar exclusão')
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(repository.data.notes).toEqual([])
 })
 
 it('guarda o texto na tela quando não consegue salvar', async () => {

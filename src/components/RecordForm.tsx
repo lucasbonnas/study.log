@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { ConfirmButton } from './ConfirmButton'
 
 export type Values = Record<string, string>
 
@@ -13,7 +14,6 @@ interface Props {
 export function RecordForm({ children, submitLabel = 'Salvar', onSubmit, onDelete }: Props) {
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [confirming, setConfirming] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -35,15 +35,7 @@ export function RecordForm({ children, submitLabel = 'Salvar', onSubmit, onDelet
         <button className="primary" disabled={busy}>
           {submitLabel}
         </button>
-        {onDelete && (
-          <button
-            type="button"
-            className="danger"
-            onClick={() => (confirming ? onDelete() : setConfirming(true))}
-          >
-            {confirming ? 'Confirmar exclusão' : 'Excluir'}
-          </button>
-        )}
+        {onDelete && <ConfirmButton onConfirm={onDelete} />}
       </div>
     </form>
   )

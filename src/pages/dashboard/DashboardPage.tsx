@@ -1,31 +1,21 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { usePageTitle } from '../../components/usePageTitle'
 import { themed } from '../../components/theme'
 import { useStudy } from '../../data/StudyContext'
 import { GoalDialog } from '../../dialogs/GoalDialog'
 import { HistoryDialog } from '../../dialogs/HistoryDialog'
-import { LessonDialog } from '../../dialogs/LessonDialog'
 import { activityByDay, lastWeeks, totalMinutes } from '../../domain/activity'
-import { formatMinutes, toDay } from '../../domain/dates'
+import { toDay } from '../../domain/dates'
 import { greeting } from '../../domain/greeting'
 import { lessonDetails } from '../../domain/labels'
 import { currentStreak } from '../../domain/streak'
-import {
-  currentLesson,
-  lessonsOfSubject,
-  progressOf,
-  queueOf,
-  requiredLessons,
-  subjectOfLesson,
-} from '../../domain/trails'
+import { currentLesson, queueOf, subjectOfLesson } from '../../domain/trails'
 import { ActivityCard } from './ActivityCard'
 import { CurrentLessonCard } from './CurrentLessonCard'
 import { ReadingCard } from './ReadingCard'
-import { NotesCard } from './NotesCard'
 import { ReviewCard } from './ReviewCard'
 import { GoalCard } from './GoalCard'
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 
 interface Props {
   userName: string
@@ -33,9 +23,9 @@ interface Props {
 }
 
 export function DashboardPage({ userName, onSignOut }: Props) {
+  usePageTitle('Studylog')
   const { data } = useStudy()
   const [dialog, setDialog] = useState<'goal' | 'history' | null>(null)
-  const [lessonId, setLessonId] = useState<string | null>(null)
 
   const now = new Date()
   const today = toDay(now)
@@ -47,28 +37,11 @@ export function DashboardPage({ userName, onSignOut }: Props) {
 
   const lesson = currentLesson(data)
   const subject = lesson && subjectOfLesson(data, lesson)
-  const lessons = subject ? lessonsOfSubject(data, subject.id) : []
-  const progress = progressOf(lessons)
-  const remaining = requiredLessons(lessons)
-    .filter(({ status }) => status !== 'done')
-    .reduce((sum, { minutes }) => sum + minutes, 0)
   const upNext = subject
     ? queueOf(data, subject.id)
         .filter(({ id }) => id !== lesson.id)
-        .slice(0, 4)
+        .slice(0, 3)
     : []
-
-  const numbers = [
-    [plural(currentStreak(activity.keys(), today), 'dia', 'dias'), 'em sequência'],
-    [formatMinutes(lastWeek), 'na semana passada'],
-    [`${progress.done} de ${progress.total}`, 'essenciais do tema'],
-    [
-      formatMinutes(remaining),
-      remaining
-        ? `de conteúdo restante, cerca de ${plural(Math.ceil(remaining / goal), 'semana', 'semanas')}`
-        : 'de conteúdo restante',
-    ],
-  ]
 
   return (
     <div style={themed(subject?.color)}>
@@ -79,16 +52,14 @@ export function DashboardPage({ userName, onSignOut }: Props) {
             {now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
-        <button onClick={onSignOut}>Sair</button>
+        <button className="quiet" onClick={onSignOut}>
+          Sair
+        </button>
       </header>
 
       <div className="dashboard">
         {lesson && subject ? (
-          <CurrentLessonCard
-            lesson={lesson}
-            subject={subject}
-            onOpen={() => setLessonId(lesson.id)}
-          />
+          <CurrentLessonCard lesson={lesson} subject={subject} />
         ) : (
           <section className="card current">
             <h2>{data.lessons.length ? 'Tudo concluído' : 'Crie sua primeira trilha'}</h2>
@@ -105,41 +76,35 @@ export function DashboardPage({ userName, onSignOut }: Props) {
           </section>
         )}
         <GoalCard week={week} goal={goal} today={today} onEdit={() => setDialog('goal')} />
-        <dl className="numbers">
-          {numbers.map(([value, label]) => (
-            <div key={label} className="card">
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="today">
+          <ReviewCard today={today} />
+          <section className="card panel">
+            <h2>Depois dessa</h2>
+            {!upNext.length && <p className="muted">Nada na fila.</p>}
+            <ul className="list">
+              {upNext.map((item) => (
+                <li key={item.id}>
+                  <Link className="list-button" to={`/trilhas/aula/${item.id}`}>
+                    {item.title}
+                    <small>{lessonDetails(item)}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <ReadingCard />
+        </div>
         <ActivityCard
           activity={activity}
           today={today}
+          streak={currentStreak(activity.keys(), today)}
+          lastWeek={lastWeek}
           onOpenHistory={() => setDialog('history')}
         />
-        <section className="card panel">
-          <h2>Depois dessa</h2>
-          {!upNext.length && <p className="muted">Nada na fila.</p>}
-          <ul className="list">
-            {upNext.map((item) => (
-              <li key={item.id}>
-                <button className="list-button" onClick={() => setLessonId(item.id)}>
-                  {item.title}
-                  <small>{lessonDetails(item)}</small>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <ReadingCard />
-        <ReviewCard today={today} />
-        <NotesCard subjectId={subject?.id} />
       </div>
 
       {dialog === 'goal' && <GoalDialog onClose={() => setDialog(null)} />}
       {dialog === 'history' && <HistoryDialog onClose={() => setDialog(null)} />}
-      {lessonId && <LessonDialog lessonId={lessonId} onClose={() => setLessonId(null)} />}
     </div>
   )
 }

@@ -1,64 +1,55 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ProgressBar } from '../components/ProgressBar'
 import { statusChange } from '../components/StatusPicker'
 import { themed } from '../components/theme'
+import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { BulkDialog } from '../dialogs/BulkDialog'
-import { LessonDialog } from '../dialogs/LessonDialog'
 import { LessonFormDialog } from '../dialogs/LessonFormDialog'
 import { StageDialog } from '../dialogs/StageDialog'
 import { SubjectDialog } from '../dialogs/SubjectDialog'
 import { formatMinutes } from '../domain/dates'
-import { lessonDetails, openLabel, STATUS_LABEL } from '../domain/labels'
+import { lessonDetails, plural, STATUS_LABEL } from '../domain/labels'
+import { fold } from '../domain/text'
 import {
   lessonsOf,
   lessonsOfSubject,
   progressOf,
   queueOf,
+  remainingMinutes,
   requiredLessons,
   stagesOf,
 } from '../domain/trails'
-import type { Lesson, LessonStatus, Stage, StudyData } from '../domain/types'
+import type { Lesson, Stage, StudyData } from '../domain/types'
 import { EmptyPage } from './EmptyPage'
 
 type Opened =
-  | { dialog: 'subject' | 'new-stage' | 'bulk' }
-  | { dialog: 'stage' | 'new-lesson'; stage: Stage }
-  | { dialog: 'lesson'; lessonId: string }
+  { dialog: 'subject' | 'new-stage' | 'bulk' } | { dialog: 'stage' | 'new-lesson'; stage: Stage }
 
-const NEXT: Record<LessonStatus, LessonStatus> = { todo: 'doing', doing: 'done', done: 'todo' }
-
+/** A busca ignora acentos, como nas notas. */
 const matches = (lesson: Lesson, search: string, status: string) =>
   (!status || lesson.status === status) &&
-  [lesson.title, lesson.topics, lesson.source, lesson.why]
-    .join(' ')
-    .toLowerCase()
-    .includes(search.trim().toLowerCase())
+  fold([lesson.title, lesson.topics, lesson.source, lesson.why].join(' ')).includes(
+    fold(search.trim()),
+  )
 
-function LessonItem({ lesson, onOpen }: { lesson: Lesson; onOpen: () => void }) {
+function LessonItem({ lesson }: { lesson: Lesson }) {
   const { update } = useStudy()
+  const done = lesson.status === 'done'
   return (
     <li className={`lesson ${lesson.status} ${lesson.kind === 'project' ? 'project' : ''}`}>
       <button
         className="check-button"
-        aria-label={`${STATUS_LABEL[lesson.status]}. Mudar situação de ${lesson.title}`}
-        onClick={() => void update('lessons', lesson.id, statusChange(NEXT[lesson.status]))}
+        role="checkbox"
+        aria-checked={lesson.status === 'doing' ? 'mixed' : done}
+        aria-label={`Concluir ${lesson.title}`}
+        onClick={() => void update('lessons', lesson.id, statusChange(done ? 'todo' : 'done'))}
       />
-      <button className="lesson-title" onClick={onOpen}>
+      <Link className="lesson-title" to={`/trilhas/aula/${lesson.id}`}>
         {lesson.title}
         <small>{lessonDetails(lesson)}</small>
-      </button>
-      {lesson.url && (
-        <a
-          href={lesson.url}
-          target="_blank"
-          rel="noopener"
-          aria-label={`${openLabel(lesson)} ${lesson.title}`}
-        >
-          {openLabel(lesson)}
-        </a>
-      )}
+      </Link>
     </li>
   )
 }
@@ -67,13 +58,13 @@ interface StageProps {
   stage: Stage
   number: number
   lessons: Lesson[]
-  initiallyOpen: boolean
+  open: boolean
+  onToggle: () => void
   onOpen: (opened: Opened) => void
 }
 
-function StageCard({ stage, number, lessons, initiallyOpen, onOpen }: StageProps) {
+function StageCard({ stage, number, lessons, open, onToggle, onOpen }: StageProps) {
   const { data } = useStudy()
-  const [open, setOpen] = useState(initiallyOpen)
   const all = lessonsOf(data, stage.id)
   const progress = progressOf(all)
   const video = requiredLessons(all).reduce((sum, lesson) => sum + lesson.minutes, 0)
@@ -85,7 +76,7 @@ function StageCard({ stage, number, lessons, initiallyOpen, onOpen }: StageProps
 
   return (
     <section className="card stage">
-      <button className="stage-header" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className="stage-header" aria-expanded={open} onClick={onToggle}>
         <span className={`stage-number ${finished ? 'finished' : ''}`}>{number}</span>
         <span>
           <h2>{stage.title}</h2>
@@ -107,11 +98,7 @@ function StageCard({ stage, number, lessons, initiallyOpen, onOpen }: StageProps
                   {index === 1 && <h3>Para aprofundar</h3>}
                   <ul>
                     {group.map((lesson) => (
-                      <LessonItem
-                        key={lesson.id}
-                        lesson={lesson}
-                        onOpen={() => onOpen({ dialog: 'lesson', lessonId: lesson.id })}
-                      />
+                      <LessonItem key={lesson.id} lesson={lesson} />
                     ))}
                   </ul>
                 </div>
@@ -137,18 +124,33 @@ const stageToOpen = (data: StudyData, subjectId: string) =>
 export function SubjectPage() {
   const { subjectId = '' } = useParams()
   const { data } = useStudy()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [initialStage] = useState(() => stageToOpen(data, subjectId))
+  // Fica no histórico, para voltar de uma aula com as mesmas etapas abertas.
+  const open: string[] =
+    (location.state as { open?: string[] } | null)?.open ?? (initialStage ? [initialStage] : [])
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [opened, setOpened] = useState<Opened | null>(null)
   const close = () => setOpened(null)
 
   const subject = data.subjects.find(({ id }) => id === subjectId)
+  usePageTitle(subject?.title ?? 'Tema não encontrado')
   if (!subject) return <EmptyPage title="Tema não encontrado" text="Volte para Trilhas." />
 
   const stages = stagesOf(data, subjectId)
-  const progress = progressOf(lessonsOfSubject(data, subjectId))
+  const all = lessonsOfSubject(data, subjectId)
+  const progress = progressOf(all)
+  const remaining = remainingMinutes(all)
+  const weeks = Math.ceil(remaining / data.settings.weeklyGoalMinutes)
+  const next = queueOf(data, subjectId)[0]
   const filtering = Boolean(search.trim() || status)
+  const toggle = (id: string) =>
+    void navigate(location, {
+      replace: true,
+      state: { open: open.includes(id) ? open.filter((other) => other !== id) : [...open, id] },
+    })
   const visible = stages
     .map((stage, index) => ({
       stage,
@@ -170,9 +172,22 @@ export function SubjectPage() {
         <button onClick={() => setOpened({ dialog: 'subject' })}>Editar tema</button>
       </header>
       <div className="card subject-progress">
-        <p className="muted">
-          {progress.done} de {progress.total} essenciais concluídas
-        </p>
+        <div className="row">
+          <p>
+            {progress.done} de {progress.total} essenciais concluídas
+            {remaining > 0 && (
+              <small>
+                Faltam {formatMinutes(remaining)}, cerca de {plural(weeks, 'semana', 'semanas')} na
+                sua meta
+              </small>
+            )}
+          </p>
+          {next && (
+            <Link className="button primary" to={`/trilhas/aula/${next.id}`}>
+              Continuar
+            </Link>
+          )}
+        </div>
         <ProgressBar percent={progress.percent} label={`Progresso em ${subject.title}`} />
       </div>
       {stages.length > 0 && (
@@ -200,9 +215,10 @@ export function SubjectPage() {
       )}
       {visible.map((item) => (
         <StageCard
-          key={`${item.stage.id}-${filtering}`}
+          key={item.stage.id}
           {...item}
-          initiallyOpen={filtering || item.stage.id === initialStage}
+          open={filtering || open.includes(item.stage.id)}
+          onToggle={() => !filtering && toggle(item.stage.id)}
           onOpen={setOpened}
         />
       ))}
@@ -231,7 +247,6 @@ export function SubjectPage() {
       {opened?.dialog === 'new-lesson' && (
         <LessonFormDialog stageId={opened.stage.id} onClose={close} />
       )}
-      {opened?.dialog === 'lesson' && <LessonDialog lessonId={opened.lessonId} onClose={close} />}
     </div>
   )
 }

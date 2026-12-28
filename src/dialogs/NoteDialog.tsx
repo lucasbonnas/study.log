@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Dialog } from '../components/Dialog'
+import { ConfirmButton } from '../components/ConfirmButton'
 import { Markdown } from '../components/Markdown'
+import { NoteFields } from '../components/NoteFields'
 import { useStudy } from '../data/StudyContext'
 import { useNoteDraft } from '../data/useNoteDraft'
 import { formatDay, toDay } from '../domain/dates'
-import { changeKind, NO_REVIEW, NOTE_LABEL, noteOrigin, reviewStart } from '../domain/notes'
+import { NO_REVIEW, NOTE_LABEL, noteOrigin, reviewStart } from '../domain/notes'
 import { sortedSubjects } from '../domain/trails'
-import type { Note, NoteKind } from '../domain/types'
-
-const KINDS: NoteKind[] = ['note', 'summary', 'question']
+import type { Note } from '../domain/types'
 
 interface Props {
   /** Sem uma nota, começa uma nova com os valores de `start`. */
@@ -22,7 +22,6 @@ export function NoteDialog({ note, start, onClose }: Props) {
   const { data, remove } = useStudy()
   const { draft, change, save, failed, dirty, isStored } = useNoteDraft(note, start)
   const [writing, setWriting] = useState(!note)
-  const [confirming, setConfirming] = useState(false)
   const today = toDay(new Date())
 
   async function close() {
@@ -51,37 +50,7 @@ export function NoteDialog({ note, start, onClose }: Props) {
       {draft.quote && <blockquote>{draft.quote}</blockquote>}
       {writing ? (
         <div className="form">
-          <label>
-            Título
-            <input
-              value={draft.title}
-              placeholder="Opcional"
-              onChange={(event) => change({ title: event.target.value })}
-            />
-          </label>
-          <label>
-            Texto
-            <textarea
-              className="writing"
-              autoFocus
-              value={draft.body}
-              placeholder="Aceita Markdown: **negrito**, listas com -, `código`"
-              onChange={(event) => change({ body: event.target.value })}
-            />
-          </label>
-          {draft.kind !== 'highlight' && (
-            <div className="segments" role="group" aria-label="Tipo">
-              {KINDS.map((kind) => (
-                <button
-                  key={kind}
-                  aria-pressed={draft.kind === kind}
-                  onClick={() => change(changeKind(draft, kind, today))}
-                >
-                  {NOTE_LABEL[kind]}
-                </button>
-              ))}
-            </div>
-          )}
+          <NoteFields draft={draft} onChange={change} autoFocus />
           {!draft.lessonId && !draft.bookId && (
             <label>
               Tema
@@ -105,7 +74,14 @@ export function NoteDialog({ note, start, onClose }: Props) {
       ) : (
         <>
           <p className="muted">
-            {NOTE_LABEL[draft.kind]}, {noteOrigin(data, draft)}
+            {NOTE_LABEL[draft.kind]},{' '}
+            {draft.lessonId ? (
+              <Link to={`/trilhas/aula/${draft.lessonId}`} onClick={() => void close()}>
+                {noteOrigin(data, draft)}
+              </Link>
+            ) : (
+              noteOrigin(data, draft)
+            )}
             {draft.page && draft.bookId && (
               <>
                 {', '}
@@ -142,12 +118,7 @@ export function NoteDialog({ note, start, onClose }: Props) {
             <button onClick={() => change({ pinned: !draft.pinned })}>
               {draft.pinned ? 'Desafixar' : 'Fixar'}
             </button>
-            <button
-              className="danger"
-              onClick={() => (confirming ? void deleteNote() : setConfirming(true))}
-            >
-              {confirming ? 'Confirmar exclusão' : 'Excluir'}
-            </button>
+            <ConfirmButton onConfirm={() => void deleteNote()} />
           </div>
         </>
       )}

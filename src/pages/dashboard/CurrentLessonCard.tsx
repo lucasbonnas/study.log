@@ -1,18 +1,11 @@
+import { Link } from 'react-router'
 import { useStudy } from '../../data/StudyContext'
-import { useTimer } from '../../data/useTimer'
-import { lessonDetails, openLabel } from '../../domain/labels'
+import { lessonDetails } from '../../domain/labels'
 import { lessonsOf, progressOf, requiredLessons, stagesOf } from '../../domain/trails'
 import type { Lesson, Subject } from '../../domain/types'
 
-interface Props {
-  lesson: Lesson
-  subject: Subject
-  onOpen: () => void
-}
-
-export function CurrentLessonCard({ lesson, subject, onOpen }: Props) {
+export function CurrentLessonCard({ lesson, subject }: { lesson: Lesson; subject: Subject }) {
   const { data } = useStudy()
-  const timer = useTimer()
   const stages = stagesOf(data, subject.id)
   const index = stages.findIndex(({ id }) => id === lesson.stageId)
   const lessons = lessonsOf(data, lesson.stageId)
@@ -22,17 +15,12 @@ export function CurrentLessonCard({ lesson, subject, onOpen }: Props) {
     <section className="card current">
       <p>{subject.title}</p>
       <h2>{lesson.title}</h2>
-      <p>{lesson.why || lessonDetails(lesson)}</p>
+      <p>{lesson.why}</p>
       <div className="row start">
-        {lesson.url && (
-          <a className="button light" href={lesson.url} target="_blank" rel="noopener">
-            {openLabel(lesson)}
-          </a>
-        )}
-        {!timer.startedAt && (
-          <button onClick={() => void timer.start({ lessonId: lesson.id })}>Cronometrar</button>
-        )}
-        <button onClick={onOpen}>Ver aula</button>
+        <Link className="button light" to={`/trilhas/aula/${lesson.id}`}>
+          {lesson.status === 'doing' ? 'Continuar aula' : 'Começar aula'}
+        </Link>
+        <small>{lessonDetails(lesson)}</small>
       </div>
       <div className="dots" aria-hidden="true">
         {requiredLessons(lessons).map(({ id, status }) => (

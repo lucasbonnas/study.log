@@ -10,9 +10,10 @@ interface Props {
   lesson?: Lesson
   stageId: string
   onClose: () => void
+  onDeleted?: () => void
 }
 
-export function LessonFormDialog({ lesson, stageId, onClose }: Props) {
+export function LessonFormDialog({ lesson, stageId, onClose, onDeleted }: Props) {
   const { data, insert, update, remove } = useStudy()
 
   return (
@@ -54,6 +55,7 @@ export function LessonFormDialog({ lesson, stageId, onClose }: Props) {
           (() => {
             void remove('lessons', lesson.id)
             onClose()
+            onDeleted?.()
           })
         }
       >

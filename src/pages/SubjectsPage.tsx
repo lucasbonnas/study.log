@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Icon } from '../components/Icon'
 import { themed } from '../components/theme'
 import { templates, type Template } from '../content/templates'
+import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { SubjectDialog } from '../dialogs/SubjectDialog'
 import {
@@ -53,6 +54,7 @@ function SubjectCard({ subject }: { subject: Subject }) {
 }
 
 export function SubjectsPage() {
+  usePageTitle('Trilhas')
   const { data, importSubject } = useStudy()
   const [creating, setCreating] = useState(false)
   const [importing, setImporting] = useState(false)

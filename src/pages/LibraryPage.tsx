@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ProgressBar } from '../components/ProgressBar'
 import { themed } from '../components/theme'
+import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { BookDialog } from '../dialogs/BookDialog'
 import { bookPercent, pageLabel, sortedBooks } from '../domain/books'
@@ -49,6 +50,7 @@ function BookCard({ book, onEdit }: { book: Book; onEdit: () => void }) {
 }
 
 export function LibraryPage() {
+  usePageTitle('Biblioteca')
   const { data } = useStudy()
   const [dialog, setDialog] = useState<string | 'new' | null>(null)
   const editing = data.books.find(({ id }) => id === dialog)

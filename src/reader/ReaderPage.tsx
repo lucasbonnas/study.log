@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { Icon } from '../components/Icon'
+import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { useTimer } from '../data/useTimer'
 import { NoteDialog } from '../dialogs/NoteDialog'
@@ -69,6 +70,7 @@ function PageInput({ page, onGo }: { page: number; onGo: (page: number) => void 
 function Reader({ book, fileId, startPage }: { book: Book; fileId: string; startPage: number }) {
   const { data, insert } = useStudy()
   const timer = useTimer()
+  usePageTitle(book.title)
   const { opened, error } = usePdf(fileId)
   const [page, setPage] = useState(startPage)
   const [target, setTarget] = useState<{ page: number } | null>(null)

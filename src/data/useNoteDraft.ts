@@ -50,9 +50,25 @@ export function useNoteDraft(existing: Note | undefined, start: Partial<Note> = 
   }
 
   const latestSave = useRef(save)
+  const latestFailed = useRef(failed)
   useEffect(() => {
     latestSave.current = save
+    latestFailed.current = failed
   })
+  // Sair da página ou trocar de aba não espera a pausa. Depois de uma falha, sair é desistir.
+  useEffect(() => {
+    const saveNow = () => {
+      if (!latestFailed.current) void latestSave.current()
+    }
+    const saveWhenHidden = () => {
+      if (document.visibilityState === 'hidden') saveNow()
+    }
+    document.addEventListener('visibilitychange', saveWhenHidden)
+    return () => {
+      document.removeEventListener('visibilitychange', saveWhenHidden)
+      saveNow()
+    }
+  }, [])
   // Depois de uma falha, espera a pessoa mudar algo ou fechar, em vez de insistir sozinho.
   useEffect(() => {
     if (!dirty || failed) return

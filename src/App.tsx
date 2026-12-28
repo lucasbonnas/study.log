@@ -1,12 +1,14 @@
 import { lazy, Suspense } from 'react'
 import { NavLink, Route, Routes } from 'react-router'
 import { Icon } from './components/Icon'
+import { ScrollToTop } from './components/ScrollToTop'
 import { TimerButton } from './components/TimerButton'
 import { FileStoreContext, type FileStore } from './data/fileStore'
 import type { StudyRepository } from './data/repository'
 import { StudyProvider } from './data/StudyProvider'
 import { DashboardPage } from './pages/dashboard/DashboardPage'
 import { EmptyPage } from './pages/EmptyPage'
+import { LessonPage } from './pages/LessonPage'
 import { LibraryPage } from './pages/LibraryPage'
 import { NotesPage } from './pages/NotesPage'
 import { SubjectPage } from './pages/SubjectPage'
@@ -32,7 +34,7 @@ interface Props {
 export function App({ userName, repository, files, onSignOut }: Props) {
   return (
     <div className="shell">
-      <nav aria-label="Seções">
+      <nav className="sections" aria-label="Seções">
         <strong>Studylog</strong>
         {sections.map(({ to, label, icon }) => (
           <NavLink key={to} to={to} end={to === '/'}>
@@ -44,11 +46,13 @@ export function App({ userName, repository, files, onSignOut }: Props) {
       <main>
         <StudyProvider repository={repository}>
           <FileStoreContext value={files}>
+            <ScrollToTop />
             <TimerButton />
             <Routes>
               <Route index element={<DashboardPage userName={userName} onSignOut={onSignOut} />} />
               <Route path="trilhas" element={<SubjectsPage />} />
               <Route path="trilhas/:subjectId" element={<SubjectPage />} />
+              <Route path="trilhas/aula/:lessonId" element={<LessonPage />} />
               <Route path="biblioteca" element={<LibraryPage />} />
               <Route
                 path="biblioteca/:bookId"
