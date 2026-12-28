@@ -1,6 +1,6 @@
 {
-  "name": "Studylog",
-  "short_name": "Studylog",
+  "name": "study.log",
+  "short_name": "study.log",
   "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
