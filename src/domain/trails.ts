@@ -37,10 +37,17 @@ export function progressOf(lessons: Lesson[]): Progress {
   return { done, total, percent: total ? Math.round((done / total) * 100) : 0 }
 }
 
-export const remainingMinutes = (lessons: Lesson[]): number =>
+/** O tempo registrado na aula, pelo cronômetro ou à mão. */
+export const studiedMinutes = (data: StudyData, lessonId: string): number =>
+  data.sessions
+    .filter((session) => session.lessonId === lessonId)
+    .reduce((sum, { minutes }) => sum + minutes, 0)
+
+/** O que falta do essencial, descontado o que já foi estudado das aulas em andamento. */
+export const remainingMinutes = (data: StudyData, lessons: Lesson[]): number =>
   requiredLessons(lessons)
     .filter(({ status }) => status !== 'done')
-    .reduce((sum, { minutes }) => sum + minutes, 0)
+    .reduce((sum, { id, minutes }) => sum + Math.max(0, minutes - studiedMinutes(data, id)), 0)
 
 /** O que falta estudar: essenciais pendentes e qualquer aula já começada. */
 export const queueOf = (data: StudyData, subjectId: string): Lesson[] =>
@@ -48,9 +55,18 @@ export const queueOf = (data: StudyData, subjectId: string): Lesson[] =>
     (lesson) => lesson.status === 'doing' || (lesson.status === 'todo' && !lesson.optional),
   )
 
-/** A aula em andamento estudada por último; sem nenhuma, a primeira da fila. */
+/** As trilhas que ainda têm o que estudar. */
+export const openSubjects = (data: StudyData): Subject[] =>
+  sortedSubjects(data).filter(({ id }) => queueOf(data, id).length)
+
+/**
+ * Na trilha em foco, a aula em andamento estudada por último; sem nenhuma, a primeira da fila.
+ * Sem foco, ou com a trilha em foco concluída, vale o mesmo para todas as trilhas.
+ */
 export function currentLesson(data: StudyData): Lesson | undefined {
-  const queue = sortedSubjects(data).flatMap((subject) => queueOf(data, subject.id))
+  const open = openSubjects(data)
+  const focused = open.filter(({ id }) => id === data.settings.focusSubjectId)
+  const queue = (focused.length ? focused : open).flatMap(({ id }) => queueOf(data, id))
   const started = queue
     .filter((lesson) => lesson.status === 'doing')
     .toSorted((a, b) => (b.lastStudiedAt ?? '').localeCompare(a.lastStudiedAt ?? ''))

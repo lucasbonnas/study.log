@@ -30,13 +30,15 @@ Criei o study.log para organizar os meus próprios estudos. A ideia é abrir um 
 
 ## Funcionalidades
 
-- **Painel:** aula atual, meta semanal, revisões do dia, leitura em andamento e calendário de atividade.
-- **Trilhas:** temas divididos em etapas e aulas, com edição, ordenação, filtros e adição em lote.
-- **Aulas:** vídeo e anotações na mesma tela, com situação da aula e cronômetro de estudo.
+- **Painel:** aula atual da trilha em foco, meta semanal (soma o tempo cronometrado e as aulas concluídas), revisões do dia, leitura em andamento e calendário de atividade.
+- **Trilhas:** temas divididos em etapas e aulas, com edição, ordenação, filtros, adição em lote e previsão de término.
+- **Aulas:** vídeo (com modo teatro) e anotações na mesma tela, com situação da aula, cronômetro com pausa e progresso dentro de cursos longos.
 - **Notas:** resumos, dúvidas e anotações em Markdown, agrupados por tema, com salvamento automático e busca.
 - **Revisão espaçada:** os resumos voltam em intervalos de 1 a 60 dias.
-- **Biblioteca:** leitor de PDF com sumário, busca, zoom, destaques, notas por página e download do arquivo. O livro abre antes de terminar o download e fica guardado no aparelho.
+- **Biblioteca:** leitor de PDF com sumário, busca, zoom, páginas escuras, destaques em quatro cores, notas por página e download do arquivo. O livro abre antes de terminar o download e fica guardado no aparelho.
 - **Resumos de livros:** o essencial de cada livro em Markdown, escrito no app ou importado de um arquivo `.md`.
+- **Busca geral:** trilhas, aulas, livros e notas em um só lugar, com `Ctrl+K` ou `⌘K`.
+- **Cópia dos dados:** notas em Markdown e todos os registros em JSON.
 - **Modelo pronto:** trilha de AI Engineering com 9 etapas e 58 aulas.
 
 A interface se adapta a celulares e computadores e pode ser instalada na tela inicial.

@@ -7,6 +7,7 @@
   background: var(--bg);
 }
 .reader-bar {
+  position: relative;
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -16,12 +17,30 @@
   border-bottom: 1px solid var(--line);
   background: var(--card);
 }
-.reader-bar h1 {
+.reader-title {
   flex: 1;
+}
+.reader-title > * {
   overflow: hidden;
-  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.reader-title h1 {
+  font-size: 15px;
+}
+.reader-title small {
+  font-size: 13px;
+}
+.reader-bar > .icon-button[aria-pressed='true'] {
+  color: var(--accent);
+}
+/* Quanto do livro já passou, sobre a borda da barra. */
+.reader-bar .progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  border-radius: 0;
+  background: none;
 }
 .reader-tools {
   display: flex;
@@ -29,6 +48,11 @@
   justify-content: space-between;
   gap: 6px;
   white-space: nowrap;
+}
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 .reader-tools input {
   width: 58px;
@@ -41,6 +65,14 @@
   padding: 0;
   border-color: transparent;
   background: none;
+}
+/* Só o texto e a seta: o fundo de campo competiria com o número da página. */
+.reader-tools select {
+  width: 124px;
+  padding-inline: 10px 28px;
+  background-color: transparent;
+  background-position: right 8px center;
+  font-size: 14px;
 }
 .reader-tools button:hover {
   background: var(--soft);
@@ -62,6 +94,8 @@
   text-align: center;
 }
 .scroller {
+  /* O texto e os links das páginas não passam por cima dos botões flutuantes. */
+  isolation: isolate;
   flex: 1;
   overflow: auto;
   overflow-anchor: none;
@@ -88,10 +122,90 @@
   color: #444;
   text-align: center;
 }
+/* As cores do marca-texto, na página e nos botões. */
+.yellow {
+  --mark: #ffe066;
+}
+.green {
+  --mark: #a5e8a0;
+}
+.blue {
+  --mark: #a3d5ff;
+}
+.pink {
+  --mark: #ffb8d6;
+}
 .highlight {
   position: absolute;
-  background: #ffe066;
+  background: var(--mark);
   mix-blend-mode: multiply;
+}
+/*
+ * Páginas escuras: inverte a claridade e devolve o tom das cores. As figuras também mudam.
+ * O destaque clareia o fundo em vez de escurecer, para o texto claro continuar legível.
+ */
+.dark-pages .pdf-page {
+  background: #1b1b1b;
+}
+.dark-pages .pdf-canvas {
+  position: absolute;
+  inset: 0;
+  filter: invert(0.89) hue-rotate(180deg);
+}
+.dark-pages .highlight {
+  opacity: 0.32;
+  mix-blend-mode: screen;
+}
+.pdf-link,
+.pdf-link:hover {
+  position: absolute;
+  z-index: 2;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+}
+@media (hover: hover) {
+  .pdf-link:hover {
+    background: #3b82f629;
+  }
+}
+/* Um risco da cor do destaque liga a nota ao trecho marcado. */
+.reader-panel .marked {
+  box-shadow: inset 3px 0 var(--mark);
+  border-radius: 3px 14px 14px 3px;
+}
+.outline li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: start;
+}
+.outline .icon-button {
+  width: 30px;
+  min-height: 40px;
+}
+.outline .icon-button svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.15s;
+}
+.outline [aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.outline .list-button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+}
+.outline .list-button small {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.outline li:not([data-level='0']) .list-button {
+  font-weight: 400;
 }
 .reader-panel {
   display: flex;
@@ -139,8 +253,35 @@
 .selection-bar button {
   user-select: none;
 }
+.selection-bar .swatch,
+.selection-bar .swatch:hover {
+  width: var(--control);
+  padding: 0;
+  background: none;
+}
+.selection-bar .swatch::before {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--mark);
+  content: '';
+}
+.return-button {
+  position: absolute;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  box-shadow: 0 8px 30px #000b;
+  transform: translateX(-50%) !important;
+}
+@media (min-width: 900px) {
+  .tool-group + .tool-group {
+    margin-left: 6px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+  }
+}
 @media (max-width: 899px) {
-  .reader-bar > button {
+  .reader-bar > .start-timer {
     width: var(--control);
     padding: 0;
     border-color: transparent;
@@ -178,9 +319,16 @@
     pointer-events: none;
     transform: translateY(30px);
   }
+  .tool-group {
+    gap: 2px;
+  }
+  .return-button,
   .selection-bar {
     bottom: calc(var(--tabs) + 10px);
     border-radius: 30px;
+  }
+  .immersed .return-button {
+    bottom: calc(20px + env(safe-area-inset-bottom));
   }
   .reader-panel {
     position: absolute;

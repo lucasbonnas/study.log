@@ -28,6 +28,25 @@ export const bookOfLesson = (books: Book[], { kind, source }: Lesson) =>
     ? books.find(({ title }) => source === title || source.startsWith(`${title},`))
     : undefined
 
+/** O capítulo em andamento deste livro, que recebe o tempo cronometrado no leitor. */
+export const chapterInProgress = (books: Book[], lessons: Lesson[], bookId: string) =>
+  lessons
+    .filter((lesson) => lesson.status === 'doing' && bookOfLesson(books, lesson)?.id === bookId)
+    .toSorted((a, b) => (b.lastStudiedAt ?? '').localeCompare(a.lastStudiedAt ?? ''))[0]
+
+/**
+ * Onde abrir o livro de uma aula. O link dela pode apontar para a página do capítulo no próprio
+ * app; com a leitura já dentro ou depois dele, continua de onde parou.
+ */
+export function bookLinkOf(book: Book, { url, status }: Lesson): { to: string; own: boolean } {
+  const path = `/biblioteca/${book.id}`
+  const link = url && URL.canParse(url) ? new URL(url) : null
+  const start = link?.pathname === path ? Number(link.searchParams.get('p')) : 0
+  if (!start) return { to: path, own: link?.pathname === path }
+  const reading = status === 'doing' && book.currentPage > start
+  return { to: reading ? path : `${path}?p=${start}`, own: true }
+}
+
 export const titleFromFile = (name: string) =>
   name
     .replace(/\.pdf$/i, '')

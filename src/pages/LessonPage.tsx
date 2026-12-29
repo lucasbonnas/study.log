@@ -2,25 +2,29 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
 import { StatusPicker } from '../components/StatusPicker'
+import { ProgressBar } from '../components/ProgressBar'
 import { BookCover } from '../components/BookCover'
 import { themed } from '../components/theme'
 import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { useTimer } from '../data/useTimer'
 import { LessonFormDialog } from '../dialogs/LessonFormDialog'
-import { bookOfLesson } from '../domain/books'
+import { bookLinkOf, bookOfLesson } from '../domain/books'
+import { SessionDialog } from '../dialogs/SessionDialog'
 import { lessonDetails, openLabel } from '../domain/labels'
-import { lessonsOfSubject, subjectOfLesson } from '../domain/trails'
+import { lessonsOfSubject, studiedMinutes, subjectOfLesson } from '../domain/trails'
 import type { Lesson } from '../domain/types'
 import { videoPlayer } from '../domain/video'
 import { EmptyPage } from './EmptyPage'
 import { LessonNotes } from './LessonNotes'
+import { useTheater } from './useTheater'
 
 function Study({ lesson }: { lesson: Lesson }) {
   const { data } = useStudy()
   const timer = useTimer()
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
+  const [logging, setLogging] = useState(false)
   usePageTitle(lesson.title)
 
   const subject = subjectOfLesson(data, lesson)
@@ -29,7 +33,10 @@ function Study({ lesson }: { lesson: Lesson }) {
   const previous = lessons[index - 1]
   const next = lessons[index + 1]
   const video = videoPlayer(lesson.url)
+  const { theater, toggle: toggleTheater } = useTheater(Boolean(video))
   const book = bookOfLesson(data.books, lesson)
+  const bookLink = book?.fileId ? bookLinkOf(book, lesson) : null
+  const studied = studiedMinutes(data, lesson.id)
   const trail = { to: `/trilhas/${subject?.id}`, state: { open: [lesson.stageId] } }
 
   return (
@@ -41,15 +48,34 @@ function Study({ lesson }: { lesson: Lesson }) {
       <header className="page-header">
         <div>
           <h1>{lesson.title}</h1>
-          <p className="muted">{lessonDetails(lesson)}</p>
+          <p className="muted">{lessonDetails(lesson, studied)}</p>
+          {studied > 0 && lesson.minutes > 0 && lesson.status !== 'done' && (
+            <ProgressBar
+              percent={Math.min(100, Math.round((studied / lesson.minutes) * 100))}
+              label="Tempo estudado nesta aula"
+            />
+          )}
         </div>
-        <button className="quiet edit" onClick={() => setEditing(true)}>
-          <Icon name="edit" />
-          <span>Editar aula</span>
-        </button>
+        <div className="header-actions">
+          {video && (
+            <button
+              className="quiet theater-button"
+              title="Modo teatro (T)"
+              aria-pressed={theater}
+              onClick={toggleTheater}
+            >
+              <Icon name="theater" />
+              {theater ? 'Sair do modo teatro' : 'Modo teatro'}
+            </button>
+          )}
+          <button className="quiet edit" onClick={() => setEditing(true)}>
+            <Icon name="edit" />
+            <span>Editar aula</span>
+          </button>
+        </div>
       </header>
 
-      <div className="study">
+      <div className={theater ? 'study theater' : 'study'}>
         <div className="study-main">
           {video && (
             <iframe
@@ -68,21 +94,21 @@ function Study({ lesson }: { lesson: Lesson }) {
               {lesson.topics && <p className="muted">Assuntos: {lesson.topics}</p>}
             </div>
             <div className="row start">
-              {book?.fileId && (
-                <Link className="button primary" to={`/biblioteca/${book.id}`}>
+              {bookLink && (
+                <Link className="button primary" to={bookLink.to}>
                   <Icon name="library" />
                   Abrir livro
                 </Link>
               )}
-              {lesson.url && (
+              {lesson.url && !bookLink?.own && (
                 <a
-                  className={video || book?.fileId ? 'button' : 'button primary'}
+                  className={video || bookLink ? 'button' : 'button primary'}
                   href={lesson.url}
                   target="_blank"
                   rel="noopener"
                 >
                   <Icon name="external" />
-                  {book?.fileId ? 'Abrir link' : openLabel(lesson)}
+                  {bookLink ? 'Abrir link' : openLabel(lesson)}
                 </a>
               )}
               {lesson.slidesUrl && (
@@ -96,6 +122,9 @@ function Study({ lesson }: { lesson: Lesson }) {
                   Cronometrar
                 </button>
               )}
+              <button className="quiet" onClick={() => setLogging(true)}>
+                Registrar tempo
+              </button>
             </div>
           </div>
           <StatusPicker lesson={lesson} />
@@ -124,6 +153,7 @@ function Study({ lesson }: { lesson: Lesson }) {
         </nav>
       </div>
 
+      {logging && <SessionDialog lessonId={lesson.id} onClose={() => setLogging(false)} />}
       {editing && (
         <LessonFormDialog
           lesson={lesson}

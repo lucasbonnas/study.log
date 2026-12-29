@@ -52,6 +52,9 @@ export interface Book {
   createdAt: string
 }
 
+export const HIGHLIGHT_COLORS = ['yellow', 'green', 'blue', 'pink'] as const
+export type HighlightColor = (typeof HIGHLIGHT_COLORS)[number]
+
 export type NoteKind = 'note' | 'summary' | 'question' | 'highlight'
 
 export interface Note {
@@ -66,6 +69,8 @@ export interface Note {
   page: number | null
   /** [x, y, largura, altura], relativos ao tamanho da página. */
   highlightRects: [number, number, number, number][] | null
+  /** Sem cor, o destaque é amarelo. */
+  highlightColor: HighlightColor | null
   pinned: boolean
   resolved: boolean
   reviewStep: number | null
@@ -84,7 +89,11 @@ export interface StudySession {
 
 export interface Settings {
   weeklyGoalMinutes: number
+  /** A trilha que aparece no painel. Sem escolha, vale a estudada por último. */
+  focusSubjectId: string | null
+  /** Ao continuar depois de uma pausa, anda para a frente o tempo que ficou parado. */
   timerStartedAt: string | null
+  timerPausedAt: string | null
   timerLessonId: string | null
   timerBookId: string | null
 }

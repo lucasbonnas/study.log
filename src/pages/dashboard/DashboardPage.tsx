@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Icon } from '../../components/Icon'
 import { usePageTitle } from '../../components/usePageTitle'
 import { themed } from '../../components/theme'
 import { useStudy } from '../../data/StudyContext'
@@ -20,9 +21,10 @@ import { UpNextCard } from './UpNextCard'
 interface Props {
   userName: string
   onSignOut: () => void
+  onSearch: () => void
 }
 
-export function DashboardPage({ userName, onSignOut }: Props) {
+export function DashboardPage({ userName, onSignOut, onSearch }: Props) {
   usePageTitle('study.log')
   const { data } = useStudy()
   const [dialog, setDialog] = useState<'goal' | 'history' | 'account' | null>(null)
@@ -48,14 +50,19 @@ export function DashboardPage({ userName, onSignOut }: Props) {
             {now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
-        <button
-          className="avatar only-mobile"
-          aria-label="Sua conta"
-          title="Sua conta"
-          onClick={() => setDialog('account')}
-        >
-          {userName.slice(0, 1).toUpperCase()}
-        </button>
+        <div className="header-actions only-mobile">
+          <button className="icon-button" aria-label="Buscar" title="Buscar" onClick={onSearch}>
+            <Icon name="search" />
+          </button>
+          <button
+            className="avatar"
+            aria-label="Sua conta"
+            title="Sua conta"
+            onClick={() => setDialog('account')}
+          >
+            {userName.slice(0, 1).toUpperCase()}
+          </button>
+        </div>
       </header>
 
       <div className="dashboard">

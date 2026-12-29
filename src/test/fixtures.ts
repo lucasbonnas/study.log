@@ -9,7 +9,9 @@ export const emptyData = (): StudyData => ({
   books: [],
   settings: {
     weeklyGoalMinutes: 300,
+    focusSubjectId: null,
     timerStartedAt: null,
+    timerPausedAt: null,
     timerLessonId: null,
     timerBookId: null,
   },
@@ -45,6 +47,7 @@ export const makeNote = (changes: Partial<Note> = {}): Note => ({
   quote: null,
   page: null,
   highlightRects: null,
+  highlightColor: null,
   pinned: false,
   resolved: false,
   reviewStep: null,

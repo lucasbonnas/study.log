@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Note } from '../domain/types'
-import { anchorAt, GAP, layoutPages, offsetOf, pageAt, pageWidth, type Anchor } from './layout'
+import { anchorAt, GAP, layoutPages, offsetOf, pageAt, type Anchor } from './layout'
 import { PdfPage } from './PdfPage'
 import type { OpenedPdf } from './usePdf'
+import { clampScale, widthFor, type Zoom } from './zoom'
 
 /** Páginas prontas antes e depois das que aparecem. */
 const MARGIN = 1
 const NONE: Note[] = []
+/** Quanto maior, mais devagar a pinça amplia. */
+const PINCH = 150
 
 interface Props {
   opened: OpenedPdf
-  zoom: number
+  zoom: Zoom
   initialPage: number
   /** Um objeto novo a cada pedido de ir para uma página. */
   target: { page: number } | null
@@ -18,19 +21,24 @@ interface Props {
   query: string
   onPageChange: (page: number) => void
   onOpenHighlight: (note: Note) => void
+  /** Uma pessoa seguiu um link do próprio PDF. */
+  onGo: (page: number) => void
+  onZoom: (scale: number) => void
+  /** A escala que está na tela, qualquer que seja o tipo de zoom. */
+  onScale: (scale: number) => void
 }
 
 export function PageScroller(props: Props) {
   const { opened, zoom, initialPage, target, highlights, query } = props
-  const { onPageChange, onOpenHighlight } = props
-  const { document: pdf, aspect } = opened
+  const { onPageChange, onOpenHighlight, onGo, onZoom, onScale } = props
+  const { document: pdf, aspect, natural } = opened
   const scroller = useRef<HTMLDivElement>(null)
   const anchor = useRef<Anchor>({ page: initialPage, fraction: 0 })
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [top, setTop] = useState<number | null>(null)
   const [aspects, setAspects] = useState<Record<number, number>>({})
 
-  const width = pageWidth(size.width, zoom)
+  const width = widthFor(zoom, size, opened)
   const layout = useMemo(
     () => layoutPages(pdf.numPages, width, aspect, aspects),
     [pdf, width, aspect, aspects],
@@ -45,6 +53,22 @@ export function PageScroller(props: Props) {
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (size.width) onScale(width / natural)
+  }, [size.width, width, natural, onScale])
+
+  // O gesto de pinça do trackpad chega como rolagem com Ctrl.
+  useEffect(() => {
+    const element = scroller.current!
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey) return
+      event.preventDefault()
+      onZoom(clampScale((width / natural) * Math.exp(-event.deltaY / PINCH)))
+    }
+    element.addEventListener('wheel', onWheel, { passive: false })
+    return () => element.removeEventListener('wheel', onWheel)
+  }, [width, natural, onZoom])
 
   const scrollTo = useCallback(
     (offset: number) => {
@@ -109,6 +133,7 @@ export function PageScroller(props: Props) {
             query={query}
             onAspect={reportAspect}
             onOpenHighlight={onOpenHighlight}
+            onGo={onGo}
           />
         ))}
       </div>

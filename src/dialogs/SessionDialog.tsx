@@ -8,14 +8,17 @@ import { toDay } from '../domain/dates'
 const MAX_MINUTES = 960
 
 interface Props {
-  fromTimer?: { minutes: number }
+  fromTimer?: { minutes: number; forgotten: boolean }
+  /** A aula em que o tempo entra, ao registrar à mão. */
+  lessonId?: string
   onClose: () => void
 }
 
-export function SessionDialog({ fromTimer, onClose }: Props) {
+export function SessionDialog({ fromTimer, lessonId: chosen, onClose }: Props) {
   const { data, insert, update } = useStudy()
   const timer = useTimer()
-  const lesson = fromTimer && data.lessons.find(({ id }) => id === timer.lessonId)
+  const lessonId = fromTimer ? timer.lessonId : (chosen ?? null)
+  const lesson = data.lessons.find(({ id }) => id === lessonId)
   const today = toDay(new Date())
 
   return (
@@ -38,18 +41,23 @@ export function SessionDialog({ fromTimer, onClose }: Props) {
         onSubmit={async ({ minutes, day, done }) => {
           const saved = await insert('sessions', {
             id: crypto.randomUUID(),
-            lessonId: fromTimer ? timer.lessonId : null,
+            lessonId,
             bookId: fromTimer ? timer.bookId : null,
             studiedOn: day!,
             minutes: Number(minutes),
           })
           if (!saved) return 'Não foi salvo. Tente de novo.'
           if (lesson && done) void update('lessons', lesson.id, statusChange('done'))
+          else if (chosen && lesson?.status === 'todo')
+            void update('lessons', lesson.id, statusChange('doing'))
           if (fromTimer) await timer.clear()
           onClose()
         }}
       >
         {lesson && <p className="muted">{lesson.title}</p>}
+        {fromTimer?.forgotten && (
+          <p>O cronômetro passou de 3 horas. Confira os minutos antes de salvar.</p>
+        )}
         <label>
           Minutos estudados
           <input

@@ -72,23 +72,26 @@ export interface OutlineItem {
 
 const MAX_LEVEL = 2
 
+export async function pageOfDestination(
+  document: PdfDocument,
+  destination: string | unknown[] | null,
+): Promise<number | null> {
+  try {
+    const target =
+      typeof destination === 'string' ? await document.getDestination(destination) : destination
+    return target ? (await document.getPageIndex(target[0] as never)) + 1 : null
+  } catch {
+    return null
+  }
+}
+
 export async function readOutline(document: PdfDocument): Promise<OutlineItem[]> {
   type Nodes = Awaited<ReturnType<PdfDocument['getOutline']>>
   const items: OutlineItem[] = []
 
-  async function pageOf(destination: string | unknown[] | null): Promise<number | null> {
-    try {
-      const target =
-        typeof destination === 'string' ? await document.getDestination(destination) : destination
-      return target ? (await document.getPageIndex(target[0] as never)) + 1 : null
-    } catch {
-      return null
-    }
-  }
-
   async function walk(nodes: Nodes, level: number) {
     for (const node of nodes ?? []) {
-      items.push({ title: node.title, page: await pageOf(node.dest), level })
+      items.push({ title: node.title, page: await pageOfDestination(document, node.dest), level })
       if (level < MAX_LEVEL) await walk(node.items, level + 1)
     }
   }

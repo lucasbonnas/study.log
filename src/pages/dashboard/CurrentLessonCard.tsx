@@ -1,11 +1,19 @@
 import { Link } from 'react-router'
 import { useStudy } from '../../data/StudyContext'
 import { lessonDetails } from '../../domain/labels'
-import { lessonsOf, progressOf, requiredLessons, stagesOf } from '../../domain/trails'
+import {
+  lessonsOf,
+  openSubjects,
+  progressOf,
+  requiredLessons,
+  stagesOf,
+  studiedMinutes,
+} from '../../domain/trails'
 import type { Lesson, Subject } from '../../domain/types'
 
 export function CurrentLessonCard({ lesson, subject }: { lesson: Lesson; subject: Subject }) {
-  const { data } = useStudy()
+  const { data, saveSettings } = useStudy()
+  const trails = openSubjects(data)
   const stages = stagesOf(data, subject.id)
   const index = stages.findIndex(({ id }) => id === lesson.stageId)
   const lessons = lessonsOf(data, lesson.stageId)
@@ -14,8 +22,22 @@ export function CurrentLessonCard({ lesson, subject }: { lesson: Lesson; subject
   return (
     <section className="card tinted current">
       <header className="row">
-        <p>{subject.title}</p>
-        <p>
+        {trails.length > 1 ? (
+          <div className="trail-tabs" role="group" aria-label="Trilha em foco">
+            {trails.map(({ id, title }) => (
+              <button
+                key={id}
+                aria-pressed={id === subject.id}
+                onClick={() => void saveSettings({ focusSubjectId: id })}
+              >
+                {title}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p>{subject.title}</p>
+        )}
+        <p className="stage-count">
           Etapa {index + 1} de {stages.length}
         </p>
       </header>
@@ -25,7 +47,7 @@ export function CurrentLessonCard({ lesson, subject }: { lesson: Lesson; subject
         <Link className="button light" to={`/trilhas/aula/${lesson.id}`}>
           {lesson.status === 'doing' ? 'Continuar aula' : 'Começar aula'}
         </Link>
-        <small>{lessonDetails(lesson)}</small>
+        <small>{lessonDetails(lesson, studiedMinutes(data, lesson.id))}</small>
       </div>
       <div className="dots" aria-hidden="true">
         {requiredLessons(lessons).map(({ id, status }) => (

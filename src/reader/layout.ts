@@ -15,9 +15,6 @@ export interface Anchor {
   fraction: number
 }
 
-export const pageWidth = (available: number, zoom: number) =>
-  Math.max(200, Math.min(MAX_WIDTH, available - 2 * GAP) * zoom)
-
 /** Calcula a posição de todas as páginas sem precisar desenhar nenhuma. */
 export function layoutPages(
   count: number,

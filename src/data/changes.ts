@@ -49,13 +49,14 @@ export function withRemoved(data: StudyData, collection: Collection, id: string)
     })),
     settings: {
       ...next.settings,
+      focusSubjectId: subjectId(next.settings.focusSubjectId),
       timerLessonId: lessonId(next.settings.timerLessonId),
       timerBookId: bookId(next.settings.timerBookId),
     },
   }
 }
 
-const LINKS = ['subjectId', 'lessonId', 'bookId', 'timerLessonId', 'timerBookId']
+const LINKS = ['subjectId', 'lessonId', 'bookId', 'timerLessonId', 'timerBookId', 'focusSubjectId']
 
 /** Devolve os vínculos que a exclusão tinha soltado. */
 const relinked = <T extends object>(before: T | undefined, now: T): T =>

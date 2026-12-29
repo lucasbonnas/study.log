@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { useStudy } from '../data/StudyContext'
+import { AccountDialog } from '../dialogs/AccountDialog'
 import { lessonsOfSubject, progressOf, sortedSubjects } from '../domain/trails'
 import { Icon } from './Icon'
 import { Logo } from './Logo'
@@ -15,13 +17,17 @@ const SECTIONS = [
 interface Props {
   userName: string
   onSignOut: () => void
+  onSearch: () => void
 }
 
+const SHORTCUT = /Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'
+
 /** Barra lateral no computador. No celular, só as seções, no rodapé da tela. */
-export function Sidebar({ userName, onSignOut }: Props) {
+export function Sidebar({ userName, onSignOut, onSearch }: Props) {
   const { data } = useStudy()
   const { pathname } = useLocation()
   const subjects = sortedSubjects(data)
+  const [account, setAccount] = useState(false)
 
   /** Tocar na seção em que já se está volta ao topo, como nos apps do celular. */
   const backToTop = (to: string) => {
@@ -34,6 +40,11 @@ export function Sidebar({ userName, onSignOut }: Props) {
         <Logo />
         study.log
       </div>
+      <button className="sidebar-search" onClick={onSearch}>
+        <Icon name="search" />
+        <span>Buscar</span>
+        <kbd>{SHORTCUT}</kbd>
+      </button>
       <nav className="sections" aria-label="Seções">
         {SECTIONS.map(({ to, label, icon }) => (
           <NavLink key={to} to={to} end={to === '/'} onClick={() => backToTop(to)}>
@@ -53,15 +64,19 @@ export function Sidebar({ userName, onSignOut }: Props) {
           ))}
         </nav>
       )}
-      <div className="account">
+      <button className="account" title="Sua conta" onClick={() => setAccount(true)}>
         <span className="avatar" aria-hidden="true">
           {userName.slice(0, 1).toUpperCase()}
         </span>
         <span className="account-name">{userName}</span>
-        <button className="icon-button" aria-label="Sair" title="Sair" onClick={onSignOut}>
-          <Icon name="sign-out" />
-        </button>
-      </div>
+      </button>
+      {account && (
+        <AccountDialog
+          userName={userName}
+          onSignOut={onSignOut}
+          onClose={() => setAccount(false)}
+        />
+      )}
     </aside>
   )
 }

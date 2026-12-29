@@ -5,23 +5,30 @@ import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { useTimer } from '../data/useTimer'
 import { NoteDialog } from '../dialogs/NoteDialog'
-import type { Book, Note } from '../domain/types'
+import { chapterInProgress } from '../domain/books'
+import { COLOR_LABEL, plural } from '../domain/labels'
+import { HIGHLIGHT_COLORS, type Book, type HighlightColor, type Note } from '../domain/types'
 import { EmptyPage } from '../pages/EmptyPage'
 import { clampPage } from './layout'
+import { chapterAt } from './outline'
 import { NotesPanel } from './NotesPanel'
 import { OutlinePanel } from './OutlinePanel'
+import { readOutline, type OutlineItem } from './pdf'
 import { PageScroller } from './PageScroller'
 import { SearchPanel } from './SearchPanel'
 import { readSelection, type SelectedText } from './selection'
 import { renderCover } from './cover'
 import { usePdf } from './usePdf'
+import { useReaderPrefs } from './useReaderPrefs'
 import { useReadingProgress } from './useReadingProgress'
+import { nextScale, parseZoom, SCALES, ZOOM_LABEL } from './zoom'
 import './reader.css'
 
 type Panel = 'outline' | 'search' | 'notes'
 
 const PANELS: Record<Panel, string> = { outline: 'Sumário', search: 'Buscar', notes: 'Notas' }
-const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]
+/** Tempo em que o botão de voltar ao ponto anterior fica na tela, depois de um salto. */
+const RETURN_FOR = 20_000
 const isNarrow = () => window.matchMedia('(max-width: 899px)').matches
 
 /** Espera um pouco antes de sumir, para dar tempo de tocar no botão. */
@@ -86,13 +93,17 @@ function PageInput({ page, onGo }: { page: number; onGo: (page: number) => void 
 function Reader({ book, fileId, startPage }: { book: Book; fileId: string; startPage: number }) {
   const { data, insert, update } = useStudy()
   const timer = useTimer()
+  const lesson = chapterInProgress(data.books, data.lessons, book.id)
   usePageTitle(book.title)
   // A página salva muda durante a leitura; a de abertura, não.
   const [firstPage] = useState(startPage)
   const { opened, error } = usePdf(fileId, firstPage)
   const [page, setPage] = useState(firstPage)
   const [target, setTarget] = useState<{ page: number } | null>(null)
-  const [zoom, setZoom] = useState(1)
+  const [returnTo, setReturnTo] = useState<number | null>(null)
+  const { zoom, dark, color, change } = useReaderPrefs()
+  const [scale, setScale] = useState(1)
+  const [outline, setOutline] = useState<OutlineItem[] | null>(null)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [query, setQuery] = useState('')
   const [openedNoteId, setOpenedNoteId] = useState<string | null>(null)
@@ -112,36 +123,87 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
       .catch(() => {})
   }, [opened, missingCover, book.id, update])
 
+  useEffect(() => {
+    if (!opened) return
+    let closed = false
+    readOutline(opened.document)
+      .catch(() => [])
+      .then((items) => {
+        if (!closed) setOutline(items)
+      })
+    return () => {
+      closed = true
+    }
+  }, [opened])
+
+  useEffect(() => {
+    if (returnTo === null) return
+    const timeout = setTimeout(() => setReturnTo(null), RETURN_FOR)
+    return () => clearTimeout(timeout)
+  }, [returnTo])
+
+  const chapter = outline && total ? chapterAt(outline, page, total) : null
   const notes = data.notes.filter((note) => note.bookId === book.id)
   const openedNote = notes.find(({ id }) => id === openedNoteId)
   const openNote = useCallback((note: Note) => setOpenedNoteId(note.id), [])
 
-  function go(wanted: number) {
-    if (!total) return
-    setTarget({ page: clampPage(wanted, total) })
-    if (isNarrow()) setPanel(null)
-  }
-
-  const step = (offset: -1 | 1) => setZoom(ZOOMS[ZOOMS.indexOf(zoom) + offset] ?? zoom)
-
+  const latestPage = useRef(page)
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key === 'f') {
-        event.preventDefault()
-        setPanel('search')
-        return
-      }
-      const busy =
-        event.target instanceof Element && event.target.closest('input, textarea, dialog')
-      if (busy || !total) return
-      const offset = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
-      if (offset) setTarget({ page: clampPage(page + offset, total) })
+    latestPage.current = page
+  }, [page])
+
+  const go = useCallback(
+    (wanted: number) => {
+      if (!total) return
+      const next = clampPage(wanted, total)
+      if (Math.abs(next - latestPage.current) > 1) setReturnTo(latestPage.current)
+      setTarget({ page: next })
+      if (isNarrow()) setPanel(null)
+    },
+    [total],
+  )
+
+  const turn = (offset: 1 | -1) => total && setTarget({ page: clampPage(page + offset, total) })
+  const step = (direction: 1 | -1) => change({ zoom: nextScale(scale, direction) })
+
+  function handleKey(event: KeyboardEvent) {
+    const command = event.ctrlKey || event.metaKey
+    const within = (selector: string) =>
+      event.target instanceof Element && event.target.closest(selector)
+    if (within('dialog') || document.querySelector('dialog[open]')) return
+    if (command && event.key === 'f') {
+      event.preventDefault()
+      setPanel('search')
+      return
     }
+    if (event.key === 'Escape') setPanel(null)
+    if (event.altKey || within('input, select, textarea')) return
+    const zoomKeys: Record<string, () => void> = {
+      '+': () => step(1),
+      '=': () => step(1),
+      '-': () => step(-1),
+      '0': () => change({ zoom: 'auto' }),
+    }
+    const pageKeys: Record<string, () => void> = {
+      ArrowRight: () => turn(1),
+      ArrowLeft: () => turn(-1),
+    }
+    const act = zoomKeys[event.key] ?? (command ? undefined : pageKeys[event.key])
+    if (!act) return
+    event.preventDefault()
+    act()
+  }
+  const latestHandleKey = useRef(handleKey)
+  useEffect(() => {
+    latestHandleKey.current = handleKey
+  })
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => latestHandleKey.current(event)
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [page, total])
+  }, [])
 
-  function highlight({ openAfter }: { openAfter: boolean }) {
+  function highlight(chosen: HighlightColor, { openAfter }: { openAfter: boolean }) {
     if (!selected) return
     const id = crypto.randomUUID()
     const now = new Date().toISOString()
@@ -156,6 +218,7 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
       quote: selected.quote,
       page: selected.page,
       highlightRects: selected.rects,
+      highlightColor: chosen,
       pinned: false,
       resolved: false,
       reviewStep: null,
@@ -163,58 +226,134 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
       createdAt: now,
       updatedAt: now,
     })
+    if (chosen !== color) change({ color: chosen })
     if (openAfter) setOpenedNoteId(id)
     clear()
   }
 
   return (
-    <div className={immersed && !panel ? 'reader immersed' : 'reader'}>
+    <div
+      className={['reader', immersed && !panel && 'immersed', dark && 'dark-pages']
+        .filter(Boolean)
+        .join(' ')}
+    >
       <header className="reader-bar">
         <Link className="icon-button" to="/biblioteca" aria-label="Voltar para a Biblioteca">
           <Icon name="back" />
         </Link>
-        <h1>{book.title}</h1>
+        <div className="reader-title">
+          <h1>{book.title}</h1>
+          {chapter && (
+            <small>
+              {chapter.title}
+              {chapter.left > 0 && `, ${plural(chapter.left, 'página', 'páginas')} até o fim`}
+            </small>
+          )}
+        </div>
+        <button
+          className="icon-button"
+          aria-label="Páginas escuras"
+          title="Páginas escuras"
+          aria-pressed={dark}
+          onClick={() => change({ dark: !dark })}
+        >
+          <Icon name="moon" />
+        </button>
         {!timer.startedAt && (
           <button
+            className="start-timer"
             aria-label="Cronometrar"
             title="Cronometrar"
-            onClick={() => void timer.start({ bookId: book.id })}
+            onClick={() => void timer.start(lesson ? { lessonId: lesson.id } : { bookId: book.id })}
           >
             <Icon name="timer" />
             <span className="only-wide">Cronometrar</span>
           </button>
         )}
         <div className="reader-tools">
-          <PageInput page={page} onGo={go} />
-          <span className="muted">de {total ?? '…'}</span>
-          <button
-            aria-label="Diminuir"
-            title="Diminuir"
-            disabled={zoom === ZOOMS[0]}
-            onClick={() => step(-1)}
-          >
-            <Icon name="minus" />
-          </button>
-          <button
-            aria-label="Aumentar"
-            title="Aumentar"
-            disabled={zoom === ZOOMS.at(-1)}
-            onClick={() => step(1)}
-          >
-            <Icon name="plus" />
-          </button>
-          {(Object.keys(PANELS) as Panel[]).map((name) => (
+          <div className="tool-group">
             <button
-              key={name}
-              aria-label={PANELS[name]}
-              title={PANELS[name]}
-              aria-pressed={panel === name}
-              onClick={() => setPanel(panel === name ? null : name)}
+              className="only-wide"
+              aria-label="Página anterior"
+              title="Página anterior (←)"
+              disabled={page <= 1}
+              onClick={() => turn(-1)}
             >
-              <Icon name={name} />
+              <Icon name="back" />
             </button>
-          ))}
+            <PageInput page={page} onGo={go} />
+            <span className="muted">de {total ?? '…'}</span>
+            <button
+              className="only-wide"
+              aria-label="Próxima página"
+              title="Próxima página (→)"
+              disabled={!total || page >= total}
+              onClick={() => turn(1)}
+            >
+              <Icon name="next" />
+            </button>
+          </div>
+          <div className="tool-group">
+            <button
+              aria-label="Diminuir"
+              title="Diminuir (−)"
+              disabled={scale <= SCALES[0]!}
+              onClick={() => step(-1)}
+            >
+              <Icon name="minus" />
+            </button>
+            <select
+              className="only-wide"
+              aria-label="Zoom"
+              value={typeof zoom === 'number' ? 'exact' : zoom}
+              onChange={(event) => change({ zoom: parseZoom(event.target.value) })}
+            >
+              {/* A escala em uso aparece fechada; aberta, a lista mostra as opções. */}
+              {typeof zoom === 'number' && <option value="exact">{Math.round(zoom * 100)}%</option>}
+              {Object.entries(ZOOM_LABEL).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+              {SCALES.map((value) => (
+                <option key={value} value={value}>
+                  {value * 100}%
+                </option>
+              ))}
+            </select>
+            <button
+              aria-label="Aumentar"
+              title="Aumentar (+)"
+              disabled={scale >= SCALES.at(-1)!}
+              onClick={() => step(1)}
+            >
+              <Icon name="plus" />
+            </button>
+          </div>
+          <div className="tool-group">
+            {(Object.keys(PANELS) as Panel[]).map((name) => (
+              <button
+                key={name}
+                aria-label={PANELS[name]}
+                title={PANELS[name]}
+                aria-pressed={panel === name}
+                onClick={() => setPanel(panel === name ? null : name)}
+              >
+                <Icon name={name} />
+              </button>
+            ))}
+          </div>
         </div>
+        {total && (
+          <div
+            className="progress"
+            role="progressbar"
+            aria-label="Progresso da leitura"
+            aria-valuenow={Math.round((page / total) * 100)}
+          >
+            <span style={{ width: `${(page / total) * 100}%` }} />
+          </div>
+        )}
       </header>
 
       <div className="reader-body" onScrollCapture={onScroll}>
@@ -228,6 +367,9 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
             query={panel === 'search' ? query : ''}
             onPageChange={setPage}
             onOpenHighlight={openNote}
+            onGo={go}
+            onZoom={(wanted) => change({ zoom: wanted })}
+            onScale={setScale}
           />
         ) : (
           <p className="reader-message" role={error ? 'alert' : 'status'}>
@@ -247,9 +389,7 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
                 <Icon name="close" />
               </button>
             </header>
-            {panel === 'outline' && (
-              <OutlinePanel document={opened.document} page={page} onGo={go} />
-            )}
+            {panel === 'outline' && <OutlinePanel items={outline} page={page} onGo={go} />}
             {panel === 'search' && (
               <SearchPanel document={opened.document} query={query} onQuery={setQuery} onGo={go} />
             )}
@@ -264,13 +404,34 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
             )}
           </aside>
         )}
+        {returnTo !== null && !selected && !(panel && isNarrow()) && (
+          <button
+            className="return-button"
+            onClick={() => {
+              setTarget({ page: returnTo })
+              setReturnTo(null)
+            }}
+          >
+            <Icon name="back" />
+            Voltar à página {returnTo}
+          </button>
+        )}
         {selected && (
           // Não deixa o toque nos botões desfazer a seleção.
           <div className="selection-bar" onPointerDown={(event) => event.preventDefault()}>
-            <button className="primary" onClick={() => highlight({ openAfter: false })}>
-              Destacar
+            {HIGHLIGHT_COLORS.map((name) => (
+              <button
+                key={name}
+                className={`swatch ${name}`}
+                aria-label={`Destacar em ${COLOR_LABEL[name]}`}
+                title={`Destacar em ${COLOR_LABEL[name]}`}
+                onClick={() => highlight(name, { openAfter: false })}
+              />
+            ))}
+            <button onClick={() => highlight(color, { openAfter: true })}>
+              <Icon name="edit" />
+              Anotar
             </button>
-            <button onClick={() => highlight({ openAfter: true })}>Destacar e anotar</button>
           </div>
         )}
       </div>

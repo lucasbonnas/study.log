@@ -3,19 +3,10 @@ import { FileError, useFiles } from '../data/fileStore'
 import { fileNameOf } from '../domain/books'
 import type { Book } from '../domain/types'
 import { Icon } from './Icon'
+import { saveFile } from './saveFile'
 
 /** Lê aos poucos para mostrar o andamento. */
 const STEP = 2 * 1024 * 1024
-/** Tempo para o navegador começar a salvar antes de soltar o arquivo da memória. */
-const RELEASE_AFTER = 60_000
-
-function save(content: Blob, name: string) {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(content)
-  link.download = name
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), RELEASE_AFTER)
-}
 
 export function DownloadPdf({ book, fileId }: { book: Book; fileId: string }) {
   const files = useFiles()
@@ -35,7 +26,7 @@ export function DownloadPdf({ book, fileId }: { book: Book; fileId: string }) {
           parts.push((await source.read(begin, end)) as Uint8Array<ArrayBuffer>)
           setPercent(Math.round((end / source.size) * 100))
         }
-      save(new Blob(parts, { type: 'application/pdf' }), fileNameOf(book))
+      saveFile(new Blob(parts, { type: 'application/pdf' }), fileNameOf(book))
     } catch (error) {
       setProblem(
         error instanceof FileError
