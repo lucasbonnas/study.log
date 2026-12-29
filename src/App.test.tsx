@@ -264,6 +264,74 @@ describe('painel', () => {
   })
 })
 
+describe('trilha em foco', () => {
+  it('troca a aula do painel e guarda a escolha', async () => {
+    const repository = await withTemplate()
+    await repository.importSubject({
+      ...TRAIL,
+      title: 'MLOps',
+      stages: [
+        { ...TRAIL.stages[1]!, lessons: [{ ...TRAIL.stages[1]!.lessons[0]!, title: 'CI' }] },
+      ],
+    })
+    open('/', repository)
+    await click('MLOps')
+    expect(await screen.findByRole('heading', { name: 'CI' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'MLOps' })).toHaveAttribute('aria-pressed', 'true')
+    expect(repository.data.settings.focusSubjectId).toBe(repository.data.subjects[1]!.id)
+  })
+})
+
+describe('tempo de estudo', () => {
+  it('pausa e continua o cronômetro', async () => {
+    const repository = await withTemplate()
+    const startedAt = new Date(Date.now() - 20 * 60_000).toISOString()
+    Object.assign(repository.data.settings, { timerStartedAt: startedAt })
+    open('/', repository)
+    await click('Pausar')
+    expect(await screen.findByText('Em pausa')).toBeInTheDocument()
+    expect(repository.data.settings.timerPausedAt).not.toBeNull()
+    await click('Continuar')
+    await waitFor(() => expect(repository.data.settings.timerPausedAt).toBeNull())
+    expect(screen.getByRole('button', { name: /^Parar 20:/ })).toBeInTheDocument()
+  })
+
+  it('avisa quando o cronômetro parece esquecido', async () => {
+    const repository = await withTemplate()
+    const startedAt = new Date(Date.now() - 4 * 60 * 60_000).toISOString()
+    Object.assign(repository.data.settings, { timerStartedAt: startedAt })
+    open('/', repository)
+    expect(await screen.findByText('Ainda está estudando?')).toBeInTheDocument()
+    await click(/^Parar/)
+    expect(screen.getByText(/passou de 3 horas/)).toBeInTheDocument()
+  })
+
+  it('registra à mão o tempo de uma aula e mostra o progresso', async () => {
+    const repository = await withTemplate()
+    open('/trilhas/aula/tema-1-0-0', repository)
+    await click('Registrar tempo')
+    fill('Minutos estudados', '9')
+    await click('Salvar')
+    expect(await screen.findByText('Vídeo, 9 min de 27 min')).toBeInTheDocument()
+    expect(repository.data.sessions).toMatchObject([{ lessonId: 'tema-1-0-0', minutes: 9 }])
+    expect(repository.data.lessons[0]!.status).toBe('doing')
+  })
+})
+
+describe('busca geral', () => {
+  it('abre pelo teclado e leva até a aula', async () => {
+    open('/notas', await withTemplate())
+    await screen.findByRole('heading', { level: 1 })
+    fireEvent.keyDown(document, { key: 'k', metaKey: true })
+    fill('Buscar em tudo', 'atencao')
+    await click(/^Atenção em Transformers/)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^Atenção em Transformers/ }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('searchbox', { name: 'Buscar em tudo' })).toBeNull()
+  })
+})
+
 describe('falhas', () => {
   it('desfaz a mudança e avisa quando o banco recusa', async () => {
     const repository = await withTemplate()

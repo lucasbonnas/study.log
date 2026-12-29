@@ -22,7 +22,10 @@ export function NotesPanel({ notes, page, onWrite, onOpen, onGo }: Props) {
       <ul className="list">
         {ordered.map((note) => (
           <li key={note.id} className="row">
-            <button className="list-button" onClick={() => onOpen(note)}>
+            <button
+              className={`list-button ${note.highlightRects ? `marked ${note.highlightColor ?? 'yellow'}` : ''}`}
+              onClick={() => onOpen(note)}
+            >
               {noteTitle(note)}
               <small>{NOTE_LABEL[note.kind]}</small>
             </button>

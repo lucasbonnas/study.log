@@ -11,8 +11,8 @@ import { BulkDialog } from '../dialogs/BulkDialog'
 import { LessonFormDialog } from '../dialogs/LessonFormDialog'
 import { StageDialog } from '../dialogs/StageDialog'
 import { SubjectDialog } from '../dialogs/SubjectDialog'
-import { formatMinutes } from '../domain/dates'
-import { lessonDetails, plural, STATUS_LABEL } from '../domain/labels'
+import { finishDay, formatForecast, formatMinutes, toDay } from '../domain/dates'
+import { lessonDetails, STATUS_LABEL } from '../domain/labels'
 import { fold } from '../domain/text'
 import {
   lessonsOf,
@@ -22,6 +22,7 @@ import {
   remainingMinutes,
   requiredLessons,
   stagesOf,
+  studiedMinutes,
 } from '../domain/trails'
 import type { Lesson, Stage, StudyData } from '../domain/types'
 import { EmptyPage } from './EmptyPage'
@@ -37,7 +38,7 @@ const matches = (lesson: Lesson, search: string, status: string) =>
   )
 
 function LessonItem({ lesson }: { lesson: Lesson }) {
-  const { update } = useStudy()
+  const { data, update } = useStudy()
   const done = lesson.status === 'done'
   return (
     <li className={`lesson ${lesson.status} ${lesson.kind === 'project' ? 'project' : ''}`}>
@@ -50,7 +51,7 @@ function LessonItem({ lesson }: { lesson: Lesson }) {
       />
       <Link className="lesson-title" to={`/trilhas/aula/${lesson.id}`}>
         {lesson.title}
-        <small>{lessonDetails(lesson)}</small>
+        <small>{lessonDetails(lesson, studiedMinutes(data, lesson.id))}</small>
       </Link>
     </li>
   )
@@ -149,8 +150,9 @@ export function SubjectPage() {
   const stages = stagesOf(data, subjectId)
   const all = lessonsOfSubject(data, subjectId)
   const progress = progressOf(all)
-  const remaining = remainingMinutes(all)
-  const weeks = Math.ceil(remaining / data.settings.weeklyGoalMinutes)
+  const remaining = remainingMinutes(data, all)
+  const goal = data.settings.weeklyGoalMinutes
+  const today = toDay(new Date())
   const next = queueOf(data, subjectId)[0]
   const filtering = Boolean(search.trim() || status)
   const clearFilter = () => {
@@ -190,7 +192,7 @@ export function SubjectPage() {
         <div className="row">
           <div>
             <h2>{next?.title ?? (progress.total ? 'Essencial concluído' : 'Sem aulas ainda')}</h2>
-            {next && <p>{lessonDetails(next)}</p>}
+            {next && <p>{lessonDetails(next, studiedMinutes(data, next.id))}</p>}
           </div>
           {next && (
             <Link className="button light" to={`/trilhas/aula/${next.id}`}>
@@ -202,7 +204,7 @@ export function SubjectPage() {
         <small>
           {progress.done} de {progress.total} essenciais concluídas
           {remaining > 0 &&
-            `. Faltam ${formatMinutes(remaining)}, cerca de ${plural(weeks, 'semana', 'semanas')} na sua meta.`}
+            `. Faltam ${formatMinutes(remaining)}. Com ${formatMinutes(goal)} por semana só nesta trilha, você termina em ${formatForecast(finishDay(remaining, goal, today), today)}.`}
         </small>
       </div>
       {stages.length > 0 && (

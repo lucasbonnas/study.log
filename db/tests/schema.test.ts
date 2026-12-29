@@ -128,6 +128,30 @@ describe('regras dos dados', () => {
   })
 })
 
+describe('preferências', () => {
+  it('só aceita em foco uma trilha da própria pessoa e solta o foco ao apagá-la', async () => {
+    const [{ id }] = (await as(
+      'duda',
+      `insert into subjects (title) values ('MLOps') returning id`,
+    )) as [{ id: string }]
+    await expect(
+      as('eva', `insert into settings (focus_subject_id) values ('${id}')`),
+    ).rejects.toThrow(/foreign key/)
+    await as('duda', `insert into settings (focus_subject_id) values ('${id}')`)
+    await as('duda', `delete from subjects where id = '${id}'`)
+    expect(await as('duda', `select focus_subject_id from settings`)).toEqual([
+      { focus_subject_id: null },
+    ])
+  })
+
+  it('recusa uma cor de destaque desconhecida', async () => {
+    await as('duda', `insert into notes (highlight_color) values ('green')`)
+    await expect(as('duda', `insert into notes (highlight_color) values ('red')`)).rejects.toThrow(
+      /check constraint/,
+    )
+  })
+})
+
 describe('import_subject', () => {
   const template = readFileSync(
     new URL('../../src/content/ai-engineering.json', import.meta.url).pathname,

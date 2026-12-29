@@ -17,6 +17,7 @@ const newNote = (start: Partial<Note>): Note => {
     quote: null,
     page: null,
     highlightRects: null,
+    highlightColor: null,
     pinned: false,
     resolved: false,
     reviewStep: null,

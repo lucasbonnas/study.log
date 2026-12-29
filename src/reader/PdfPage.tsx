@@ -3,10 +3,13 @@ import { memo, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { fold } from '../domain/text'
 import type { Note } from '../domain/types'
 import { highlightAt } from './highlights'
+import { pageOfLink, readLinks, type PageLink } from './links'
 import type { PdfDocument } from './pdf'
 
 /** Acima disso, o Safari do iPhone deixa a página em branco. */
 const MAX_PIXELS = 16_000_000
+/** Espera o zoom parar para desenhar de novo; até lá, estica o desenho anterior. */
+const REDRAW_AFTER = 150
 
 interface Props {
   document: PdfDocument
@@ -19,15 +22,17 @@ interface Props {
   query: string
   onAspect: (page: number, aspect: number) => void
   onOpenHighlight: (note: Note) => void
+  onGo: (page: number) => void
 }
 
 export const PdfPage = memo(function PdfPage(props: Props) {
   const { document: pdf, number, top, left, width, height, highlights, query } = props
-  const { onAspect, onOpenHighlight } = props
+  const { onAspect, onOpenHighlight, onGo } = props
   const canvasHost = useRef<HTMLDivElement>(null)
   const textHost = useRef<HTMLDivElement>(null)
   const [drawn, setDrawn] = useState(0)
   const [failed, setFailed] = useState(false)
+  const [links, setLinks] = useState<PageLink[]>([])
 
   useEffect(() => {
     let cancelled = false
@@ -75,14 +80,36 @@ export const PdfPage = memo(function PdfPage(props: Props) {
       setDrawn((count) => count + 1)
     }
 
-    draw().catch(() => {
-      if (!cancelled) setFailed(true)
-    })
+    const redrawing = Boolean(canvasHost.current!.firstChild)
+    // O texto invisível antigo não acompanha o tamanho novo.
+    textHost.current!.replaceChildren()
+    const timeout = setTimeout(
+      () =>
+        void draw().catch(() => {
+          if (!cancelled) setFailed(true)
+        }),
+      redrawing ? REDRAW_AFTER : 0,
+    )
     return () => {
       cancelled = true
+      clearTimeout(timeout)
       stop()
     }
   }, [pdf, number, width, onAspect])
+
+  useEffect(() => {
+    let closed = false
+    pdf
+      .getPage(number)
+      .then(readLinks)
+      .then((found) => {
+        if (!closed) setLinks(found)
+      })
+      .catch(() => {})
+    return () => {
+      closed = true
+    }
+  }, [pdf, number])
 
   useEffect(() => {
     const wanted = fold(query.trim())
@@ -116,7 +143,7 @@ export const PdfPage = memo(function PdfPage(props: Props) {
         (note.highlightRects ?? []).map(([x, y, w, h], index) => (
           <i
             key={`${note.id}-${index}`}
-            className="highlight"
+            className={`highlight ${note.highlightColor ?? 'yellow'}`}
             style={{
               left: `${x * 100}%`,
               top: `${y * 100}%`,
@@ -127,6 +154,38 @@ export const PdfPage = memo(function PdfPage(props: Props) {
         )),
       )}
       <div ref={textHost} />
+      {links.map((link, index) => {
+        const { left, top, width, height, url } = link
+        const style = {
+          left: `${left}%`,
+          top: `${top}%`,
+          width: `${width}%`,
+          height: `${height}%`,
+        }
+        return url ? (
+          <a
+            key={index}
+            className="pdf-link"
+            style={style}
+            href={url}
+            title={url}
+            aria-label={url}
+            target="_blank"
+            rel="noopener noreferrer"
+          />
+        ) : (
+          <button
+            key={index}
+            className="pdf-link"
+            style={style}
+            aria-label="Ir para a parte citada"
+            onClick={(event) => {
+              event.stopPropagation()
+              void pageOfLink(pdf, link).then((page) => page && onGo(page))
+            }}
+          />
+        )
+      })}
       {failed && <p className="page-error">Não consegui mostrar esta página.</p>}
     </div>
   )

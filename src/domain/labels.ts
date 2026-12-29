@@ -1,5 +1,5 @@
 import { formatMinutes } from './dates'
-import type { Lesson, LessonKind, LessonStatus } from './types'
+import type { HighlightColor, Lesson, LessonKind, LessonStatus } from './types'
 
 export const KIND_LABEL: Record<LessonKind, string> = {
   video: 'Vídeo',
@@ -12,6 +12,13 @@ export const STATUS_LABEL: Record<LessonStatus, string> = {
   todo: 'A fazer',
   doing: 'Em andamento',
   done: 'Concluída',
+}
+
+export const COLOR_LABEL: Record<HighlightColor, string> = {
+  yellow: 'amarelo',
+  green: 'verde',
+  blue: 'azul',
+  pink: 'rosa',
 }
 
 export const plural = (count: number, one: string, many: string) =>
@@ -41,5 +48,12 @@ export function openLabel({ kind, url }: Pick<Lesson, 'kind' | 'url'>): string {
 export const lessonFormat = ({ kind, minutes }: Lesson) =>
   minutes ? `${KIND_LABEL[kind]}, ${formatMinutes(minutes)}` : KIND_LABEL[kind]
 
-export const lessonDetails = (lesson: Lesson) =>
-  [lesson.source, lessonFormat(lesson)].filter(Boolean).join(', ')
+/** Em uma aula começada, mostra quanto já foi estudado: "Curso, 6h de 20h". */
+export function lessonDetails(lesson: Lesson, studied = 0): string {
+  const { kind, minutes, status, source } = lesson
+  const format =
+    studied && status !== 'done'
+      ? `${KIND_LABEL[kind]}, ${formatMinutes(studied)} ${minutes ? `de ${formatMinutes(minutes)}` : 'de estudo'}`
+      : lessonFormat(lesson)
+  return [source, format].filter(Boolean).join(', ')
+}

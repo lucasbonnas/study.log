@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Route, Routes } from 'react-router'
+import { GlobalSearch } from './components/GlobalSearch'
 import { ScrollToTop } from './components/ScrollToTop'
 import { Sidebar } from './components/Sidebar'
 import { TimerButton } from './components/TimerButton'
@@ -26,16 +27,25 @@ interface Props {
 }
 
 export function App({ userName, repository, files, onSignOut }: Props) {
+  const [searching, setSearching] = useState(false)
+  const search = () => setSearching(true)
+
   return (
     <StudyProvider repository={repository}>
       <FileStoreContext value={files}>
         <div className="shell">
-          <Sidebar userName={userName} onSignOut={onSignOut} />
+          <Sidebar userName={userName} onSignOut={onSignOut} onSearch={search} />
           <TimerButton />
+          <GlobalSearch open={searching} onOpenChange={setSearching} />
           <ScrollToTop />
           <main>
             <Routes>
-              <Route index element={<DashboardPage userName={userName} onSignOut={onSignOut} />} />
+              <Route
+                index
+                element={
+                  <DashboardPage userName={userName} onSignOut={onSignOut} onSearch={search} />
+                }
+              />
               <Route path="trilhas" element={<SubjectsPage />} />
               <Route path="trilhas/:subjectId" element={<SubjectPage />} />
               <Route path="trilhas/aula/:lessonId" element={<LessonPage />} />

@@ -16,7 +16,9 @@ const TABLES: Record<Collection, string> = {
 
 export const DEFAULT_SETTINGS: Settings = {
   weeklyGoalMinutes: 300,
+  focusSubjectId: null,
   timerStartedAt: null,
+  timerPausedAt: null,
   timerLessonId: null,
   timerBookId: null,
 }
