@@ -25,6 +25,10 @@ export function GoalDialog({ onClose }: { onClose: () => void }) {
             defaultValue={data.settings.weeklyGoalMinutes / 60}
           />
         </label>
+        <p className="muted">
+          Conta o tempo registrado e a duração das aulas concluídas sem cronômetro. Aulas com mais
+          de 4 horas só contam pelo tempo registrado.
+        </p>
       </RecordForm>
     </Dialog>
   )

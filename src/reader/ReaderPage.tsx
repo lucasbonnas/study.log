@@ -5,6 +5,7 @@ import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { useTimer } from '../data/useTimer'
 import { NoteDialog } from '../dialogs/NoteDialog'
+import { chapterInProgress } from '../domain/books'
 import { COLOR_LABEL, plural } from '../domain/labels'
 import { HIGHLIGHT_COLORS, type Book, type HighlightColor, type Note } from '../domain/types'
 import { EmptyPage } from '../pages/EmptyPage'
@@ -92,6 +93,7 @@ function PageInput({ page, onGo }: { page: number; onGo: (page: number) => void 
 function Reader({ book, fileId, startPage }: { book: Book; fileId: string; startPage: number }) {
   const { data, insert, update } = useStudy()
   const timer = useTimer()
+  const lesson = chapterInProgress(data.books, data.lessons, book.id)
   usePageTitle(book.title)
   // A página salva muda durante a leitura; a de abertura, não.
   const [firstPage] = useState(startPage)
@@ -262,7 +264,7 @@ function Reader({ book, fileId, startPage }: { book: Book; fileId: string; start
             className="start-timer"
             aria-label="Cronometrar"
             title="Cronometrar"
-            onClick={() => void timer.start({ bookId: book.id })}
+            onClick={() => void timer.start(lesson ? { lessonId: lesson.id } : { bookId: book.id })}
           >
             <Icon name="timer" />
             <span className="only-wide">Cronometrar</span>

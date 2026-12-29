@@ -28,6 +28,12 @@ export const bookOfLesson = (books: Book[], { kind, source }: Lesson) =>
     ? books.find(({ title }) => source === title || source.startsWith(`${title},`))
     : undefined
 
+/** O capítulo em andamento deste livro, que recebe o tempo cronometrado no leitor. */
+export const chapterInProgress = (books: Book[], lessons: Lesson[], bookId: string) =>
+  lessons
+    .filter((lesson) => lesson.status === 'doing' && bookOfLesson(books, lesson)?.id === bookId)
+    .toSorted((a, b) => (b.lastStudiedAt ?? '').localeCompare(a.lastStudiedAt ?? ''))[0]
+
 /**
  * Onde abrir o livro de uma aula. O link dela pode apontar para a página do capítulo no próprio
  * app; com a leitura já dentro ou depois dele, continua de onde parou.

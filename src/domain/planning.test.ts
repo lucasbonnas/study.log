@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { emptyData, makeBook, makeLesson, makeNote } from '../test/fixtures'
+import { activityByDay } from './activity'
 import { backupJson, backupName, backupNotes } from './backup'
-import { bookLinkOf } from './books'
+import { bookLinkOf, chapterInProgress } from './books'
 import { finishDay, formatForecast } from './dates'
 import { lessonDetails } from './labels'
 import { excerpt, searchAll } from './search'
@@ -35,6 +36,39 @@ function twoTrails(): StudyData {
     ],
   }
 }
+
+describe('tempo das aulas concluídas', () => {
+  const day = '2026-12-01'
+  const chapter = makeLesson({
+    id: 'cap',
+    kind: 'reading',
+    source: 'Livro, Autora',
+    minutes: 78,
+    status: 'done',
+    completedOn: day,
+  })
+  const studied = (changes: Partial<StudyData>) =>
+    activityByDay({ ...emptyData(), lessons: [chapter], ...changes }).get(day)?.minutes
+
+  it('conta a duração quando não houve cronômetro', () => {
+    expect(studied({})).toBe(78)
+  })
+  it('prefere o tempo registrado na aula', () => {
+    expect(studied({ sessions: [session('cap', 40)] })).toBe(40)
+  })
+  it('não conta duas vezes o que foi cronometrado no livro', () => {
+    const sessions = [{ ...session('x', 30), lessonId: null, bookId: 'b' }]
+    expect(studied({ sessions, books: [makeBook()] })).toBe(78)
+  })
+  it('não põe um curso inteiro no dia em que ele terminou', () => {
+    expect(studied({ lessons: [{ ...chapter, minutes: 1200 }] })).toBe(0)
+  })
+  it('acha o capítulo em andamento do livro', () => {
+    const doing = { ...chapter, id: 'outro', status: 'doing' as const }
+    expect(chapterInProgress([makeBook()], [chapter, doing], 'b')?.id).toBe('outro')
+    expect(chapterInProgress([makeBook()], [chapter], 'b')).toBeUndefined()
+  })
+})
 
 describe('trilha em foco', () => {
   it('mostra a trilha escolhida, mesmo com outra estudada depois', () => {
