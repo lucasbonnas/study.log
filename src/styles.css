@@ -1083,6 +1083,10 @@ button.avatar {
   .goal button {
     grid-area: 1 / 3 / 3 / 4;
   }
+  .goal-pace,
+  .trail-tabs + .stage-count {
+    display: none;
+  }
   .goal .quiet,
   .activity .quiet {
     margin-block: 0;
@@ -1251,6 +1255,33 @@ button.avatar {
     display: none;
   }
 }
+@media (min-width: 900px) and (max-width: 1119px) {
+  .dashboard {
+    grid-template-columns: 1.6fr 1fr;
+  }
+  .weekdays {
+    font-size: 11px;
+  }
+  .weekdays i {
+    width: 18px;
+    height: 18px;
+    background-size: 11px;
+  }
+  .trail-tabs + .stage-count {
+    display: none;
+  }
+  .today {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+  .goal h2,
+  .dashboard .reading h2 {
+    font-size: 15px;
+  }
+  .dashboard .reading-book {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
 @media (min-width: 900px) and (max-width: 1319px) {
   .up-next {
     display: none;
@@ -1288,11 +1319,67 @@ button.avatar {
   .ring strong {
     font-size: 23px;
   }
+  .goal-pace {
+    display: none;
+  }
 }
 @media (min-width: 900px) and (max-height: 679px) {
   .current .why {
     display: none;
   }
+}
+
+/* Menu da conta */
+.account-actions {
+  display: grid;
+}
+.account-actions button {
+  display: flex;
+  justify-content: start;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: none;
+  font-size: 15px;
+  text-align: left;
+}
+.account-actions button:hover {
+  background: var(--soft);
+}
+.account-actions svg {
+  flex: none;
+  color: var(--muted);
+}
+.account-actions small {
+  display: block;
+  font-weight: 400;
+}
+.account-actions hr {
+  width: 100%;
+  height: 1px;
+  margin: 6px 0;
+  border: 0;
+  background: var(--line);
+}
+
+/* Sessões, um bloco por dia */
+.history-day h3 {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.history-day h3 span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.history-day a {
+  color: inherit;
+  text-decoration: none;
+}
+.history-day a:hover {
+  text-decoration: underline;
 }
 
 /* Busca geral */
@@ -2037,6 +2124,96 @@ img.book-cover {
   border: 0;
   background: var(--line);
 }
+/* Sumário do resumo: uma lista que abre no celular, uma coluna fixa em telas largas. */
+.summary-outline {
+  margin-bottom: 26px;
+  border-radius: 16px;
+  background: var(--card);
+}
+.summary-outline button {
+  justify-content: start;
+  width: 100%;
+  background: none;
+  font-size: 15px;
+  text-align: left;
+}
+.outline-toggle svg {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+}
+.summary-outline.open .outline-toggle svg {
+  transform: rotate(180deg);
+}
+.summary-outline ol {
+  display: none;
+  padding: 0 4px 8px;
+  list-style: none;
+}
+.summary-outline.open ol {
+  display: block;
+}
+.summary-outline li button {
+  color: var(--muted);
+  font-weight: 400;
+}
+.summary-outline [aria-current] {
+  color: var(--accent);
+}
+.markdown .page-ref {
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 60%, transparent);
+  text-underline-offset: 3px;
+}
+.markdown .page-ref:hover {
+  color: var(--accent);
+}
+@media (min-width: 1180px) {
+  .book-summary:has(.summary-outline) {
+    max-width: 1030px;
+  }
+  .summary-body:has(.summary-outline) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    align-items: start;
+    gap: 40px;
+  }
+  .summary-outline {
+    position: sticky;
+    top: 34px;
+    order: 1;
+    max-height: calc(100dvh - 68px);
+    margin: 20px 0 0;
+    overflow: auto;
+    background: none;
+    scrollbar-width: none;
+  }
+  .summary-outline ol {
+    display: block;
+    padding: 0;
+  }
+  .outline-toggle {
+    pointer-events: none;
+  }
+  .outline-toggle svg {
+    display: none;
+  }
+  .summary-outline li button {
+    min-height: 0;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .summary-outline li button:hover {
+    color: var(--ink);
+  }
+  .summary-outline li [aria-current] {
+    color: var(--accent);
+  }
+}
 .summary-text {
   min-height: 42dvh;
   font-size: 16px;
@@ -2097,8 +2274,11 @@ img.book-cover {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 0 10px 24px;
+    margin-bottom: 24px;
+    padding: 0 10px;
+    color: inherit;
     font-size: 16px;
+    text-decoration: none;
     font-weight: 600;
     letter-spacing: -0.01em;
   }
@@ -2184,13 +2364,44 @@ img.book-cover {
     font-variant-numeric: tabular-nums;
   }
   .account {
+    position: relative;
+    display: block;
+    margin: auto -4px 0;
+    padding-top: 10px;
+    border-top: 1px solid #ffffff14;
+  }
+  .account > button {
     display: flex;
+    justify-content: start;
     gap: 10px;
-    margin-top: auto;
-    padding: 9px 10px;
+    width: 100%;
+    padding: 8px 10px;
     border-radius: 14px;
     background: none;
     text-align: left;
+  }
+  .account > button > svg {
+    width: 17px;
+    height: 17px;
+    color: var(--muted);
+  }
+  .account > button:is(:hover, [aria-expanded='true']) {
+    background: #ffffff14;
+  }
+  .account-menu {
+    position: absolute;
+    bottom: calc(100% - 4px);
+    left: 0;
+    width: 300px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: 0 16px 48px #000c;
+  }
+  /* O menu aberto passa por cima do cronômetro e da página. */
+  .sidebar:has(.account-menu) {
+    z-index: 5;
   }
   .sidebar-search {
     display: flex;
@@ -2211,8 +2422,14 @@ img.book-cover {
     flex: 1;
     overflow: hidden;
     font-size: 14px;
+    line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .account-name small {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
   }
   main,
   .shell:has(.timer) main {
@@ -2226,7 +2443,7 @@ img.book-cover {
   }
   /* Na barra lateral, logo acima da conta. */
   .timer {
-    inset: auto auto 70px 12px;
+    inset: auto auto 82px 12px;
     max-width: none;
     margin: 0;
     border-radius: 16px;

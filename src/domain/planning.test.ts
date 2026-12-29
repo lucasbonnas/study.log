@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { emptyData, makeBook, makeLesson, makeNote } from '../test/fixtures'
-import { activityByDay } from './activity'
+import { activityByDay, dailyPace } from './activity'
 import { backupJson, backupName, backupNotes } from './backup'
 import { bookLinkOf, chapterInProgress } from './books'
 import { finishDay, formatForecast } from './dates'
+import { headingsOf } from './headings'
 import { lessonDetails } from './labels'
 import { excerpt, searchAll } from './search'
 import { elapsedSeconds, resumed } from './timer'
@@ -84,6 +85,21 @@ describe('trilha em foco', () => {
     data.lessons[1]!.status = 'done'
     expect(currentLesson(data)?.id).toBe('atencao')
     expect(openSubjects(data).map(({ id }) => id)).toEqual(['ia'])
+  })
+})
+
+describe('sumário do resumo', () => {
+  it('usa o nível mais alto que se repete e ignora código', () => {
+    const text = '# Livro\n\n## 1. **Um**\n\n### a\n\n```sh\n## não\n```\n\n## Dois'
+    expect(headingsOf(text)).toEqual({ level: 2, titles: ['1. Um', 'Dois'] })
+    expect(headingsOf('sem títulos').titles).toEqual([])
+  })
+})
+
+describe('ritmo da meta', () => {
+  it('divide o que falta pelos dias até domingo', () => {
+    expect(dailyPace(300, '2026-12-28')).toBe(45)
+    expect(dailyPace(50, '2027-01-03')).toBe(50)
   })
 })
 

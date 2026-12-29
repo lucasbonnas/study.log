@@ -138,6 +138,26 @@ it('importa um resumo em Markdown, mostra formatado e permite editar', async () 
   await waitFor(() => expect(repository.data.notes).toMatchObject([{ body: 'Outro' }]))
 })
 
+it('abre o livro na página citada no resumo', async () => {
+  const repository = memoryRepository({
+    ...emptyData(),
+    books: [makeBook({ fileId: 'arquivo' })],
+    notes: [
+      makeNote({ kind: 'summary', bookId: 'b', body: 'Atenção (p. 40-42) e `p. 7`, em etapa. 9.' }),
+    ],
+  })
+  render(
+    <MemoryRouter initialEntries={['/biblioteca/b/resumo']}>
+      <App userName="Lucas" repository={repository} files={memoryFiles()} onSignOut={() => {}} />
+    </MemoryRouter>,
+  )
+  const link = await screen.findByRole('link', { name: 'p. 40-42' })
+  expect(link).toHaveAttribute('href', '/biblioteca/b?p=40')
+  expect(screen.queryByRole('link', { name: /9|7/ })).toBeNull()
+  fireEvent.click(link)
+  expect(await screen.findByText('Leitor aberto')).toBeInTheDocument()
+})
+
 it('exclui o resumo sem recriar', async () => {
   const { repository } = setup('/biblioteca/b/resumo', [{}])
   await click('Criar resumo')

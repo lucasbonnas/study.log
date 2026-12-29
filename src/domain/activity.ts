@@ -25,6 +25,52 @@ function estimatedMinutes(data: StudyData, lesson: Lesson): number {
   return Math.max(0, lesson.minutes - reading)
 }
 
+export interface StudyEntry {
+  id: string
+  day: Day
+  title: string
+  minutes: number
+  lessonId: string | null
+  /** Vazio quando o tempo vem de uma aula concluída sem cronômetro. */
+  sessionId: string | null
+}
+
+/** Tudo o que conta como tempo de estudo. */
+function studyEntries(data: StudyData): StudyEntry[] {
+  const titleOf = (records: { id: string; title: string }[], id: string | null) =>
+    records.find((record) => record.id === id)?.title
+  const sessions = data.sessions.map(({ id, studiedOn, minutes, lessonId, bookId }) => ({
+    id,
+    day: studiedOn,
+    title: titleOf(data.lessons, lessonId) ?? titleOf(data.books, bookId) ?? 'Estudo livre',
+    minutes,
+    lessonId,
+    sessionId: id,
+  }))
+  const completed = data.lessons.flatMap((lesson) => {
+    const minutes = lesson.completedOn ? estimatedMinutes(data, lesson) : 0
+    const { id, title, completedOn } = lesson
+    return minutes ? [{ id, day: completedOn!, title, minutes, lessonId: id, sessionId: null }] : []
+  })
+  return [...sessions, ...completed]
+}
+
+export interface HistoryDay {
+  day: Day
+  minutes: number
+  entries: StudyEntry[]
+}
+
+/** O tempo de estudo dia a dia, do mais recente para o mais antigo. */
+export const historyByDay = (data: StudyData): HistoryDay[] =>
+  [...Map.groupBy(studyEntries(data), ({ day }) => day)]
+    .map(([day, entries]) => ({
+      day,
+      entries,
+      minutes: entries.reduce((sum, { minutes }) => sum + minutes, 0),
+    }))
+    .toSorted((a, b) => b.day.localeCompare(a.day))
+
 export function activityByDay(data: StudyData): Map<Day, DayActivity> {
   const days = new Map<Day, DayActivity>()
   const at = (day: Day) => {
@@ -32,13 +78,8 @@ export function activityByDay(data: StudyData): Map<Day, DayActivity> {
     days.set(day, entry)
     return entry
   }
-  for (const session of data.sessions) at(session.studiedOn).minutes += session.minutes
-  for (const lesson of data.lessons) {
-    if (!lesson.completedOn) continue
-    const day = at(lesson.completedOn)
-    day.completed++
-    day.minutes += estimatedMinutes(data, lesson)
-  }
+  for (const { day, minutes } of studyEntries(data)) at(day).minutes += minutes
+  for (const { completedOn } of data.lessons) if (completedOn) at(completedOn).completed++
   return days
 }
 
@@ -65,3 +106,7 @@ export function intensity({ minutes, completed }: DayActivity): 0 | 1 | 2 | 3 | 
   if (minutes >= 25) return 2
   return minutes || completed ? 1 : 0
 }
+
+/** Minutos por dia, de hoje até domingo, para cumprir a meta. Arredonda de 5 em 5. */
+export const dailyPace = (remaining: number, today: Day): number =>
+  Math.ceil(remaining / (7 - weekdayIndex(today)) / 5) * 5

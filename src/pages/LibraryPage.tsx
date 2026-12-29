@@ -8,6 +8,7 @@ import { themed } from '../components/theme'
 import { usePageTitle } from '../components/usePageTitle'
 import { useStudy } from '../data/StudyContext'
 import { BookDialog } from '../dialogs/BookDialog'
+import { bookSummary } from '../domain/notes'
 import { bookPercent, pageLabel, sortedBooks } from '../domain/books'
 import type { Book } from '../domain/types'
 
@@ -32,7 +33,7 @@ function BookCard({ book, onEdit }: { book: Book; onEdit: () => void }) {
           </button>
         </header>
         <p className="muted">
-          {[book.author, subject?.title].filter(Boolean).join(', ') || 'Sem tema'}
+          {[book.author, subject?.title].filter(Boolean).join(', ') || 'Sem trilha'}
         </p>
         <ProgressBar percent={bookPercent(book)} label={`Leitura de ${book.title}`} />
         <p className="muted">
@@ -52,7 +53,7 @@ function BookCard({ book, onEdit }: { book: Book; onEdit: () => void }) {
             )
           )}
           <Link className="button" to={`${book.id}/resumo`} aria-label={`Resumo de ${book.title}`}>
-            Resumo
+            {bookSummary(data.notes, book.id) ? 'Resumo' : 'Escrever resumo'}
           </Link>
         </div>
       </div>

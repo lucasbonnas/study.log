@@ -137,15 +137,14 @@ export function SubjectPage() {
   const navigate = useNavigate()
   // Tudo começa recolhido. O que for aberto fica no histórico, para voltar de uma aula com as
   // mesmas etapas abertas.
-  const open = (location.state as { open?: string[] } | null)?.open ?? []
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [opened, setOpened] = useState<Opened | null>(null)
   const close = () => setOpened(null)
 
   const subject = data.subjects.find(({ id }) => id === subjectId)
-  usePageTitle(subject?.title ?? 'Tema não encontrado')
-  if (!subject) return <EmptyPage title="Tema não encontrado" to="/trilhas" section="Trilhas" />
+  usePageTitle(subject?.title ?? 'Trilha não encontrada')
+  if (!subject) return <EmptyPage title="Trilha não encontrada" to="/trilhas" section="Trilhas" />
 
   const stages = stagesOf(data, subjectId)
   const all = lessonsOfSubject(data, subjectId)
@@ -154,6 +153,8 @@ export function SubjectPage() {
   const goal = data.settings.weeklyGoalMinutes
   const today = toDay(new Date())
   const next = queueOf(data, subjectId)[0]
+  // Só a etapa da próxima aula começa aberta. Depois vale o que a pessoa abriu ou fechou.
+  const open = (location.state as { open?: string[] } | null)?.open ?? (next ? [next.stageId] : [])
   const filtering = Boolean(search.trim() || status)
   const clearFilter = () => {
     setSearch('')
@@ -185,7 +186,7 @@ export function SubjectPage() {
         </div>
         <button className="quiet edit" onClick={() => setOpened({ dialog: 'subject' })}>
           <Icon name="edit" />
-          <span>Editar tema</span>
+          <span>Editar trilha</span>
         </button>
       </header>
       <div className="card tinted subject-progress">
@@ -246,7 +247,7 @@ export function SubjectPage() {
             <button onClick={clearFilter}>Limpar filtro</button>
           </EmptyState>
         ) : (
-          <EmptyState icon="trails" title="Este tema ainda está vazio">
+          <EmptyState icon="trails" title="Esta trilha ainda está vazia">
             Crie a primeira etapa e depois adicione as aulas dela.
           </EmptyState>
         ))}

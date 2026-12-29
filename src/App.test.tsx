@@ -90,10 +90,10 @@ describe('trilhas', () => {
     expect(screen.queryByRole('button', { name: 'Começar esta trilha' })).toBeNull()
   })
 
-  it('monta um tema do zero: tema, etapa e aulas em lote', async () => {
+  it('monta uma trilha do zero: nome, etapa e aulas em lote', async () => {
     const repository = memoryRepository()
     open('/trilhas', repository)
-    await click('Novo tema')
+    await click('Nova trilha')
     fill('Nome', 'Banco de Dados')
     await click('Salvar')
     expect(await screen.findByRole('heading', { name: 'Banco de Dados' })).toBeInTheDocument()
@@ -110,21 +110,27 @@ describe('trilhas', () => {
     ])
   })
 
-  it('abre com as etapas recolhidas e mostra as aulas ao tocar', async () => {
-    open('/trilhas/tema-1', await withTemplate())
-    const first = await screen.findByRole('button', { name: /^1/ })
-    const lesson = { name: new RegExp(`^${FIRST_LESSON}`) }
+  it('abre só com a etapa atual aberta', async () => {
+    const repository = await withTemplate()
+    repository.data.lessons
+      .slice(0, 2)
+      .forEach((lesson) => Object.assign(lesson, { status: 'done', completedOn: today }))
+    open('/trilhas/tema-1', repository)
+    const first = await screen.findByRole('button', { name: /Intuição/ })
+    const second = screen.getByRole('button', { name: /^2/ })
     expect(first).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('button', { name: /^2/ })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByRole('link', lesson)).toBeNull()
+    expect(second).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(second)
+    await waitFor(() => expect(second).toHaveAttribute('aria-expanded', 'false'))
     fireEvent.click(first)
-    expect(await screen.findByRole('link', lesson)).toBeInTheDocument()
+    expect(
+      await screen.findByRole('link', { name: new RegExp(`^${FIRST_LESSON}`) }),
+    ).toBeInTheDocument()
   })
 
   it('muda a situação e guarda o dia da conclusão', async () => {
     const repository = await withTemplate()
     open('/trilhas/tema-1', repository)
-    await click(/^1/)
     const check = await screen.findByRole('checkbox', { name: `Concluir ${FIRST_LESSON}` })
     fireEvent.click(check)
     await waitFor(() =>
@@ -139,7 +145,6 @@ describe('trilhas', () => {
   it('edita e reordena uma aula', async () => {
     const repository = await withTemplate()
     open('/trilhas/tema-1', repository)
-    await click(/^1/)
     fireEvent.click(await screen.findByRole('link', { name: new RegExp(`^${FIRST_LESSON}`) }))
     await click('Editar aula')
     const form = dialog('Editar aula')
@@ -155,7 +160,7 @@ describe('trilhas', () => {
   it('só exclui depois de confirmar, e leva junto etapas e aulas', async () => {
     const repository = await withTemplate()
     open('/trilhas/tema-1', repository)
-    await click('Editar tema')
+    await click('Editar trilha')
     await click('Excluir')
     expect(repository.data.subjects).toHaveLength(1)
     await click('Confirmar exclusão')
@@ -178,9 +183,11 @@ describe('trilhas', () => {
     expect(screen.getByRole('link', { name: /^Atenção em Transformers/ })).toBeInTheDocument()
   })
 
-  it('avisa quando o tema não existe', async () => {
+  it('avisa quando a trilha não existe', async () => {
     open('/trilhas/nada', memoryRepository())
-    expect(await screen.findByRole('heading', { name: 'Tema não encontrado' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Trilha não encontrada' }),
+    ).toBeInTheDocument()
   })
 })
 
@@ -343,6 +350,34 @@ describe('tempo de estudo', () => {
   })
 })
 
+describe('conta', () => {
+  it('abre o menu na barra lateral e sai com Esc', async () => {
+    open('/', await withTemplate())
+    const account = await screen.findByRole('button', { name: /^Lucas Bonnas/ })
+    fireEvent.click(account)
+    expect(screen.getByRole('button', { name: 'Sair da conta' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Baixar backup completo/ })).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('button', { name: 'Sair da conta' })).toBeNull()
+  })
+})
+
+describe('sessões', () => {
+  it('lista também as aulas concluídas sem cronômetro, com o total do dia', async () => {
+    const repository = await withTemplate()
+    Object.assign(repository.data.lessons[0]!, { status: 'done', completedOn: today })
+    repository.data.sessions = [
+      { id: 'x', lessonId: null, bookId: null, studiedOn: today, minutes: 33 },
+    ]
+    open('/', repository)
+    await click('Sessões')
+    const list = dialog('Sessões de estudo')
+    expect(list.getByRole('heading', { name: /^Hoje\s*1h$/ })).toBeInTheDocument()
+    expect(list.getByRole('link', { name: FIRST_LESSON })).toBeInTheDocument()
+    expect(list.getByText('27 min, aula concluída sem cronômetro')).toBeInTheDocument()
+  })
+})
+
 describe('busca geral', () => {
   it('abre pelo teclado e leva até a aula', async () => {
     open('/notas', await withTemplate())
@@ -362,7 +397,6 @@ describe('falhas', () => {
     const repository = await withTemplate()
     repository.update = vi.fn().mockRejectedValue(new Error('sem rede'))
     open('/trilhas/tema-1', repository)
-    await click(/^1/)
     fireEvent.click(await screen.findByRole('checkbox', { name: `Concluir ${FIRST_LESSON}` }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui salvar')
     expect(screen.getByRole('checkbox', { name: `Concluir ${FIRST_LESSON}` })).not.toBeChecked()
@@ -372,7 +406,7 @@ describe('falhas', () => {
     const repository = await withTemplate()
     repository.remove = vi.fn().mockRejectedValue(new Error('sem rede'))
     open('/trilhas/tema-1', repository)
-    await click('Editar tema')
+    await click('Editar trilha')
     await click('Excluir')
     await click('Confirmar exclusão')
     expect(
