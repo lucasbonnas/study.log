@@ -110,11 +110,11 @@ export function NotesPage() {
               onChange={(event) => change({ search: event.target.value })}
             />
             <select
-              aria-label="Tema"
+              aria-label="Trilha"
               value={filter.subjectId}
               onChange={(event) => change({ subjectId: event.target.value })}
             >
-              <option value="">Todos os temas</option>
+              <option value="">Todas as trilhas</option>
               {sortedSubjects(data).map((subject) => (
                 <option key={subject.id} value={subject.id}>
                   {subject.title}
@@ -144,7 +144,7 @@ export function NotesPage() {
       {groupBySubject(data, notes).map(({ subject, notes }) => (
         <section key={subject?.id ?? ''} className="note-group" style={themed(subject?.color)}>
           <h2>
-            {subject?.title ?? 'Sem tema'}
+            {subject?.title ?? 'Sem trilha'}
             <small>{notes.length === 1 ? '1 nota' : `${notes.length} notas`}</small>
           </h2>
           <div className="notes">
@@ -162,7 +162,7 @@ export function NotesPage() {
       {!notes.length &&
         (data.notes.length ? (
           <EmptyState icon="search" title="Nenhuma nota encontrada">
-            Tente outra palavra, outro tema ou outro tipo.
+            Tente outra palavra, outra trilha ou outro tipo.
             <button onClick={() => change({ search: '', subjectId: '', kind: '' })}>
               Limpar filtro
             </button>

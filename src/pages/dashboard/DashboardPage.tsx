@@ -73,7 +73,7 @@ export function DashboardPage({ userName, onSignOut, onSearch }: Props) {
             <h2>{data.lessons.length ? 'Tudo concluído' : 'Crie sua primeira trilha'}</h2>
             <p>
               {data.lessons.length
-                ? 'Você terminou o essencial de todos os temas.'
+                ? 'Você terminou o essencial de todas as trilhas.'
                 : 'Comece por um modelo pronto ou monte a sua.'}
             </p>
             <div className="row start">

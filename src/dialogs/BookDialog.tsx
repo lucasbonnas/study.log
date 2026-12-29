@@ -121,9 +121,9 @@ export function BookDialog({ book, onClose }: { book?: Book; onClose: () => void
           <input name="author" defaultValue={book?.author} />
         </label>
         <label>
-          Tema
+          Trilha
           <select name="subjectId" defaultValue={book?.subjectId ?? ''}>
-            <option value="">Nenhum</option>
+            <option value="">Nenhuma</option>
             {sortedSubjects(data).map((subject) => (
               <option key={subject.id} value={subject.id}>
                 {subject.title}

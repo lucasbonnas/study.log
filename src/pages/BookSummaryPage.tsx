@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { ConfirmButton } from '../components/ConfirmButton'
@@ -13,6 +13,7 @@ import { bookSummary, plainText } from '../domain/notes'
 import { readingMinutes } from '../domain/text'
 import type { Book, Note } from '../domain/types'
 import { EmptyPage } from './EmptyPage'
+import { SummaryOutline } from './SummaryOutline'
 
 const MAX_FILE = 1024 * 1024
 
@@ -96,6 +97,7 @@ function Editor({ book, summary, onClose }: EditorProps) {
 function Summary({ book }: { book: Book }) {
   const { data } = useStudy()
   const [editing, setEditing] = useState(false)
+  const article = useRef<HTMLElement>(null)
   usePageTitle(`Resumo: ${book.title}`)
 
   const summary = bookSummary(data.notes, book.id)
@@ -136,9 +138,15 @@ function Summary({ book }: { book: Book }) {
       {editing ? (
         <Editor book={book} summary={summary} onClose={() => setEditing(false)} />
       ) : summary ? (
-        <article className="summary-article">
-          <Markdown text={summary.body} />
-        </article>
+        <div className="summary-body">
+          <SummaryOutline text={summary.body} article={article} />
+          <article className="summary-article" ref={article}>
+            <Markdown
+              text={summary.body}
+              book={book.fileId ? `/biblioteca/${book.id}` : undefined}
+            />
+          </article>
+        </div>
       ) : (
         <EmptyState icon="notes" title="Este livro ainda não tem resumo">
           Guarde aqui o essencial do livro, em Markdown, para reler em poucos minutos.

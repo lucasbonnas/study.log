@@ -21,7 +21,7 @@ export function SubjectDialog({ subject, onClose }: { subject?: Subject; onClose
   const color = subject?.color ?? unused ?? '#0b6467'
 
   return (
-    <Dialog title={subject ? 'Editar tema' : 'Novo tema'} onClose={onClose}>
+    <Dialog title={subject ? 'Editar trilha' : 'Nova trilha'} onClose={onClose}>
       <RecordForm
         onSubmit={async (values) => {
           const fields = { title: values.title!, goal: values.goal!, color: values.color! }
@@ -66,7 +66,7 @@ export function SubjectDialog({ subject, onClose }: { subject?: Subject; onClose
             />
           ))}
         </fieldset>
-        {subject && <p className="muted">Excluir o tema também exclui as etapas e aulas dele.</p>}
+        {subject && <p className="muted">Excluir a trilha também exclui as etapas e aulas dela.</p>}
       </RecordForm>
     </Dialog>
   )

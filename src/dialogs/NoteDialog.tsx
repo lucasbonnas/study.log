@@ -54,12 +54,12 @@ export function NoteDialog({ note, start, onClose }: Props) {
           <NoteFields draft={draft} onChange={change} autoFocus />
           {!draft.lessonId && !draft.bookId && (
             <label>
-              Tema
+              Trilha
               <select
                 value={draft.subjectId ?? ''}
                 onChange={(event) => change({ subjectId: event.target.value || null })}
               >
-                <option value="">Nenhum</option>
+                <option value="">Nenhuma</option>
                 {sortedSubjects(data).map((subject) => (
                   <option key={subject.id} value={subject.id}>
                     {subject.title}

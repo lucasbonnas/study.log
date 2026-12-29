@@ -1,8 +1,7 @@
-import { useState } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { useStudy } from '../data/StudyContext'
-import { AccountDialog } from '../dialogs/AccountDialog'
 import { lessonsOfSubject, progressOf, sortedSubjects } from '../domain/trails'
+import { AccountMenu } from './AccountMenu'
 import { Icon } from './Icon'
 import { Logo } from './Logo'
 import { themed } from './theme'
@@ -27,7 +26,6 @@ export function Sidebar({ userName, onSignOut, onSearch }: Props) {
   const { data } = useStudy()
   const { pathname } = useLocation()
   const subjects = sortedSubjects(data)
-  const [account, setAccount] = useState(false)
 
   /** Tocar na seção em que já se está volta ao topo, como nos apps do celular. */
   const backToTop = (to: string) => {
@@ -36,10 +34,10 @@ export function Sidebar({ userName, onSignOut, onSearch }: Props) {
 
   return (
     <aside className="sidebar">
-      <div className="brand">
+      <Link className="brand" to="/">
         <Logo />
         study.log
-      </div>
+      </Link>
       <button className="sidebar-search" onClick={onSearch}>
         <Icon name="search" />
         <span>Buscar</span>
@@ -55,7 +53,7 @@ export function Sidebar({ userName, onSignOut, onSearch }: Props) {
       </nav>
       {subjects.length > 0 && (
         <nav className="shortcuts" aria-labelledby="shortcuts-title">
-          <h2 id="shortcuts-title">Temas</h2>
+          <h2 id="shortcuts-title">Suas trilhas</h2>
           {subjects.map(({ id, title, color }) => (
             <NavLink key={id} to={`/trilhas/${id}`} style={themed(color)}>
               <span>{title}</span>
@@ -64,19 +62,7 @@ export function Sidebar({ userName, onSignOut, onSearch }: Props) {
           ))}
         </nav>
       )}
-      <button className="account" title="Sua conta" onClick={() => setAccount(true)}>
-        <span className="avatar" aria-hidden="true">
-          {userName.slice(0, 1).toUpperCase()}
-        </span>
-        <span className="account-name">{userName}</span>
-      </button>
-      {account && (
-        <AccountDialog
-          userName={userName}
-          onSignOut={onSignOut}
-          onClose={() => setAccount(false)}
-        />
-      )}
+      <AccountMenu userName={userName} onSignOut={onSignOut} />
     </aside>
   )
 }

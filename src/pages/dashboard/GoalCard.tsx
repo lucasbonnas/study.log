@@ -1,4 +1,4 @@
-import { totalMinutes, type DayActivity } from '../../domain/activity'
+import { dailyPace, totalMinutes, type DayActivity } from '../../domain/activity'
 import { formatMinutes, type Day } from '../../domain/dates'
 
 const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
@@ -14,6 +14,7 @@ interface Props {
 
 export function GoalCard({ week, goal, today, onEdit }: Props) {
   const studied = totalMinutes(week)
+  const remaining = goal - studied
   const filled = Math.min(1, studied / goal) * LENGTH
 
   return (
@@ -35,6 +36,11 @@ export function GoalCard({ week, goal, today, onEdit }: Props) {
           <strong>{formatMinutes(studied)}</strong> de {formatMinutes(goal)}
         </p>
       </div>
+      <p className="muted goal-pace">
+        {remaining > 0
+          ? `Faltam ${formatMinutes(remaining)}, ${formatMinutes(dailyPace(remaining, today))} por dia`
+          : 'Meta cumprida'}
+      </p>
       <ol className="weekdays">
         {week.map(({ day, minutes, completed }, index) => (
           <li

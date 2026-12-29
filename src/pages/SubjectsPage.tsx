@@ -72,7 +72,7 @@ export function SubjectsPage() {
         <h1>Trilhas</h1>
         <button className="primary" onClick={() => setCreating(true)}>
           <Icon name="plus" />
-          Novo tema
+          Nova trilha
         </button>
       </header>
       <div className="subjects">

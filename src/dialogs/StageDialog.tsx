@@ -49,7 +49,7 @@ export function StageDialog({ stage, subjectId, onClose }: Props) {
         {stage && (
           <>
             <label>
-              Tema
+              Trilha
               <select name="subjectId" defaultValue={stage.subjectId}>
                 {sortedSubjects(data).map(({ id, title }) => (
                   <option key={id} value={id}>
