@@ -220,6 +220,31 @@ describe('aula', () => {
   })
 })
 
+describe('modo teatro', () => {
+  it('liga sem recarregar o vídeo e vale para a próxima visita', async () => {
+    localStorage.clear()
+    const repository = await withTemplate()
+    const { unmount } = open('/trilhas/aula/tema-1-0-0', repository)
+    const video = await screen.findByTitle(FIRST_LESSON)
+    await click('Modo teatro')
+    expect(screen.getByTitle(FIRST_LESSON)).toBe(video)
+    unmount()
+    open('/trilhas/aula/tema-1-0-0', repository)
+    await click('Sair do modo teatro')
+    fireEvent.keyDown(document.body, { key: 't' })
+    expect(await screen.findByRole('button', { name: 'Sair do modo teatro' })).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByLabelText('Título'), { key: 't' })
+    expect(screen.getByRole('button', { name: 'Sair do modo teatro' })).toBeInTheDocument()
+    localStorage.clear()
+  })
+
+  it('não aparece em aulas sem vídeo no app', async () => {
+    open('/trilhas/aula/tema-1-0-1', await withTemplate())
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('button', { name: 'Modo teatro' })).toBeNull()
+  })
+})
+
 describe('painel', () => {
   it('cumprimenta pelo primeiro nome e mostra a aula atual e a fila', async () => {
     open('/', await withTemplate())

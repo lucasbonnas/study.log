@@ -17,6 +17,7 @@ import type { Lesson } from '../domain/types'
 import { videoPlayer } from '../domain/video'
 import { EmptyPage } from './EmptyPage'
 import { LessonNotes } from './LessonNotes'
+import { useTheater } from './useTheater'
 
 function Study({ lesson }: { lesson: Lesson }) {
   const { data } = useStudy()
@@ -32,6 +33,7 @@ function Study({ lesson }: { lesson: Lesson }) {
   const previous = lessons[index - 1]
   const next = lessons[index + 1]
   const video = videoPlayer(lesson.url)
+  const { theater, toggle: toggleTheater } = useTheater(Boolean(video))
   const book = bookOfLesson(data.books, lesson)
   const bookLink = book?.fileId ? bookLinkOf(book, lesson) : null
   const studied = studiedMinutes(data, lesson.id)
@@ -54,13 +56,26 @@ function Study({ lesson }: { lesson: Lesson }) {
             />
           )}
         </div>
-        <button className="quiet edit" onClick={() => setEditing(true)}>
-          <Icon name="edit" />
-          <span>Editar aula</span>
-        </button>
+        <div className="header-actions">
+          {video && (
+            <button
+              className="quiet theater-button"
+              title="Modo teatro (T)"
+              aria-pressed={theater}
+              onClick={toggleTheater}
+            >
+              <Icon name="theater" />
+              {theater ? 'Sair do modo teatro' : 'Modo teatro'}
+            </button>
+          )}
+          <button className="quiet edit" onClick={() => setEditing(true)}>
+            <Icon name="edit" />
+            <span>Editar aula</span>
+          </button>
+        </div>
       </header>
 
-      <div className="study">
+      <div className={theater ? 'study theater' : 'study'}>
         <div className="study-main">
           {video && (
             <iframe

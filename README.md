@@ -32,7 +32,7 @@ Criei o study.log para organizar os meus próprios estudos. A ideia é abrir um 
 
 - **Painel:** aula atual da trilha em foco, meta semanal (soma o tempo cronometrado e as aulas concluídas), revisões do dia, leitura em andamento e calendário de atividade.
 - **Trilhas:** temas divididos em etapas e aulas, com edição, ordenação, filtros, adição em lote e previsão de término.
-- **Aulas:** vídeo e anotações na mesma tela, com situação da aula, cronômetro com pausa e progresso dentro de cursos longos.
+- **Aulas:** vídeo (com modo teatro) e anotações na mesma tela, com situação da aula, cronômetro com pausa e progresso dentro de cursos longos.
 - **Notas:** resumos, dúvidas e anotações em Markdown, agrupados por tema, com salvamento automático e busca.
 - **Revisão espaçada:** os resumos voltam em intervalos de 1 a 60 dias.
 - **Biblioteca:** leitor de PDF com sumário, busca, zoom, páginas escuras, destaques em quatro cores, notas por página e download do arquivo. O livro abre antes de terminar o download e fica guardado no aparelho.

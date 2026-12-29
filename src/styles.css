@@ -839,6 +839,8 @@ kbd {
 }
 .header-actions {
   display: flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   gap: 4px;
 }
@@ -1580,6 +1582,10 @@ dialog:has(.search-all) {
   border-radius: 22px;
   background: #000;
 }
+/* Em telas estreitas o vídeo já ocupa a largura toda. */
+.theater-button {
+  display: none;
+}
 .about {
   display: grid;
   gap: 4px;
@@ -1664,6 +1670,37 @@ dialog:has(.search-all) {
     top: 24px;
     max-height: calc(100dvh - 48px);
     overflow: auto;
+  }
+  .theater-button {
+    display: inline-flex;
+  }
+  /*
+   * Modo teatro: o vídeo ocupa a primeira linha inteira e o resto desce. Só o CSS muda, porque
+   * trocar o vídeo de lugar na página faria ele recomeçar.
+   */
+  .shell main:has(.theater) {
+    max-width: none;
+    padding-top: 28px;
+  }
+  .theater {
+    grid-template-rows: repeat(3, auto) 1fr;
+  }
+  .theater .study-main {
+    display: contents;
+  }
+  .theater .study-main > *,
+  .theater .neighbors {
+    grid-column: 1;
+  }
+  .theater .study-main > .video {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    /* O título e o vídeo inteiro cabem na tela sem rolar. */
+    height: min(calc((100vw - var(--sidebar)) * 9 / 16), calc(100dvh - 190px));
+    aspect-ratio: auto;
+  }
+  .theater .lesson-notes {
+    grid-row: 2 / 5;
   }
 }
 
