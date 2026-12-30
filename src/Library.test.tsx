@@ -77,6 +77,98 @@ it('exclui o livro com o PDF, mas só se o PDF sair', async () => {
   expect(saved.size).toBe(0)
 })
 
+it('continua aberta ao soltar fora um texto selecionado ou desistir do arquivo', async () => {
+  setup('/biblioteca')
+  await click('Adicionar')
+  const dialog = screen.getByRole('dialog', { name: 'Adicionar livro' })
+  const isOpen = () => screen.queryByRole('dialog', { name: 'Adicionar livro' }) !== null
+
+  // O navegador manda o clique para a janela quando o botão desce no campo e sobe fora dela.
+  fireEvent.pointerDown(screen.getByLabelText('Título'))
+  fireEvent.click(dialog)
+  expect(isOpen()).toBe(true)
+  fireEvent(screen.getByLabelText(/^PDF/), new Event('cancel', { bubbles: true }))
+  expect(isOpen()).toBe(true)
+
+  fireEvent.pointerDown(dialog)
+  fireEvent.click(dialog)
+  expect(isOpen()).toBe(false)
+  await click('Adicionar')
+  fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+  expect(isOpen()).toBe(false)
+})
+
+it('troca o PDF sem perder o resumo, e só depois apaga o antigo', async () => {
+  const { repository, files, saved } = setup('/biblioteca', [
+    { title: 'IA', fileId: 'arquivo', currentPage: 9, cover: 'data:image/jpeg;base64,AA==' },
+  ])
+  repository.data.notes = [makeNote({ kind: 'summary', bookId: 'b' })]
+  const { upload } = files
+  files.upload = vi.fn(upload).mockRejectedValueOnce(new Error('sem rede'))
+  await click('Editar IA')
+  fireEvent.change(screen.getByLabelText(/^Trocar o PDF/), {
+    target: { files: [new File(['%PDF-1.7'], 'novo.pdf')] },
+  })
+  await screen.findByText('novo.pdf')
+  await click('Salvar')
+  expect(await screen.findByText(/O PDF não foi enviado/)).toBeInTheDocument()
+  expect(saved.has('arquivo')).toBe(true)
+
+  await click('Salvar')
+  expect(await screen.findByText('Leitor aberto')).toBeInTheDocument()
+  expect(repository.data.books).toMatchObject([
+    { id: 'b', title: 'IA', fileId: 'arquivo-2', currentPage: 9, cover: null },
+  ])
+  expect(repository.data.notes).toMatchObject([{ bookId: 'b' }])
+  expect([...saved.keys()]).toEqual(['arquivo-2'])
+})
+
+it('destaca o livro em andamento e filtra a estante pela trilha', async () => {
+  const data = emptyData()
+  const subject = { goal: '', color: '#0b6467' }
+  data.subjects = [
+    { ...subject, id: 'ia', title: 'IA', position: 1 },
+    { ...subject, id: 'ops', title: 'MLOps', position: 2 },
+    { ...subject, id: 'vazia', title: 'Vazia', position: 3 },
+  ]
+  data.books = [
+    makeBook({
+      id: 'a',
+      title: 'Lendo',
+      subjectId: 'ia',
+      fileId: 'f',
+      currentPage: 5,
+      totalPages: 10,
+      lastOpenedAt: '2026-12-20',
+    }),
+    makeBook({ id: 'b', title: 'Outro', subjectId: 'ops' }),
+    makeBook({ id: 'c', title: 'Solto' }),
+  ]
+  render(
+    <MemoryRouter initialEntries={['/biblioteca']}>
+      <App
+        userName="Lucas"
+        repository={memoryRepository(data)}
+        files={memoryFiles()}
+        onSignOut={() => {}}
+      />
+    </MemoryRouter>,
+  )
+  const current = await screen.findByRole('region', { name: 'Lendo agora' })
+  expect(current).toHaveTextContent('Página 5 de 10')
+  const titles = () => [...document.querySelectorAll('main h2')].map((title) => title.textContent)
+  expect(titles()).toEqual(['Lendo', 'Outro', 'Solto'])
+
+  expect(screen.queryByRole('button', { name: 'Vazia' })).toBeNull()
+  await click('MLOps')
+  expect(titles()).toEqual(['Outro'])
+  await click('Sem trilha')
+  expect(titles()).toEqual(['Solto'])
+  await click('IA')
+  expect(titles()).toEqual(['Lendo'])
+  expect(screen.queryByRole('region', { name: 'Lendo agora' })).toBeNull()
+})
+
 it('baixa o PDF com o título do livro', async () => {
   const { files } = setup('/biblioteca', [{ title: 'IA: do zero', fileId: 'arquivo' }])
   const { open } = files

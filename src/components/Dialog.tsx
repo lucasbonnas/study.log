@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import { useDragToClose } from './useDragToClose'
 
@@ -11,6 +11,7 @@ interface Props {
 export function Dialog({ title, onClose, children }: Props) {
   const { dialog: ref, handlers } = useDragToClose(onClose)
   const titleId = useId()
+  const pressedOutside = useRef(false)
 
   useEffect(() => {
     const dialog = ref.current!
@@ -23,10 +24,18 @@ export function Dialog({ title, onClose, children }: Props) {
       ref={ref}
       aria-labelledby={titleId}
       onCancel={(event) => {
+        // Desistir de escolher um arquivo também dispara "cancel", no campo dele.
+        if (event.target !== event.currentTarget) return
         event.preventDefault()
         onClose()
       }}
-      onClick={(event) => event.target === ref.current && onClose()}
+      // Selecionar um texto e soltar o mouse fora da janela conta como clique, mas não é para fechar.
+      onPointerDown={(event) => {
+        pressedOutside.current = event.target === event.currentTarget
+      }}
+      onClick={(event) => {
+        if (pressedOutside.current && event.target === event.currentTarget) onClose()
+      }}
     >
       <div className="dialog-body">
         <header className="row" {...handlers}>

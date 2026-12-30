@@ -41,7 +41,8 @@ export function BookDialog({ book, onClose }: { book?: Book; onClose: () => void
         totalPages: Number(totalPages),
       }),
     }
-    let fileId = book?.fileId ?? null
+    const oldFileId = book?.fileId ?? null
+    let fileId = oldFileId
     if (file) {
       try {
         fileId = await files.upload(file, (percent) => setStatus(`Enviando: ${percent}%`))
@@ -55,7 +56,12 @@ export function BookDialog({ book, onClose }: { book?: Book; onClose: () => void
     }
     const id = book?.id ?? crypto.randomUUID()
     const saved = book
-      ? await update('books', id, { ...fields, fileId })
+      ? await update('books', id, {
+          ...fields,
+          fileId,
+          // O leitor cria a capa do PDF novo ao abrir.
+          ...(file && { cover: null }),
+        })
       : await insert('books', {
           currentPage: 0,
           totalPages: 0,
@@ -70,6 +76,8 @@ export function BookDialog({ book, onClose }: { book?: Book; onClose: () => void
       if (file && fileId) await files.remove(fileId).catch(() => {})
       return 'Não foi salvo. Tente de novo.'
     }
+    // Se o PDF trocado não sair agora, só ocupa espaço: o livro já usa o novo.
+    if (file && oldFileId) await files.remove(oldFileId).catch(() => {})
     onClose()
     if (file) await navigate(`/biblioteca/${id}`)
   }
@@ -93,20 +101,23 @@ export function BookDialog({ book, onClose }: { book?: Book; onClose: () => void
     // Fechar no meio do envio deixaria a pessoa sem saber se deu certo.
     <Dialog title={book ? 'Editar livro' : 'Adicionar livro'} onClose={() => !status && onClose()}>
       <RecordForm onSubmit={save} onDelete={book && (() => void deleteBook())}>
-        {book?.fileId ? (
-          <DownloadPdf book={book} fileId={book.fileId} />
-        ) : (
-          <label className="file">
-            <Icon name="upload" />
-            {file?.name ?? 'PDF: escolha ou arraste o arquivo'}
-            <small>{file ? 'Toque para trocar' : 'Até 100 MB'}</small>
-            <input
-              type="file"
-              accept="application/pdf,.pdf"
-              onChange={(event) => void choose(event.target.files?.[0])}
-            />
-          </label>
-        )}
+        <label className="file">
+          <Icon name="upload" />
+          {file?.name ?? (book?.fileId ? 'Trocar o PDF' : 'PDF: escolha ou arraste o arquivo')}
+          <small>
+            {book?.fileId
+              ? 'O resumo e as notas continuam no livro'
+              : file
+                ? 'Toque para trocar'
+                : 'Até 100 MB'}
+          </small>
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            onChange={(event) => void choose(event.target.files?.[0])}
+          />
+        </label>
+        {book?.fileId && <DownloadPdf book={book} fileId={book.fileId} />}
         <label>
           Título
           <input
